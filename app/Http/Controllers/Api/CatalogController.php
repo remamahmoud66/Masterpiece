@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Basket;
 use App\Models\CardDesign;
 use App\Models\Product;
+use App\Support\Search;
 use Illuminate\Http\Request;
 
 class CatalogController extends Controller
@@ -65,7 +66,7 @@ class CatalogController extends Controller
         }
 
         if ($request->filled('search')) {
-            $term = '%' . $request->input('search') . '%';
+            $term = Search::contains($request->input('search'));
             $query->where(fn ($q) => $q->where('name', 'like', $term)->orWhere('name_ar', 'like', $term));
         }
 

@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 
@@ -78,11 +77,11 @@ class GoogleController extends Controller
 
         if (! $user->email_verified_at) {
             $fill['password'] = Str::random(40);          // the stranger's password stops working
-            $fill['remember_token'] = Str::random(60);    // and so does any "remember me" cookie
             $fill['email_verified_at'] = now();
-            if (config('session.driver') === 'database') {
-                DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();   // signed-in browsers are signed out
-            }
+            $user->forceFill($fill)->save();
+            $user->signOutEverywhere();                   // and so do their "remember me" cookie and open browsers
+
+            return;
         }
 
         $user->forceFill($fill)->save();

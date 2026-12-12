@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Api\Admin\Concerns\SavesImages;
 use App\Http\Controllers\Controller;
 use App\Models\Basket;
+use App\Support\Search;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -17,7 +18,7 @@ class BasketController extends Controller
         $query = Basket::with('images', 'type')->withCount(['orders as sold' => fn ($q) => $q->where('status', '!=', 'cancelled')]);
 
         if ($request->filled('search')) {
-            $query->where('name', 'like', '%' . $request->input('search') . '%');
+            $query->where('name', 'like', Search::contains($request->input('search')));
         }
         if ($request->filled('basket_type_id')) {
             $query->where('basket_type_id', $request->integer('basket_type_id'));

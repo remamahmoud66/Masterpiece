@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\NewsletterSubscriber;
+use App\Support\Search;
 use Illuminate\Http\Request;
 
 class SubscriberController extends Controller
@@ -13,7 +14,7 @@ class SubscriberController extends Controller
         $query = NewsletterSubscriber::with('user')->latest();
 
         if ($request->filled('search')) {
-            $query->where('email', 'like', '%' . $request->input('search') . '%');
+            $query->where('email', 'like', Search::contains($request->input('search')));
         }
 
         $subscribers = $query->get();

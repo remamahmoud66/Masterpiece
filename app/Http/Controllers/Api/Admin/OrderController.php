@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\OrderCard;
 use App\Services\OrderService;
 use App\Services\StripeService;
+use App\Support\Search;
 use App\Support\SendMail;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -198,7 +199,7 @@ class OrderController extends Controller
             $query->whereDate('delivery_date', $request->input('date'));
         }
         if ($request->filled('search')) {
-            $term = '%' . $request->input('search') . '%';
+            $term = Search::contains($request->input('search'));
             $query->where(fn ($q) => $q->where('reference', 'like', $term)
                 ->orWhere('recipient_name', 'like', $term)
                 ->orWhereHas('user', fn ($u) => $u->where('name', 'like', $term)->orWhere('email', 'like', $term)));

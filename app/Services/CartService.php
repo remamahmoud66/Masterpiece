@@ -113,6 +113,9 @@ class CartService
     // "Order it": the package becomes the whole gift (it replaces a basket being built; the card stays).
     public function loadReadyMade(ReadyMadeBasket $readyMade): void
     {
+        if (! $readyMade->is_active) {
+            throw ValidationException::withMessages(['ready_made' => __('This ready-made gift is no longer available.')]);
+        }
         if (! $readyMade->isAvailable()) {
             throw ValidationException::withMessages(['ready_made' => __('This gift is sold out at the moment.')]);
         }

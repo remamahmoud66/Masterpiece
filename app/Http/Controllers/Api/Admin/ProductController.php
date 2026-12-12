@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Api\Admin\Concerns\SavesImages;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Support\Search;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -20,7 +21,7 @@ class ProductController extends Controller
         }], 'quantity');
 
         if ($request->filled('search')) {
-            $term = '%' . $request->input('search') . '%';
+            $term = Search::contains($request->input('search'));
             $query->where(fn ($q) => $q->where('name', 'like', $term)->orWhere('name_ar', 'like', $term));
         }
         if ($request->filled('category_id')) {

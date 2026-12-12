@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Mail\GiftThanksMail;
 use App\Models\NewsletterSubscriber;
 use App\Models\Order;
+use App\Models\ReadyMadeBasket;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
@@ -85,5 +86,35 @@ class SecurityTest extends TestCase
         $this->post('/logout');
         $this->get('/my-basket')->assertRedirect('/login?back=' . rawurlencode('/my-basket'));
         $this->post('/login', ['email' => 'customer@salla.jo', 'password' => 'Salla@2026'])->assertRedirect(url('/my-basket'));
+    }
+
+    public function test_a_search_for_percent_or_underscore_does_not_list_everything(): void
+    {
+        $this->getJson('/api/products?search=' . urlencode('%'))->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson('/api/products?search=_')->assertOk()->assertJsonCount(0, 'data');
+        $this->assertNotEmpty($this->getJson('/api/products?search=Dates')->assertOk()->json('data'));   // a normal word still finds it
+
+        $this->actingAs(User::where('email', 'admin@salla.jo')->first());
+        $this->getJson('/api/admin/users?search=' . urlencode('%'))->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    public function test_a_missing_record_never_names_the_code_behind_it(): void
+    {
+        config(['app.debug' => false]);
+
+        $response = $this->putJson('/api/cart/items/999999', ['quantity' => 1])->assertNotFound();
+
+        $this->assertStringNotContainsString('App\\Models', $response->getContent());
+        $response->assertJsonPath('message', 'We could not find what you were looking for.');
+    }
+
+    public function test_a_hidden_ready_made_gift_is_called_unavailable_not_sold_out(): void
+    {
+        $gift = ReadyMadeBasket::where('is_active', true)->first();
+        $gift->update(['is_active' => false, 'stock' => 5]);
+
+        $this->postJson('/api/cart/ready-made/' . $gift->id)
+            ->assertStatus(422)
+            ->assertJsonPath('errors.ready_made.0', 'This ready-made gift is no longer available.');
     }
 }

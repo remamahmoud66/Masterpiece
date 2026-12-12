@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\Search;
 use Illuminate\Http\Request;
 
 class UserController extends Controller
@@ -15,7 +16,7 @@ class UserController extends Controller
             ->withMax('orders as last_order', 'created_at');
 
         if ($request->filled('search')) {
-            $term = '%' . $request->input('search') . '%';
+            $term = Search::contains($request->input('search'));
             $query->where(fn ($q) => $q->where('name', 'like', $term)->orWhere('email', 'like', $term)->orWhere('phone', 'like', $term));
         }
         if ($request->filled('role')) {

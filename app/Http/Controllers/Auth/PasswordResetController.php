@@ -148,6 +148,7 @@ class PasswordResetController extends Controller
         $user = User::where('email', $email)->firstOrFail();
         // the reset code reached this inbox, so the e-mail is proven too
         $user->forceFill(['password' => $request->input('password'), 'email_verified_at' => $user->email_verified_at ?? now()])->save();
+        $user->signOutEverywhere();   // whoever knew the old password is out
 
         PasswordResetToken::where('email', $email)->delete();
         $request->session()->forget(['reset_email', 'reset_verified', 'reset_tries']);

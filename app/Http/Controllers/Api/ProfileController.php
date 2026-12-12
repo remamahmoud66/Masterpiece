@@ -79,6 +79,7 @@ class ProfileController extends Controller
         }
 
         $user->update(['password' => $request->input('password')]);
+        $user->signOutEverywhere(keep: $request->hasSession() ? $request->session()->getId() : null);   // this browser stays signed in, the others are signed out
 
         return response()->json(['message' => __('Password changed.')]);
     }

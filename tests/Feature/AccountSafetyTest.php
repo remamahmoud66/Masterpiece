@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
@@ -59,6 +60,57 @@ class AccountSafetyTest extends TestCase
         // the owner, on his own connection, still signs in
         $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.1'])
             ->postJson('/login', ['email' => 'customer@salla.jo', 'password' => 'Salla@2026'])->assertOk();
+    }
+
+    /** Two open browsers of the same customer, as rows in the sessions table, and a "remember me" token. */
+    private function signedInTwice(User $user): string
+    {
+        config(['session.driver' => 'database']);
+        $user->forceFill(['remember_token' => 'old-remember-token'])->saveQuietly();
+        foreach (['this-browser', 'other-browser'] as $id) {
+            DB::table('sessions')->insert(['id' => $id, 'user_id' => $user->id, 'payload' => '', 'last_activity' => time()]);
+        }
+
+        return 'this-browser';
+    }
+
+    public function test_changing_the_password_signs_out_the_other_browsers(): void
+    {
+        $user = User::where('email', 'customer@salla.jo')->first();
+        $current = $this->signedInTwice($user);
+
+        $user->update(['password' => 'NewPassword123']);
+        $user->signOutEverywhere(keep: $current);   // what the profile page does
+
+        $this->assertSame(['this-browser'], DB::table('sessions')->where('user_id', $user->id)->pluck('id')->all());
+        $this->assertNotSame('old-remember-token', $user->fresh()->remember_token);
+    }
+
+    public function test_a_password_reset_signs_out_everyone(): void
+    {
+        $user = User::where('email', 'customer@salla.jo')->first();
+        $this->signedInTwice($user);
+
+        $this->withSession(['reset_verified' => $user->email])
+            ->post('/forgot-password/new', ['password' => 'NewPassword123', 'password_confirmation' => 'NewPassword123'])
+            ->assertRedirect();
+
+        $this->assertTrue(Hash::check('NewPassword123', $user->fresh()->password));
+        $this->assertSame(0, DB::table('sessions')->where('user_id', $user->id)->whereIn('id', ['this-browser', 'other-browser'])->count());
+        $this->assertNotSame('old-remember-token', $user->fresh()->remember_token);
+    }
+
+    public function test_the_profile_password_change_keeps_this_browser_signed_in(): void
+    {
+        $user = User::where('email', 'customer@salla.jo')->first();
+        $old = $user->remember_token;
+
+        $this->actingAs($user)->patchJson('/api/profile/password', [
+            'current_password' => 'Salla@2026', 'password' => 'NewPassword123', 'password_confirmation' => 'NewPassword123',
+        ])->assertOk();
+
+        $this->getJson('/api/profile')->assertOk();   // still signed in here
+        $this->assertNotSame($old, $user->fresh()->remember_token);
     }
 
     public function test_language_switch_ignores_a_referer_from_another_site(): void
