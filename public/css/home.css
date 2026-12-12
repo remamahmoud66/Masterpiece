@@ -1,6 +1,6 @@
 /* ================= HOME (editorial, compact) ================= */
 
-/* ---------- hero (inside the page width, not full bleed) ---------- */
+/* ---------- Hero (inside the page width, not full bleed) ---------- */
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 56px; align-items: center; padding: 36px 0 44px; }
 .hero-text .display { margin: 16px 0 18px; }
 .hero .lead { font-size: 15px; color: var(--ink-2); max-width: 440px; margin: 0 0 26px; line-height: 1.7; }
@@ -13,7 +13,7 @@ html[lang="ar"] .hero-proof span { letter-spacing: 0; font-size: 12px; }
 .hero-media > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 55%; animation: kenburns 16s ease-out forwards; }
 @keyframes kenburns { from { transform: scale(1.1); } to { transform: scale(1); } }
 
-/* ---------- hero film: how a gift is built, frame by frame ---------- */
+/* ---------- Hero film: how a gift is built, frame by frame ---------- */
 .film { height: min(640px, 78vh); background: #e8ddd0; isolation: isolate; }
 .film-frames, .film-frame { position: absolute; inset: 0; margin: 0; }
 .film-frame { opacity: 0; transition: opacity 1.2s cubic-bezier(.4, 0, .2, 1); }
@@ -25,7 +25,7 @@ html[lang="ar"] .hero-proof span { letter-spacing: 0; font-size: 12px; }
 .film-shade { position: absolute; inset: 0; z-index: 3; pointer-events: none;
     background: linear-gradient(180deg, rgba(20, 16, 12, .18) 0%, transparent 22%, transparent 55%, rgba(20, 16, 12, .72) 100%); }
 
-/* frame 5: your words — the handwritten card */
+/* Frame 5: your words — the handwritten card */
 .film-words { position: absolute; inset: 0; background: radial-gradient(90% 80% at 40% 60%, #f7f7f5, #e8dac8); }
 .film-card { position: absolute; inset-inline-start: 6%; bottom: 17%; width: 60%; transform: rotate(-3deg) scale(.92); opacity: 0; box-shadow: 0 40px 70px -30px rgba(60, 34, 16, .55); transition: transform 1.4s cubic-bezier(.2, .8, .2, 1), opacity .8s; }
 .film-card svg { display: block; width: 100%; height: auto; border-radius: 4px; }
@@ -36,7 +36,7 @@ html[lang="ar"] .hero-proof span { letter-spacing: 0; font-size: 12px; }
 .film-qr svg { display: block; width: 100%; height: auto; }
 .film-qr small { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; }
 
-/* caption: chapter number + name */
+/* Caption: chapter number + name */
 .film-caption { position: absolute; z-index: 4; inset-inline-start: 28px; bottom: 46px; color: #fff; display: flex; align-items: baseline; gap: 14px; }
 .film-no { font-size: 12px; letter-spacing: .24em; opacity: .75; font-variant-numeric: tabular-nums; }
 .film-label { font-family: var(--serif); font-style: italic; font-size: clamp(28px, 3vw, 40px); line-height: 1; }
@@ -44,7 +44,7 @@ html[lang="ar"] .film-label { font-style: normal; font-weight: 500; }
 .film-caption.swap .film-label, .film-caption.swap .film-no { animation: film-cap .7s cubic-bezier(.2, .8, .2, 1); }
 @keyframes film-cap { from { opacity: 0; transform: translateY(14px); } }
 
-/* progress bar: one segment per frame */
+/* Progress bar: one segment per frame */
 .film-bar { position: absolute; z-index: 4; inset-inline: 28px; bottom: 22px; display: flex; gap: 6px; align-items: center; }
 .film-bar button[data-go] { flex: 1; height: 14px; padding: 6px 0; border: 0; background: none; cursor: pointer; }
 .film-bar button[data-go] i { display: block; height: 2px; background: rgba(255, 255, 255, .3); position: relative; overflow: hidden; }
@@ -56,7 +56,7 @@ html[dir="rtl"] .film-bar button[data-go] i::after { transform-origin: right; }
 @keyframes film-progress { to { transform: scaleX(1); } }
 .film-toggle { width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .5); background: rgba(0, 0, 0, .15); color: #fff; display: grid; place-items: center; font-size: 13px; margin-inline-start: 6px; }
 
-/* the receipt */
+/* The receipt */
 .receipt {
     position: relative; padding: 18px 18px 22px; background: #f7f7f5; color: var(--ink);
     -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 8px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 12px 8px repeat-x;
@@ -110,7 +110,7 @@ html[lang="ar"] .hero-note small { letter-spacing: 0; font-size: 12px; }
 html[dir="rtl"] .hero-tag .bi { transform: scaleX(-1); }
 @keyframes note-in { from { opacity: 0; transform: translateY(14px); } }
 
-/* ---------- marquee ---------- */
+/* ---------- Marquee ---------- */
 .marquee { overflow: hidden; border-block: 1px solid var(--line); padding: 12px 0; }
 .marquee-track { display: flex; gap: 44px; width: max-content; animation: marquee 40s linear infinite; }
 html[dir="rtl"] .marquee-track { animation-name: marquee-rtl; }
@@ -120,14 +120,14 @@ html[lang="ar"] .marquee span { font-style: normal; font-size: 19px; }
 @keyframes marquee { to { transform: translateX(-50%); } }
 @keyframes marquee-rtl { to { transform: translateX(50%); } }
 
-/* ---------- sections ---------- */
+/* ---------- Sections ---------- */
 .section { padding: 72px 0 0; }
 .section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 28px; }
 .section-head .title { margin-top: 10px; }
 .section-head p { color: var(--muted); max-width: 400px; margin: 0; font-size: 14px; }
 
-/* ---------- ready-made: endless wheel (arc) ---------- */
-.wheel { position: relative; height: 500px; overflow: hidden; isolation: isolate; z-index: 0; } /* cards stay under the sticky navbar */
+/* ---------- Ready-made: endless wheel (arc) ---------- */
+.wheel { position: relative; height: 500px; overflow: hidden; isolation: isolate; z-index: 0; } /* Cards stay under the sticky navbar */
 .wheel-hub { position: absolute; left: 50%; top: 6px; width: 0; height: 0; }
 .wheel-card {
     position: absolute; left: -115px; top: 0; width: 230px; transform-origin: 115px 2400px;
@@ -139,7 +139,7 @@ html[lang="ar"] .marquee span { font-style: normal; font-size: 19px; }
 html[lang="ar"] .wheel-card .occasion { letter-spacing: 0; font-size: 12px; }
 .wheel-card h3 { font-family: var(--serif); font-weight: 500; font-size: 20px; line-height: 1.15; margin: 2px 0 4px; }
 .wheel-card h3 a:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-/* second photo on hover (home wheel) */
+/* Second photo on hover (home wheel) */
 .gallery.swap img:nth-of-type(2) { opacity: 0; }
 .wheel-card:hover .gallery.swap img:nth-of-type(2)[src] { opacity: 1; }
 .wheel-card:hover .gallery.swap img.on { transform: scale(1.04); }
@@ -155,12 +155,12 @@ html[dir="rtl"] .wheel-controls .bi { transform: scaleX(-1); }
 .wheel-controls .icon-btn:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
 .wheel-controls .icon-btn.play .bi { font-size: 15px; }
 
-/* ---------- build your own (categories point into the basket) ---------- */
+/* ---------- Build your own (categories point into the basket) ---------- */
 .build { position: relative; display: grid; grid-template-columns: 1fr minmax(280px, 420px) 1fr; gap: 64px; align-items: center; }
 .build-col { display: grid; gap: 26px; position: relative; z-index: 2; }
 .build-col.right { justify-items: end; text-align: end; }
 .build-photo { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--cream); margin: 0; z-index: 1; }
-.build-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
+.build-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); object-position: 50% 62%; }
 .build-arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; overflow: visible; }
 .build-arrows path { fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 5 6; animation: flow 1.4s linear infinite; opacity: .55; transition: opacity .3s, stroke .3s; }
 .build-arrows path.on { stroke: var(--accent); opacity: 1; stroke-width: 1.6; }
@@ -192,7 +192,7 @@ html[dir="rtl"] .wheel-controls .bi { transform: scaleX(-1); }
 .hotspot-pop .all { justify-content: center; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; border-top: 1px solid var(--line); margin-top: 4px; padding-top: 10px; }
 .build-cta { text-align: center; margin-top: 32px; }
 
-/* ---------- feature: the QR card ---------- */
+/* ---------- Feature: the QR card ---------- */
 .feature { display: grid; grid-template-columns: 1fr 1fr; background: var(--cream); }
 .feature-media { position: relative; min-height: 460px; display: grid; place-items: center; overflow: hidden; background: #edece9; }
 .feature-card { width: min(400px, 76%); box-shadow: var(--shadow-lg); transform: rotate(-3deg); background: #fff; }
@@ -207,7 +207,7 @@ html[dir="rtl"] .wheel-controls .bi { transform: scaleX(-1); }
 .feature-list li { display: flex; gap: 12px; align-items: baseline; font-size: 13.5px; }
 .feature-list li span { font-family: var(--serif); color: var(--accent); font-size: 17px; }
 
-/* ---------- how it works ---------- */
+/* ---------- How it works ---------- */
 .how { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--ink); }
 .how div { padding: 22px 22px 0 0; }
 .how div + div { padding-inline-start: 22px; border-inline-start: 1px solid var(--line); }
@@ -215,7 +215,7 @@ html[dir="rtl"] .wheel-controls .bi { transform: scaleX(-1); }
 .how h3 { font-size: 14.5px; margin: 12px 0 6px; font-weight: 600; }
 .how p { font-size: 13px; color: var(--muted); margin: 0; }
 
-/* ---------- corporate band ---------- */
+/* ---------- Corporate band ---------- */
 .corporate { position: relative; min-height: 380px; display: flex; align-items: center; color: #fff; overflow: hidden; margin-top: 72px; }
 .corporate > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .corporate::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(17, 17, 17, .82), rgba(17, 17, 17, .18)); z-index: 1; }
@@ -230,7 +230,7 @@ html[dir="rtl"] .corporate::before { background: linear-gradient(-90deg, rgba(17
 html[lang="ar"] .corporate-stats span { letter-spacing: 0; font-size: 12px; }
 .home-page .footer { margin-top: 0; border-top: 0; }
 
-/* the gift assistant moved to css/assistant.css (it is on every page now) */
+/* The gift assistant moved to css/assistant.css (it is on every page now) */
 
 @media (max-width: 1000px) {
     .hero { grid-template-columns: 1fr; gap: 24px; padding-top: 16px; }
@@ -247,7 +247,7 @@ html[lang="ar"] .corporate-stats span { letter-spacing: 0; font-size: 12px; }
 @media (max-width: 560px) {
     .assistant-fab { width: 52px; height: 48px; bottom: 16px; inset-inline-start: 16px; }
     .assistant-fab .fab-bubble { width: 52px; height: 48px; } .assistant-fab .fab-bow { width: 20px; }
-    .hero-proof { padding-inline-start: 56px; gap: 22px; } /* room for the assistant button */
+    .hero-proof { padding-inline-start: 56px; gap: 22px; } /* Room for the assistant button */
     .hero { gap: 18px; padding: 8px 0 32px; }
     .hero-media { height: 36vh; min-height: 250px; }
     .hero-note { display: none; }
@@ -259,11 +259,11 @@ html[lang="ar"] .corporate-stats span { letter-spacing: 0; font-size: 12px; }
     .build-col, .build-col.right { grid-template-columns: 1fr; }
 }
 
-/* one photographic look everywhere (same as product grids) */
+/* One photographic look everywhere (same as product grids) */
 .hero-media > img, .build-photo img, .corporate > img { filter: saturate(.88) contrast(.97) brightness(1.02) sepia(.05); }
 .marquee:hover .marquee-track { animation-play-state: paused; }
 
-/* hero film on smaller screens */
+/* Hero film on smaller screens */
 @media (max-width: 1000px) { .film { height: min(600px, 72vh); } }
 @media (max-width: 560px) {
     .film { height: 54vh; min-height: 390px; }
@@ -280,7 +280,7 @@ html[lang="ar"] .corporate-stats span { letter-spacing: 0; font-size: 12px; }
     .film-qr { bottom: 18%; inset-inline-end: 8%; }
 }
 
-/* hero: the film bleeds to the screen edge (editorial), the text arrives in a slow cascade */
+/* Hero: the film bleeds to the screen edge (editorial), the text arrives in a slow cascade */
 @media (min-width: 1001px) {
     .hero .film { margin-inline-end: calc(-1 * max(32px, (100vw - 1360px) / 2)); }
 }
@@ -303,7 +303,7 @@ html[lang="ar"] .corporate-stats span { letter-spacing: 0; font-size: 12px; }
 @media (min-width: 761px) {
     .hero { width: 100%; max-width: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage"; gap: 0; }
     .hero > .film, .hero > .hero-text { grid-area: stage; }
-    .hero .film { margin: 0 !important; height: min(820px, calc(100svh - var(--nav-h) - 96px)); min-height: 540px; }   /* leaves room so the ribbons sit inside the first screen */
+    .hero .film { margin: 0 !important; height: min(820px, calc(100svh - var(--nav-h) - 96px)); min-height: 540px; }   /* Leaves room so the ribbons sit inside the first screen */
     .hero-text {
         position: relative; z-index: 6; align-self: end; justify-self: start; max-width: 820px; color: #f7f7f5;
         padding: 0 0 92px; padding-inline-start: max(32px, (100vw - 1360px) / 2);
@@ -320,14 +320,14 @@ html[lang="ar"] .corporate-stats span { letter-spacing: 0; font-size: 12px; }
     .hero-proof { border-top-color: rgba(247, 247, 245, .22); }
     .hero-proof b { color: #f7f7f5; }
     .hero-proof span { color: rgba(247, 247, 245, .7); }
-    /* a deeper scrim at the bottom-left keeps the words legible on every frame */
+    /* A deeper scrim at the bottom-left keeps the words legible on every frame */
     .film-shade { background:
         linear-gradient(0deg, rgba(23, 17, 13, .82) 0%, rgba(23, 17, 13, .38) 38%, transparent 66%),
         linear-gradient(90deg, rgba(23, 17, 13, .5) 0%, transparent 55%); }
     html[dir="rtl"] .film-shade { background:
         linear-gradient(0deg, rgba(23, 17, 13, .82) 0%, rgba(23, 17, 13, .38) 38%, transparent 66%),
         linear-gradient(270deg, rgba(23, 17, 13, .5) 0%, transparent 55%); }
-    /* chapter caption moves to the other corner; the progress bar runs under everything */
+    /* Chapter caption moves to the other corner; the progress bar runs under everything */
     .film-caption { inset-inline-start: auto; inset-inline-end: max(32px, (100vw - 1360px) / 2); bottom: 52px; }
     .film-bar { inset-inline: max(32px, (100vw - 1360px) / 2); bottom: 28px; }
     .receipt-wrap { top: 32px; inset-inline-end: max(32px, (100vw - 1360px) / 2); }
@@ -336,10 +336,8 @@ html[lang="ar"] .corporate-stats span { letter-spacing: 0; font-size: 12px; }
     .hero { padding: 0 0 36px; gap: 22px; }
     .hero .film { margin: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px))); height: 62svh; min-height: 400px; }
     .hero-text .display { font-size: clamp(40px, 11vw, 54px); }
-}
-@media (max-width: 760px) {
     .receipt-wrap { width: 160px; }
-    .r-lines li:not(.in) { display: none; }   /* on a phone the receipt grows line by line */
+    .r-lines li:not(.in) { display: none; }   /* On a phone the receipt grows line by line */
     .r-total b { font-size: 18px; }
 }
 
@@ -353,18 +351,18 @@ html[lang="ar"] .corporate-stats span { letter-spacing: 0; font-size: 12px; }
 html[dir="rtl"] .ribbon .marquee-track { animation-name: marquee-rtl; }
 .ribbon span { display: inline-flex; align-items: center; white-space: nowrap; }
 
-/* the wide Petra ribbon, carrying the words */
+/* The wide Petra ribbon, carrying the words */
 .ribbon-front {
     top: -34px; height: 50px; display: flex; align-items: center; transform: rotate(-2.2deg);
     background: var(--accent); color: #fbefe8; box-shadow: 0 18px 30px -18px rgba(60, 20, 10, .55);
 }
 .ribbon-front::before, .ribbon-front::after { content: ""; position: absolute; left: 0; right: 0; height: 1px; background: rgba(251, 239, 232, .35); }
-.ribbon-front::before { top: 5px; } .ribbon-front::after { bottom: 5px; }   /* the stitched edges of a satin ribbon */
+.ribbon-front::before { top: 5px; } .ribbon-front::after { bottom: 5px; }   /* The stitched edges of a satin ribbon */
 .ribbon-front span { font-size: 12px; letter-spacing: .3em; text-transform: uppercase; font-weight: 500; gap: 34px; padding-inline-end: 34px; }
 html[lang="ar"] .ribbon-front span { letter-spacing: 0; text-transform: none; font-size: 15px; }
 .ribbon-front span::after { content: ""; width: 14px; height: 8px; flex: none; background: var(--weave-light) center / 14px; opacity: .9; }
 
-/* the thin espresso ribbon behind, running the other way */
+/* The thin espresso ribbon behind, running the other way */
 .ribbon-back {
     top: -22px; height: 26px; display: flex; align-items: center; transform: rotate(1.6deg);
     background: var(--ink); color: #c9b9a6;
@@ -374,7 +372,7 @@ html[lang="ar"] .ribbon-front span { letter-spacing: 0; text-transform: none; fo
 html[lang="ar"] .ribbon-back span { font-style: normal; font-size: 15px; }
 .ribbon-back span::after { content: "·"; color: var(--accent); font-style: normal; }
 
-/* inside the hero: on the bottom edge of the film (desktop), straight after the film (phone) */
+/* Inside the hero: on the bottom edge of the film (desktop), straight after the film (phone) */
 .hero { overflow: visible; }
 #ready-made { margin-top: 40px; }
 @media (min-width: 761px) {
@@ -403,7 +401,7 @@ html[lang="ar"] .ribbon-back span { font-style: normal; font-size: 15px; }
     .hero .film { height: 70svh; }
     .receipt-wrap { top: calc(var(--nav-h) + 12px); }
 }
-/* ready-made: only what matters — the photo, the name, the price, one button */
+/* Ready-made: only what matters — the photo, the name, the price, one button */
 .wheel-card .contents, .wheel-card .occasion { display: none; }
 .wheel-card h3 { margin-top: 6px; }
 #ready-made .section-head > p, #ready-made .section-side > p { display: none; }
@@ -429,22 +427,22 @@ html[lang="ar"] .spin-steps li b { font-weight: 700; }
 .spin-steps li.on { opacity: 1; }
 
 .spin-scene { position: relative; height: min(640px, 76svh); display: grid; place-items: center; container-type: size; overflow: visible; }
-/* the basket: 900 × 1021 picture (oval wicker, gingham liner), sized by height */
+/* The basket: 900 × 1021 picture (oval wicker, gingham liner), sized by height */
 .sb { position: relative; height: 92%; aspect-ratio: 900 / 1021; transform: rotate(calc((var(--p) - .5) * -4deg)); transform-origin: 50% 85%; }
 .sb-back, .sb-front { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* front wall only: everything below the top edge of the front liner (the bow comes with it) */
+/* Front wall only: everything below the top edge of the front liner (the bow comes with it) */
 .sb-front { clip-path: polygon(0 42%, 10% 45.5%, 25% 47.6%, 40% 49%, 55% 49.6%, 70% 49%, 85% 47%, 100% 43%, 100% 100%, 0 100%); pointer-events: none; }
 .spin-shadow { position: absolute; left: 12%; right: 10%; bottom: 6%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, rgba(28, 27, 26, .22), transparent); }
 
-/* the products: cut out, no backgrounds. They float around the basket, then drop to their place inside. */
+/* The products: cut out, no backgrounds. They float around the basket, then drop to their place inside. */
 .spin-item {
     --lp: clamp(0, (var(--p) - .30 - var(--i) * .07) * 7, 1);
-    --e: calc(1 - (1 - var(--lp)) * (1 - var(--lp)));   /* ease-out */
+    --e: calc(1 - (1 - var(--lp)) * (1 - var(--lp)));   /* Ease-out */
     position: absolute; left: var(--x); top: var(--y); width: var(--w); height: auto; transform-origin: 50% 60%;
     transform: translate(-50%, -50%) translate(calc(var(--sx) * (1 - var(--e))), calc(var(--sy) * (1 - var(--e)))) rotate(calc(var(--r0) * (1 - var(--e)) + var(--r) * var(--e))) scale(calc(1.18 - var(--e) * .18));
     filter: drop-shadow(0 calc(16px - var(--e) * 12px) calc(18px - var(--e) * 12px) rgba(28, 27, 26, calc(.26 - var(--e) * .14)));
 }
-/* final place in the basket (x, y = centre, % of the basket) · start offset · rotations */
+/* Final place in the basket (x, y = centre, % of the basket) · start offset · rotations */
 .si-tulips     { --x: 33%; --y: 27%; --w: 36%; --r: -10deg; --r0: -18deg; --sx: -22cqw; --sy: -5cqh; }
 .si-juice      { --x: 53%; --y: 28%; --w: 23%; --r: 6deg;  --r0: 14deg;  --sx: 30cqw;  --sy: -8cqh; }
 .si-scarf      { --x: 77%; --y: 34%; --w: 33%; --r: 12deg; --r0: -4deg; --sx: -14cqw; --sy: 8cqh; }
@@ -452,7 +450,7 @@ html[lang="ar"] .spin-steps li b { font-weight: 700; }
 .si-croissant  { --x: 64%; --y: 39%; --w: 31%; --r: 10deg; --r0: -10deg; --sx: 21cqw;  --sy: 51cqh; }
 .si-cheesecake { --x: 22%; --y: 40%; --w: 26%; --r: -8deg; --r0: 6deg;   --sx: -18cqw; --sy: 30cqh; }
 
-/* the house tag swings onto the handle at the end */
+/* The house tag swings onto the handle at the end */
 .sb-tag { position: absolute; left: 97%; top: 40%; width: 74px; padding: 12px 6px 9px; background: #fff; text-align: center; box-shadow: 0 10px 22px -12px rgba(28, 27, 26, .45);
     transform-origin: 50% -26px; opacity: calc(clamp(0, (var(--p) - .82) * 9, 1)); transform: rotate(calc(28deg - clamp(0, (var(--p) - .82) * 6, 1) * 34deg)); }
 .sb-tag::before { content: ""; position: absolute; left: 50%; top: -26px; width: 1px; height: 26px; background: var(--accent); }
@@ -464,13 +462,12 @@ html[lang="ar"] .sb-tag small { letter-spacing: 0; font-size: 11px; }
 
 @media (max-width: 900px) {
     .spin { height: 240vh; }
-    .spin-stage { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 6px; width: auto; padding-inline: max(16px, env(safe-area-inset-left, 0px)); padding-top: calc(var(--nav-h) + 10px); align-content: start; }
+    .spin-stage { grid-template-columns: 1fr; gap: 6px; width: auto; padding-inline: max(16px, env(safe-area-inset-left, 0px)); padding-top: calc(var(--nav-h) + 10px); align-content: start; grid-template-rows: auto auto; }
     .spin-steps { margin-bottom: 12px; }
     .spin-steps li { display: none; padding: 8px 0; }
     .spin-steps li.on { display: grid; }
     .spin-steps li b { font-size: 28px; }
     .spin-cta { display: none; }
-    .spin-stage { grid-template-rows: auto auto; }
     .spin-scene { height: auto; align-self: start; margin-top: 18px; padding-bottom: 10px; container-type: inline-size; }
     .si-tulips { --sy: -40px; } .si-juice { --sy: -50px; } .si-scarf { --sy: 30px; } .si-coffee { --sy: 30px; } .si-cheesecake { --sy: 120px; } .si-croissant { --sy: 160px; }
     .sb { height: auto; width: min(78vw, 360px); }
@@ -479,7 +476,7 @@ html[lang="ar"] .sb-tag small { letter-spacing: 0; font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) { .spin { height: auto; } .spin-stage { position: static; height: auto; padding-block: 60px; } }
 
-/* explicit numbers: on phones the inactive steps are hidden, so a CSS counter would always say 01 */
+/* Explicit numbers: on phones the inactive steps are hidden, so a CSS counter would always say 01 */
 .spin-steps li[data-step="0"]::before { content: "01"; }
 .spin-steps li[data-step="1"]::before { content: "02"; }
 .spin-steps li[data-step="2"]::before { content: "03"; }
@@ -512,16 +509,15 @@ html[lang="ar"] .cover-link:hover { letter-spacing: 0; }
 /* Build-your-own fits one screen: the photo gives way to the viewport, so the heading,
    the six categories and "Start building" are all in view together. */
 @media (min-width: 901px) {
-    /* the section is exactly one screen under the nav, content centred: nothing of the section above peeks in */
+    /* The section is exactly one screen under the nav, content centred: nothing of the section above peeks in */
     .section:has(#build) { min-height: calc(100svh - var(--nav-h)); display: flex; flex-direction: column; justify-content: center; padding-block: 28px; scroll-margin-top: var(--nav-h); }
-    /* the six categories sit closer to the photo, well inside the page margins */
+    /* The six categories sit closer to the photo, well inside the page margins */
     .build { max-width: 1180px; margin-inline: auto; gap: 48px; }
     .section:has(#build) .section-head { margin-bottom: 24px; }
-    /* the photo keeps the full width of its (centred) column; only its height gives way to short screens */
+    /* The photo keeps the full width of its (centred) column; only its height gives way to short screens */
     .build-photo { width: 100%; justify-self: center; aspect-ratio: auto; height: clamp(300px, calc(100svh - var(--nav-h) - 330px), 525px); }
     .build-cta { margin-top: 24px; }
 }
-.build-photo img { object-position: 50% 62%; }
 
 /* ==========================================================================
    ONE SCREEN PER SECTION (desktop) — each section fills exactly the screen under the nav,
@@ -541,17 +537,17 @@ html[lang="ar"] .cover-link:hover { letter-spacing: 0; }
     #ready-made .section-head { margin-bottom: 20px; }
     #ready-made .wheel { height: min(500px, calc(100svh - var(--nav-h) - 190px)); }
 
-    /* the QR feature: the cream panel itself is the screen */
+    /* The QR feature: the cream panel itself is the screen */
     .section:has(.feature) { padding: 0; }
     .section:has(.feature) .feature { flex: 1; align-items: center; }
 
-    /* last screen: the four steps on top, the corporate band takes the rest */
+    /* Last screen: the four steps on top, the corporate band takes the rest */
     .screen-end .section-how { padding-block: 34px 38px; flex: none; }
     .screen-end .corporate { margin-top: 0; flex: 1; min-height: 0; }
 }
 #ready-made { margin-top: 0; }
 @media (max-width: 900px) {
-    /* phone: the basket scene sits in the middle of its screen instead of leaving an empty band below it */
+    /* Phone: the basket scene sits in the middle of its screen instead of leaving an empty band below it */
     .spin-stage { align-content: center; padding-top: var(--nav-h); }
 }
 @media (max-width: 900px) { .sb-tag { left: 84%; width: 62px; } }
@@ -571,7 +567,7 @@ html[dir="rtl"] .flip-back { transform: rotateY(-180deg); }
 html[dir="rtl"] .flip.flipped .flip-in, html[dir="rtl"] .flip:focus-visible .flip-in, html[dir="rtl"] .flip:focus-within .flip-in { transform: rotateY(-180deg); }
 .flip:focus-visible .flip-face { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-/* front */
+/* Front */
 .flip-photo { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--cream); }
 .flip-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .flip-photo .tag { position: absolute; top: 12px; inset-inline-start: 12px; background: #fff; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; padding: 6px 10px; font-weight: 500; }
@@ -584,11 +580,11 @@ html[lang="ar"] .flip-occ { letter-spacing: 0; font-size: 12px; }
 .flip-hint { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 10px; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); opacity: .85; }
 html[lang="ar"] .flip-hint { letter-spacing: 0; font-size: 13px; }
 
-/* back: an ivory card with a fine Petra frame, the contents listed like a menu */
+/* Back: an ivory card with a fine Petra frame, the contents listed like a menu */
 .flip-back { display: flex; flex-direction: column; padding: 26px 22px 22px; background: #f7f7f5; box-shadow: inset 0 0 0 1px rgba(155, 68, 51, .28), inset 0 0 0 7px #f7f7f5, inset 0 0 0 8px rgba(155, 68, 51, .14); text-align: center; }
 .flip-back .flip-occ { color: var(--accent); }
 .flip-back .flip-name { margin: 6px 0 14px; }
-.flip-list { list-style: none; margin: 0; padding: 14px 0 0; border-top: 1px solid var(--line); display: grid; gap: 8px; flex: 1; align-content: start; text-align: start; }
+.flip-list { list-style: none; margin: 0; padding: 14px 0 0; border-top: 1px solid var(--line); display: grid; gap: 8px; flex: 1; align-content: start; text-align: start; min-height: 0; overflow: hidden; }
 .flip-list li { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; line-height: 1.35; color: var(--ink-2); }
 .flip-list li b { font-weight: 400; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .flip-list li.more { color: var(--muted); font-style: italic; }
@@ -607,7 +603,7 @@ html[lang="ar"] .flip-order, html[lang="ar"] .flip-more { letter-spacing: 0; fon
 .shelf-pause { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); width: 40px; height: 40px; border: 1px solid var(--line-strong); background: #fff; color: var(--ink); display: grid; place-items: center; cursor: pointer; }
 .shelf-pause:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
 
-/* one screen on desktop: the cards size themselves so the whole row fits under the title */
+/* One screen on desktop: the cards size themselves so the whole row fits under the title */
 @media (min-width: 901px) and (min-height: 600px) {
     #ready-made .shelf { flex: none; }
     .flip { --w: clamp(190px, min(17vw, calc((100svh - var(--nav-h) - 330px) * .8)), 250px); }
@@ -615,7 +611,7 @@ html[lang="ar"] .flip-order, html[lang="ar"] .flip-more { letter-spacing: 0; fon
 @media (max-width: 900px) { .flip { --w: 64vw; } .shelf-track { gap: 16px; padding-inline: 16px; } }
 @media (prefers-reduced-motion: reduce) { .flip-in { transition: opacity .3s; } }
 @media (min-width: 901px) {
-    /* the story starts right under the nav (no tall empty band above "The atelier"); the basket shares the same top line */
+    /* The story starts right under the nav (no tall empty band above "The atelier"); the basket shares the same top line */
     .spin-stage { align-items: start; padding-top: calc(var(--nav-h) + clamp(28px, 6svh, 64px)); }
     .spin-scene { height: min(680px, calc(100svh - var(--nav-h) - clamp(28px, 6svh, 64px) - 36px)); }
 }
@@ -631,21 +627,21 @@ html[lang="ar"] .flip-order, html[lang="ar"] .flip-more { letter-spacing: 0; fon
     .spin.is-3d .spin-scene { height: min(460px, 56svh); margin-top: 4px; }
 }
 
-/* an open product menu always sits above the dashed leader lines (they used to cross it) */
+/* An open product menu always sits above the dashed leader lines (they used to cross it) */
 .build-col:has(.hotspot.open) { z-index: 5; }
 .build-col .hotspot.open { z-index: 2; }
 .build:has(.hotspot.open) .build-arrows { opacity: .35; transition: opacity .25s var(--ease); }
 .build-arrows { transition: opacity .25s var(--ease); }
 
 /* ==========================================================================
-   COVER — the owner's film (round 12): the Salla basket, a burgundy ribbon
+   COVER — the film: the Salla basket, a burgundy ribbon
    drifting in, a hand lowering a croissant; full screen, muted, looping.
    Over its lower edge two clear links (no frame: the words and a line under
    them); in the corner two small icons, pause/play and the sound.
    ========================================================================== */
 .cover.film { background: #2b211c; }
 .film-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; display: block; z-index: 0; }
-/* a light haze at the top for the menu, a warm shade at the bottom so the white links read clearly */
+/* A light haze at the top for the menu, a warm shade at the bottom so the white links read clearly */
 .film-shade { position: absolute; inset: 0; z-index: 1; pointer-events: none;
     background: linear-gradient(180deg, rgba(255, 250, 244, .42) 0%, rgba(255, 250, 244, 0) 14%, rgba(30, 18, 14, 0) 58%, rgba(30, 18, 14, .6) 100%); }
 .film-actions { position: absolute; z-index: 2; inset-inline: 0; bottom: clamp(40px, 9vh, 84px); display: flex; justify-content: center; flex-wrap: wrap; gap: 18px 56px; padding-inline: 24px; }
@@ -657,7 +653,7 @@ html[lang="ar"] .flip-order, html[lang="ar"] .flip-more { letter-spacing: 0; fon
 html[dir="rtl"] .film-link { background-position: right 100%; }
 .film-link:focus-visible { outline: 1px solid #fff; outline-offset: 6px; }
 html[lang="ar"] .film-link { letter-spacing: 0; text-transform: none; font-size: 17px; }
-/* the two small icons in the corner: white, no circles */
+/* The two small icons in the corner: white, no circles */
 .film-controls { position: absolute; z-index: 2; inset-inline-end: 22px; bottom: 18px; display: flex; gap: 6px; direction: ltr; }
 .film-controls button { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; padding: 0; color: rgba(255, 255, 255, .9); font-size: 19px; cursor: pointer; transition: color .25s var(--ease), opacity .25s var(--ease); }
 .film-controls button:hover { color: #fff; }
@@ -670,7 +666,7 @@ html[lang="ar"] .film-link { letter-spacing: 0; text-transform: none; font-size:
 }
 @media (prefers-reduced-motion: reduce) { .film-actions > * { animation: none; } .film-link { transition: none; } }
 
-/* "Filled with what you choose" (round 12): under the cover, the gingham picture basket; the stage stays on screen
+/* "Filled with what you choose": under the cover, the gingham picture basket; the stage stays on screen
    while you scroll and each turn of the wheel drops the next piece in. The basket on the start side, the words on the
    end side: the mirror of the atelier (the card) below it. The pieces reuse .sb / .spin-item (the atelier's picture basket). */
 .pick { --p: 0; position: relative; height: 260vh; }
@@ -683,7 +679,7 @@ html[lang="ar"] .film-link { letter-spacing: 0; text-transform: none; font-size:
     .pick-scene { height: auto; margin-top: 6px; }
 }
 
-/* the atelier's third step: a voice message travels with the card (round 12) */
+/* The atelier's third step: a voice message travels with the card */
 .spin-voice { display: flex; align-items: center; gap: 14px; max-width: 420px; margin: 0 0 24px; padding: 12px 16px 12px 12px; background: #fff; border: 1px solid var(--line); box-shadow: 0 14px 30px -22px rgba(28, 27, 26, .45);
     opacity: .35; transform: translateY(6px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
 html[dir="rtl"] .spin-voice { padding: 12px 12px 12px 16px; }
@@ -698,7 +694,7 @@ html[lang="ar"] .spin-voice-text { letter-spacing: 0; font-size: 12.5px; }
 @media (max-width: 900px) { .spin-voice { margin-bottom: 12px; } }
 @media (prefers-reduced-motion: reduce) { .spin-voice.on .spin-voice-wave i { animation: none; } }
 
-/* the basket section with the 3D basket weaving itself as you scroll (three/weave.js, quick + progress).
+/* The basket section with the 3D basket weaving itself as you scroll (three/weave.js, quick + progress).
    The picture basket waits hidden while the 3D one loads, and comes back if 3D cannot play (.no-3d). */
 .pick:not(.no-3d):not(.is-3d) .pick-scene .sb { visibility: hidden; }
 .pick.is-3d .sb { display: none; }
@@ -706,7 +702,7 @@ html[lang="ar"] .spin-voice-text { letter-spacing: 0; font-size: 12.5px; }
     .pick.is-3d .pick-scene { height: min(460px, 56svh); }
 }
 
-/* "Build your own" (round 12): the owner's gingham breakfast basket on white, set into the paper (multiply), shown
+/* "Build your own": the gingham breakfast basket on white, set into the paper (multiply), shown
    whole (no crop) so the lit areas sit exactly on its things. A category lights its own things: the rest of the
    basket fades softly into the paper behind a feathered mask, a warm glow rests on them. */
 .build-photo.gingham { background: none; overflow: visible; aspect-ratio: 1448 / 1086; height: auto; }
@@ -722,20 +718,19 @@ html[lang="ar"] .spin-voice-text { letter-spacing: 0; font-size: 12.5px; }
 }
 @media (prefers-reduced-motion: reduce) { .build-light { transition: none; } }
 
-/* round 12: every card on the shelf is the same height. The front sets it; the back lies over it (it used to grow
+/* Every card on the shelf is the same height. The front sets it; the back lies over it (it used to grow
    the card when a gift held long product names), each product on one line, and the list gives way before the buttons. */
 .flip-in { position: relative; }
 .flip-back { position: absolute; inset: 0; overflow: hidden; }
 .flip-back .flip-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.flip-list { min-height: 0; overflow: hidden; }
 .flip-list li > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* round 12: the shelf's pause is just its two bars (no frame, no box), in the ink of the page, light or dark */
+/* The shelf's pause is just its two bars (no frame, no box), in the ink of the page, light or dark */
 .shelf-pause { width: 44px; height: 44px; border: 0; background: none; color: var(--ink); font-size: 22px; opacity: .7; transition: opacity .25s var(--ease), color .25s var(--ease); }
 .shelf-pause:hover { background: none; color: var(--accent); border: 0; opacity: 1; }
 .shelf-pause:focus-visible { outline: 1px solid var(--ink); outline-offset: -4px; }
 
-/* round 12: the six words stand further apart (the empty product line under each no longer takes room),
+/* The six words stand further apart (the empty product line under each no longer takes room),
    so the soft curves leading into the basket have space to breathe */
 .hotspot-meta:empty { display: none; }
 @media (min-width: 1001px) {

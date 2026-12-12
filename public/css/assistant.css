@@ -7,11 +7,20 @@
 }
 .assistant-fab:hover { transform: scale(1.06); }
 .assistant-fab svg { width: 30px; height: 30px; }
-.assistant-fab::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 1px solid var(--accent); opacity: .6; animation: ping 2.6s infinite; }
+.assistant-fab::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 1px solid var(--accent); opacity: .6; animation: ping 2.6s infinite; display: none; }
 @keyframes ping { 70%, 100% { transform: scale(1.3); opacity: 0; } }
 .assistant-tip {
-    position: fixed; z-index: 60; bottom: 38px; inset-inline-start: 92px; background: var(--paper); border: 1px solid var(--line);
-    padding: 8px 14px; font-size: 12.5px; box-shadow: var(--shadow); animation: note-in .6s 2.5s both; white-space: nowrap;
+    position: fixed;
+    z-index: 60;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    padding: 8px 14px;
+    font-size: 12.5px;
+    box-shadow: var(--shadow);
+    animation: note-in .6s 2.5s both;
+    white-space: nowrap;
+    bottom: 34px;
+    inset-inline-start: 100px;
 }
 .assistant {
     position: fixed; z-index: 70; bottom: 92px; inset-inline-start: 24px; width: min(380px, calc(100vw - 40px)); height: min(560px, calc(100vh - 130px));
@@ -40,33 +49,31 @@
 .chat-form .input { height: 50px; border: 0; }
 .chat-form .btn { width: 54px; height: 50px; padding: 0; flex: none; }
 
-/* ---------- the assistant is the house bow (no dark disc): it sways gently, the loops open on hover ---------- */
+/* ---------- The assistant is the house bow (no dark disc): it sways gently, the loops open on hover ---------- */
 .assistant-fab { width: 66px; height: 54px; border-radius: 0; background: none; box-shadow: none; color: var(--accent); padding: 0;
     filter: drop-shadow(0 6px 10px rgba(40, 38, 36, .22)); }
-.assistant-fab::after { display: none; }
 .assistant-fab .fab-bow { width: 66px; height: auto; overflow: visible; transform-origin: 50% 30%; animation: bow-sway 4.2s ease-in-out infinite; }
 .assistant-fab .fab-loops { fill: var(--paper); transform-box: fill-box; transform-origin: center; transition: transform .35s var(--ease); }
 .assistant-fab:hover, .assistant-fab:focus-visible { transform: none; }
-.assistant-fab:hover .fab-loops, .assistant-fab:focus-visible .fab-loops { transform: scale(1.08, 1.12); }
+.assistant-fab:hover .fab-loops, .assistant-fab:focus-visible .fab-loops { transform: none; }
 .assistant-fab:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
-.assistant-tip { bottom: 34px; inset-inline-start: 100px; }
 @keyframes bow-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
 @media (prefers-reduced-motion: reduce) { .assistant-fab .fab-bow { animation: none; } }
 .assistant-avatar { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft) !important; color: var(--accent) !important; flex: none; }
 .assistant-avatar svg { width: 24px; height: auto; }
-/* a soft paper halo behind the bow, so it never tangles with the text it floats over */
+/* A soft paper halo behind the bow, so it never tangles with the text it floats over */
 .assistant-fab { width: 64px; height: 64px; border-radius: 50%; background: rgba(247, 247, 245, .82); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
     box-shadow: 0 8px 22px -12px rgba(40, 38, 36, .35), inset 0 0 0 1px rgba(28, 27, 26, .06); filter: none; }
 .assistant-fab .fab-bow { width: 46px; }
 @media (max-width: 640px) { .assistant-fab { width: 56px; height: 56px; bottom: 16px; inset-inline-start: 16px; } .assistant-fab .fab-bow { width: 40px; } }
 
-/* phones: the bow steps aside while scrolling down (Assistant.jsx "tucked"), so it never covers a product name */
+/* Phones: the bow steps aside while scrolling down (Assistant.jsx "tucked"), so it never covers a product name */
 @media (max-width: 760px) {
     .assistant-fab { transition: transform .3s var(--ease), opacity .3s var(--ease); }
     .assistant-fab.tucked { transform: translateY(140%); opacity: 0; pointer-events: none; }
 }
 
-/* ---------- round 12: the launcher reads as a chat at a glance — a wine speech bubble with three typing dots,
+/* ---------- The launcher reads as a chat at a glance — a wine speech bubble with three typing dots,
    the little house bow tied on its corner (it is still Salla's assistant, not a generic widget) ---------- */
 .assistant-fab { width: 62px; height: 58px; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
     filter: drop-shadow(0 8px 14px rgba(60, 20, 30, .28)); color: var(--accent); }
@@ -81,6 +88,5 @@
 .assistant-fab .fab-bow .fab-loops { fill: var(--paper); }
 html[dir="rtl"] .assistant-fab .fab-bubble { transform: scaleX(-1); }
 html[dir="rtl"] .assistant-fab .fab-bow { transform: rotate(-14deg); }
-.assistant-fab:hover .fab-loops, .assistant-fab:focus-visible .fab-loops { transform: none; }
 @media (max-width: 640px) { .assistant-fab, .assistant-fab .fab-bubble { width: 54px; height: 50px; } .assistant-fab .fab-bow { width: 22px; } }
 @media (prefers-reduced-motion: reduce) { .assistant-fab .fab-dot { animation: none; opacity: 1; } }

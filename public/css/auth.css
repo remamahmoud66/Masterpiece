@@ -43,7 +43,7 @@
 /* Arabic reads right to left: the "back" arrow points the other way */
 html[dir="rtl"] .auth-top .bi-arrow-left { display: inline-block; transform: scaleX(-1); }
 
-/* round 12c phone pass: the small text links (back to shop, forgot password, log in) get a finger-sized tap area */
+/* Phones: the small text links (back to shop, forgot password, log in) get a finger-sized tap area */
 @media (max-width: 760px) {
     .auth-main a.muted, .auth-main a.link { display: inline-block; padding-block: 11px; }
     .auth-main input[type="checkbox"] { width: 22px; height: 22px; }

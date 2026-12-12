@@ -28,7 +28,7 @@ html[lang="ar"] .rm-peek { letter-spacing: 0; font-size: 13px; }
 html[dir="rtl"] .rm-peek .bi { transform: scaleX(-1); }
 .rm-card:hover .rm-peek, .rm-card .gallery:focus-visible .rm-peek { transform: none; opacity: 1; }
 
-/* detail page */
+/* Detail page */
 .rm-was { color: var(--muted); font-weight: 400; font-size: 16px; margin-inline-start: 10px; }
 .rm-save { display: inline-block; margin-inline-start: 10px; padding: 3px 9px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 500; vertical-align: middle; }
 .rm-inside { margin: 6px 0 22px; max-width: 520px; border-top: 1px solid var(--ink); }
@@ -57,9 +57,9 @@ html[lang="ar"] .rm-inside-head h2 { letter-spacing: 0; font-size: 15px; }
     .rm-peek { display: none; }
 }
 
-/* ---------- the gift guide: who it's for (the main question), then occasion and budget ---------- */
+/* ---------- The gift guide: who it's for (the main question), then occasion and budget ---------- */
 .guide { display: grid; justify-items: center; gap: 14px; margin: 0 0 44px; padding: 22px 0 16px; border-block: 1px solid var(--line); text-align: center; }
-.guide-wait { min-height: 196px; }   /* the guide's height while it loads (two rows) */
+.guide-wait { min-height: 196px; }   /* The guide's height while it loads (two rows) */
 @media (max-width: 760px) { .guide-wait { min-height: 300px; } }
 .guide-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 10px 22px; }
 .guide-small { gap: 10px 48px; }
@@ -94,9 +94,9 @@ html[lang="ar"] .guide-small .guide-options button { font-size: 14px; letter-spa
 .rm-near-line::before, .rm-near-line::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 html[lang="ar"] .rm-near-line { font-style: normal; }
 .rm-near-line[hidden] { display: none; }
-.rm-grid > [hidden] { display: none !important; }   /* the cards set display themselves; a filtered-out card must still disappear */
+.rm-grid > [hidden] { display: none !important; }   /* The cards set display themselves; a filtered-out card must still disappear */
 
-/* ---------- round 12: the filters (occasion, budget) look like filters: a "Filter" label with its icon,
+/* ---------- The filters (occasion, budget) look like filters: a "Filter" label with its icon,
    each choice a framed chip, the chosen one filled ---------- */
 .guide { gap: 16px; padding: 20px 0; }
 .guide-title { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--ink); font-weight: 500; }
@@ -112,7 +112,7 @@ html[lang="ar"] .guide-title { letter-spacing: 0; font-size: 13.5px; }
 .guide-wait { min-height: 150px; }
 @media (max-width: 760px) { .guide-wait { min-height: 230px; } }
 
-/* round 12: the filter bar is the shop's (maison.css .shop > .filters); only the count line sits under it here */
+/* The filter bar is the shop's (maison.css .shop > .filters); only the count line sits under it here */
 .rm-shop { display: block; }
 .rm-shop > .filters { margin-bottom: 18px; }
 .rm-shop + .guide-count { justify-content: center; margin: 0 0 36px; }

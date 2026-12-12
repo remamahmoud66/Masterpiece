@@ -54,7 +54,7 @@
     .cards-4 { grid-template-columns: repeat(2, 1fr); }
 }
 
-/* desktop: the main photo always fits the screen under the nav and the breadcrumb — never cut at the bottom */
+/* Desktop: the main photo always fits the screen under the nav and the breadcrumb — never cut at the bottom */
 @media (min-width: 901px) {
     .pdp-stage { width: min(100%, calc((100svh - var(--nav-h) - 80px) * 4 / 5)); justify-self: center; }
     .pdp-thumbs { max-height: calc(100svh - var(--nav-h) - 80px); overflow: auto; scrollbar-width: none; }

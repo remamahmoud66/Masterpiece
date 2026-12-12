@@ -3,7 +3,7 @@
    separated by a single hairline. Fields are underlined, not boxed. */
 .checkout { display: grid; grid-template-columns: 1fr 340px; gap: 56px; align-items: start; }
 .checkout > aside { align-self: stretch; }
-.ck-step { display: grid; grid-template-columns: 190px 1fr; gap: 32px; padding: 34px 0; border-top: 1px solid var(--line); }
+.ck-step { display: grid; grid-template-columns: 190px 1fr; gap: 32px; padding: 34px 0; border-top: 1px solid var(--line); scroll-margin-top: calc(var(--nav-h) + 24px); }
 .ck-step:first-child { border-top: 0; padding-top: 6px; }
 .ck-head .num { display: block; font-family: var(--serif); font-size: 15px; color: var(--accent); letter-spacing: .08em; margin-bottom: 6px; }
 .ck-head h2 { font-family: var(--serif); font-weight: 400; font-size: 26px; line-height: 1.1; margin: 0; }
@@ -20,7 +20,7 @@ html[lang="ar"] .ck-body .field label { font-size: 12.5px; letter-spacing: 0; }
 .ck-body .input::placeholder, .ck-body .textarea::placeholder { color: #b5b2ad; }
 .ck-body .input.is-invalid, .ck-body .select.is-invalid, .ck-body .textarea.is-invalid { border-bottom-color: var(--danger); box-shadow: 0 1px 0 0 var(--danger); }
 
-/* two quiet choices (how to deliver, how to pay): a hairline, a small round mark, the chosen one outlined in ink */
+/* Two quiet choices (how to deliver, how to pay): a hairline, a small round mark, the chosen one outlined in ink */
 .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .choice { position: relative; border: 1px solid var(--line); padding: 18px 18px 18px 46px; cursor: pointer; display: grid; align-content: start; gap: 5px; transition: border-color .25s var(--ease), background .25s var(--ease); }
 html[dir="rtl"] .choice { padding: 18px 46px 18px 18px; }
@@ -75,12 +75,11 @@ html[lang="ar"] .date-chips button { letter-spacing: 0; text-transform: none; fo
 }
 
 /* ---- One step at a time (shorter form): the open step shows its fields; a finished one folds into one line ---- */
-.ck-step { scroll-margin-top: calc(var(--nav-h) + 24px); }
 .ck-step.done, .ck-step.waiting { padding: 22px 0; }
 .ck-step.done .ck-head p, .ck-step.waiting .ck-head p { display: none; }
 .ck-step.done .ck-head h2, .ck-step.waiting .ck-head h2 { font-size: 21px; }
 .ck-step.waiting .ck-head { opacity: 1; }
-.ck-step.waiting .ck-head .num, .ck-step.waiting .ck-head h2 { color: var(--muted); }   /* steps not reached yet: quieter, still readable (was faded to .42, then .62) */
+.ck-step.waiting .ck-head .num, .ck-step.waiting .ck-head h2 { color: var(--muted); }   /* Steps not reached yet: quieter, still readable (was faded to .42, then .62) */
 .ck-step.open .ck-body { animation: ck-in .5s var(--ease); }
 @keyframes ck-in { from { opacity: 0; transform: translateY(6px); } }
 .ck-done { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 100%; font-size: 14.5px; color: var(--ink-2); }
@@ -128,12 +127,12 @@ html[lang="ar"] .gift-tag em { font-style: normal; font-size: 14px; }
     .ck-done { flex-wrap: wrap; gap: 8px; }
 }
 @media (max-width: 960px) {
-    /* on one column the tag sits above "Your gift", just before placing the order */
+    /* On one column the tag sits above "Your gift", just before placing the order */
     .gift-tag { max-width: 420px; }
 }
 @media (prefers-reduced-motion: reduce) { .ck-step.open .ck-body { animation: none; } }
 
-/* ---------- round 12 (owner: "too much white space in each step"): the step's number, title and hint sit on one
+/* ---------- The step's number, title and hint sit on one
    line above its content instead of in an empty 190px column beside it, and the steps sit closer together ---------- */
 .ck-step { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 24px 0; }
 .ck-step:first-child { padding-top: 4px; }
@@ -147,7 +146,7 @@ html[lang="ar"] .gift-tag em { font-style: normal; font-size: 14px; }
 .ck-step.waiting .ck-body:empty { display: none; }
 @media (max-width: 640px) { .ck-step { padding: 20px 0; } .ck-step.done { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
 
-/* ---------- round 12b (owner: "the white space on the checkout page, in every step"): the tag and "Your gift" ride
+/* ---------- The tag and "Your gift" ride
    together as one sticky column that scrolls inside itself, so the page is only as tall as the open step (no long empty
    band beside a short step, no second scrollbar inside the summary) ---------- */
 @media (min-width: 961px) {
