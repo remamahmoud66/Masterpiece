@@ -26,7 +26,7 @@ All checks pass: **208 PHP tests (1,370 assertions), 15 React tests, lint, code 
 ## What was checked and found clean
 
 **Security**
-- **Access control:** each of the 151 routes was listed with its protection. The admin API refuses a visitor (401) and a customer (403). The account API needs a sign-in. No write goes through without a CSRF token. Orders, favorites and occasions check their owner. All of this was tested live.
+- **Access control:** each of the 149 routes was listed with its protection. The admin API refuses a visitor (401) and a customer (403). The account API needs a sign-in. No write goes through without a CSRF token. Orders, favorites and occasions check their owner. All of this was tested live.
 - **Privilege escalation:** sending `role: admin` to the profile is ignored, and the role is never read from a form.
 - **XSS:**
   - Card text is escaped, and colours must be `#hex`.
@@ -60,7 +60,7 @@ All checks pass: **208 PHP tests (1,370 assertions), 15 React tests, lint, code 
 - The production seed adds the catalogue only, with no demo accounts.
 
 **Browser**
-- 34 pages (shop, account, admin and visitor) were opened in light and dark, English and Arabic, desktop and phone.
+- 34 pages (shop, account, admin and visitor) were opened in two combinations, light English and dark Arabic, each at desktop and phone width.
 - Every page had no console error, no failed request, no broken image, no horizontal scroll, no duplicate id and no unlabelled field.
 - Arabic pages show English only for names and brands (Google, OpenStreetMap).
 
