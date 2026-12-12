@@ -5,6 +5,7 @@ import { passVeil } from '../../components/Layout.jsx';
 import { api, isArabic, t } from '../../lib/api.js';
 import usePageStyle from '../../lib/usePageStyle.js';
 import { useToast } from '../../context/ToastContext.jsx';
+import Skeleton from '../../components/Skeleton.jsx';
 
 /**
  * Around the login, sign-up and forgot-password pages: gift pictures gliding in two columns on one side,
@@ -60,7 +61,7 @@ export default function AuthLayout() {
         </div>
         <div className="auth-box">
           {/* the grey block is as tall as the form that replaces it (sign-up is longer), so nothing jumps (QA: layout shift) */}
-          {info ? <Outlet context={info} /> : <div className="skeleton" style={{ height: pathname === '/register' ? (isArabic ? 711 : 704) : 360 }}></div>}
+          {info ? <Outlet context={info} /> : <Skeleton height={pathname === '/register' ? (isArabic ? 711 : 704) : 360} />}
         </div>
       </main>
     </div>

@@ -5,6 +5,7 @@ import Qr from '../cards/Qr.jsx';
 import { api, jod, t } from '../lib/api.js';
 import usePageStyle from '../lib/usePageStyle.js';
 import { useToast } from '../context/ToastContext.jsx';
+import Skeleton from '../components/Skeleton.jsx';
 
 const COLORS = ['#9b4433', '#1c1b1a', '#e7c79a', '#edece9'];
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -44,7 +45,7 @@ export default function ThankYou() {
   }, [order]);
 
   if (missing) return <NotFound />;
-  if (!order) return <div className="container"><div className="success"><div className="skeleton" style={{ height: 320 }}></div></div></div>;
+  if (!order) return <div className="container"><div className="success"><Skeleton height={320} /></div></div>;
 
   async function copy() {
     await navigator.clipboard?.writeText(order.recipient_link);
@@ -59,8 +60,8 @@ export default function ThankYou() {
           <div>
             <svg className="check" viewBox="0 0 80 80"><circle cx="40" cy="40" r="36" /><path d="M24 41 L36 53 L57 29" /></svg>
             <span className="eyebrow">{t('Order :ref', { ref: order.reference })}</span>
-            <h1 className="title" style={{ margin: '10px 0 14px' }}>{t('Thank you!')} <span className="it">{t('Your gift is on its way to being made.')}</span></h1>
-            <p className="muted" style={{ maxWidth: 460 }}>
+            <h1 className="title thanks-title">{t('Thank you!')} <span className="it">{t('Your gift is on its way to being made.')}</span></h1>
+            <p className="muted thanks-lead">
               {order.paid_online ? t('Payment received. We will confirm and start preparing it.') : t('We will confirm your order shortly. You pay cash when it arrives.')}
             </p>
 
@@ -83,7 +84,7 @@ export default function ThankYou() {
               <div><span>{t('Total')}</span><b>{jod(order.total)} {t('JOD')}</b></div>
             </div>
 
-            <div style={{ display: 'flex', gap: 12, marginTop: 28, flexWrap: 'wrap' }}>
+            <div className="thanks-actions">
               <Link to={'/my-basket/' + order.reference} className="btn btn-accent">{t('Track my order')} <i className="bi bi-arrow-right"></i></Link>
               <Link to="/" className="btn btn-ghost">{t('Back to home')}</Link>
             </div>

@@ -28,3 +28,7 @@ html[lang="ar"] .gr-card h2 { letter-spacing: 0; font-size: 15px; }
 .gr-foot { text-align: center; margin-top: 22px; font-size: 13px; color: var(--muted); display: flex; justify-content: center; gap: 8px; align-items: center; }
 .gr-foot svg { width: 20px; height: 20px; }
 @media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } .grid2 .full { grid-column: auto; } }
+
+/* ---------- Recipient page ---------- */
+.change-line { margin-top: 16px; }
+.field.date-field { max-width: 240px; }

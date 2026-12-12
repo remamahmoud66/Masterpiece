@@ -108,7 +108,7 @@ export default function Products() {
           <div className="cards" id="products">
             {products === null && Array.from({ length: 6 }, (_, i) => <div key={i} className="skeleton"></div>)}
             {products?.length === 0 && (
-              <div className="empty" style={{ gridColumn: '1/-1' }}>
+              <div className="empty span-all">
                 {/* a search or a category that matched nothing, or a shop with no products yet */}
                 {search || category ? <><i className="bi bi-search"></i><h3>{t('Nothing found')}</h3></>
                   : <><i className="bi bi-box-seam"></i><h3>{t('New products are on their way')}</h3><p>{t('We are preparing them now. Come back soon.')}</p></>}
@@ -123,7 +123,7 @@ export default function Products() {
                   <div className="item-body">
                     <div className="item-meta">
                       <span>{p.category}</span>
-                      {p.stock <= 5 && <span style={{ color: 'var(--accent)' }}>· {t('Only :count left', { count: p.stock })}</span>}
+                      {p.stock <= 5 && <span className="text-accent">· {t('Only :count left', { count: p.stock })}</span>}
                     </div>
                     <Link className="item-name" to={'/products/' + p.slug}>{p.name}</Link>
                     <p className="item-desc">{p.description}</p>

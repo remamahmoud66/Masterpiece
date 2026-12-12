@@ -74,13 +74,13 @@ export default function AiDesigner({ price, onClose, onSaved }) {
             </div>
             <div className="field">
               <label htmlFor="ai-message">{t('Message on the card (optional)')}</label>
-              <textarea id="ai-message" className="textarea" maxLength={400} style={{ minHeight: 80 }} value={message} onChange={(e) => setMessage(e.target.value)}></textarea>
+              <textarea id="ai-message" className="textarea textarea-short" maxLength={400} value={message} onChange={(e) => setMessage(e.target.value)}></textarea>
             </div>
             <div className="field">
               <label htmlFor="ai-sender">{t('From')}</label>
               <input id="ai-sender" className="input" maxLength={80} value={sender} onChange={(e) => setSender(e.target.value)} />
             </div>
-            <div style={{ display: 'flex', gap: 10 }}>
+            <div className="button-row">
               <button className="btn btn-block" type="submit" disabled={busy}>
                 {design ? <><i className="bi bi-arrow-repeat"></i> {t('Try again')}</> : <><i className="bi bi-stars"></i> {t('Generate')}</>}
               </button>

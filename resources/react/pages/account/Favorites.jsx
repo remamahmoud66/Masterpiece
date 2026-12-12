@@ -60,7 +60,7 @@ export default function Favorites() {
         {!favorites && <><div className="skeleton"></div><div className="skeleton"></div><div className="skeleton"></div></>}
 
         {favorites && !list.length && (
-          <div className="empty" style={{ gridColumn: '1/-1' }}>
+          <div className="empty span-all">
             <i className="bi bi-heart"></i>
             <h3>{t('Nothing saved yet')}</h3>
             <p>{t('Tap the heart on any product or basket to keep it here.')}</p>

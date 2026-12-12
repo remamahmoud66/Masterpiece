@@ -106,7 +106,7 @@ export function ReadyMadeAdmin() {
           { label: t('Gift'), render: (r) => <Main image={r.image} title={r.name} sub={t(r.occasion)} /> },
           {
             label: t('Contents'),
-            render: (r) => <span className="muted" style={{ fontSize: 12.5 }}>{r.contents.map((i) => (i.quantity > 1 ? i.quantity + '× ' : '') + i.name).join(t(', '))}</span>,
+            render: (r) => <span className="muted small-note">{r.contents.map((i) => (i.quantity > 1 ? i.quantity + '× ' : '') + i.name).join(t(', '))}</span>,
           },
           {
             label: t('Price'),

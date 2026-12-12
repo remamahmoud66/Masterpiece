@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import Modal from '../components/Modal.jsx';
 import Field, { inputClass, withoutError } from '../components/Field.jsx';
-import { AdminPage } from './parts.jsx';
+import { AdminPage, LoadingRow } from './parts.jsx';
 import Pager, { usePaged } from '../components/Pager.jsx';
 import { api, t } from '../lib/api.js';
 import { useToast } from '../context/ToastContext.jsx';
@@ -37,7 +37,7 @@ function CategoryForm({ group, row, onClose, onSaved }) {
 
   return (
     <Modal onClose={onClose} size="sm" labelledBy="category-title">
-      <h2 id="category-title" style={{ fontSize: 22, marginBottom: 18 }}>{row ? t('Edit :name', { name: row.name }) : t('Add')}</h2>
+      <h2 id="category-title" className="form-title">{row ? t('Edit :name', { name: row.name }) : t('Add')}</h2>
       <form className="form-grid-a" onSubmit={save} noValidate>
         <Field name="name" label={t('Name (English)')} errors={errors}>
           <input id="name" className={inputClass('input', errors, 'name')} value={form.name} onChange={set('name')} />
@@ -53,7 +53,7 @@ function CategoryForm({ group, row, onClose, onSaved }) {
             <input id="icon" className={inputClass('input', errors, 'icon')} dir="ltr" value={form.icon} onChange={set('icon')} />
           </Field>
         )}
-        <div className="full" style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+        <div className="full form-buttons">
           <button type="button" className="btn btn-ghost" onClick={onClose}>{t('Cancel')}</button>
           <button className="btn btn-accent">{t('Save')}</button>
         </div>
@@ -99,17 +99,17 @@ export default function Categories() {
         <table className="t">
           <thead><tr><th className="num">#</th><th>{t('Name')}</th><th>{t('Arabic')}</th><th>{t('Items')}</th><th>{t('Order')}</th><th></th></tr></thead>
           <tbody>
-            {!rows && <tr><td colSpan={6}><div className="skeleton" style={{ minHeight: 120 }}></div></td></tr>}
+            {!rows && <LoadingRow colSpan={6} />}
             {paged.items?.map((r, i) => (
               <tr key={r.id}>
                 <td className="num">{paged.from + i + 1}</td>
                 <td>
                   <div className="cell-main">
-                    {r.icon && <span className="icon-btn" style={{ pointerEvents: 'none' }}><i className={'bi ' + r.icon}></i></span>}
+                    {r.icon && <span className="icon-btn icon-static"><i className={'bi ' + r.icon}></i></span>}
                     <b>{r.name}</b>
                   </div>
                 </td>
-                <td dir="rtl" style={{ textAlign: 'start' }}>{r.name_ar}</td>
+                <td dir="rtl" className="text-start">{r.name_ar}</td>
                 <td>{r.count}</td>
                 <td>{r.sort_order}</td>
                 <td>

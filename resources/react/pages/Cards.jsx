@@ -14,6 +14,7 @@ import { api, t } from '../lib/api.js';
 import usePageStyle from '../lib/usePageStyle.js';
 import { useCart } from '../context/CartContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
+import Skeleton from '../components/Skeleton.jsx';
 
 /**
  * Step 3: the greeting card. Pick a design and write on it (WritingStudio), or have one drawn by AI (AiDesigner).
@@ -114,7 +115,7 @@ export default function Cards() {
 
         <section ref={paged.anchorRef}>
           <div className="cards" id="cards">
-            {cards === null && Array.from({ length: 6 }, (_, i) => <div key={i} className="skeleton" style={{ minHeight: 260 }}></div>)}
+            {cards === null && Array.from({ length: 6 }, (_, i) => <Skeleton key={i} minHeight={260} />)}
             {paged.items?.map((c) => {
               const chosen = cart?.card?.name === c.name;
               return (

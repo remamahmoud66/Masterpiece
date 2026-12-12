@@ -5,6 +5,7 @@ import Pager, { usePaged } from '../components/Pager.jsx';
 import { api, t, tc } from '../lib/api.js';
 import usePageStyle from '../lib/usePageStyle.js';
 import { useToast } from '../context/ToastContext.jsx';
+import Skeleton from '../components/Skeleton.jsx';
 
 const BUDGETS = [
   { value: '0-20', label: () => t('Under :x JOD', { x: 20 }) },
@@ -92,7 +93,7 @@ export default function ReadyMade() {
       )}
 
       <div className="rm-grid" ref={paged.anchorRef}>
-        {!data && [1, 2, 3, 4].map((i) => <div key={i} className="skeleton" style={{ aspectRatio: '4 / 6' }}></div>)}
+        {!data && [1, 2, 3, 4].map((i) => <Skeleton key={i} ratio="4 / 6" />)}
         {paged.items?.map((set) => <ReadyMadeCard key={set.id} set={set} />)}
         {near.length > 0 && <p className="rm-near-line">{t('Close to your choice')}</p>}
         {near.map((set) => <ReadyMadeCard key={set.id} set={set} near />)}

@@ -88,7 +88,7 @@ export default function DeliveryMap({ view, pin, onPin, onError }) {
       <div className="map-bar">
         <span>
           {pin ? (
-            <><i className="bi bi-geo-alt-fill" style={{ color: 'var(--accent)' }}></i> {pin.text || t('Location pinned')} <span dir="ltr">({pin.lat.toFixed(4)}, {pin.lng.toFixed(4)})</span></>
+            <><i className="bi bi-geo-alt-fill text-accent"></i> {pin.text || t('Location pinned')} <span dir="ltr">({pin.lat.toFixed(4)}, {pin.lng.toFixed(4)})</span></>
           ) : (
             t('Click on the map or drag the pin.')
           )}

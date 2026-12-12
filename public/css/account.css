@@ -164,3 +164,22 @@ html[lang="ar"] .o-again { letter-spacing: 0; text-transform: none; font-size: 1
    Measured: the longest is "Out for delivery" (155px) in English and "استلمنا طلبك" (105px) in Arabic */
 .badge:is(.pending, .confirmed, .preparing, .out_for_delivery, .delivered, .cancelled) { justify-content: center; min-width: 160px; box-sizing: border-box; }
 html[lang="ar"] .badge:is(.pending, .confirmed, .preparing, .out_for_delivery, .delivered, .cancelled) { min-width: 110px; }
+
+/* ---------- Order page, occasions and profile: named spacing and type ---------- */
+.panel.panel-gap { margin-top: 20px; }
+.panel.panel-before { margin-bottom: 20px; }
+.order-title { margin-top: 8px; }
+.back-link { font-size: 13px; }
+.card-heading { margin-bottom: 16px; }
+.basket-name { margin-bottom: 6px; }
+.delivery-heading { margin-bottom: 14px; }
+.form-heading { margin-bottom: 18px; }
+.link.open-card-link { font-size: 12.5px; }
+.s-alert.flush { margin: 0; }
+.s-total.flush-total { border: 0; padding: 0; }
+.occ-relation { font-size: 13px; }
+.btn.cancel-edit { margin-top: 8px; }
+.profile-wait { margin-top: 40px; }
+.profile-email { margin: 4px 0 0; font-size: 13px; }
+.badge.google-badge { margin-top: 10px; }
+.field.address-field { margin-top: 16px; }

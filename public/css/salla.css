@@ -230,6 +230,7 @@ html[lang="ar"] .footer h4 { letter-spacing: 0; font-size: 13px; }
 .steps { display: flex; align-items: center; gap: 0; margin: 18px 0 0; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
 html[lang="ar"] .steps { letter-spacing: 0; font-size: 13px; }
 .steps a, .steps span { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); padding: 11px 0; position: relative; }
+.steps > .step-group { display: contents; }   /* a step and the line before it, with no box of their own */
 .steps i { font-style: normal; font-weight: 500; font-family: var(--serif); font-size: 16px; letter-spacing: 0; }
 .steps .done { color: var(--ink-2); }
 .steps .done i .bi { font-size: 13px; }
@@ -472,3 +473,12 @@ html[lang="ar"] .range-filter label { letter-spacing: 0; font-size: 12.5px; }
 .footer-mark { display: flex; justify-content: space-between; align-items: baseline; gap: 4vw; padding: 34px 0 6px; overflow: hidden; user-select: none; }
 .footer-mark span { font-family: var(--serif); font-weight: 400; font-size: clamp(72px, 15vw, 230px); line-height: .8; letter-spacing: .04em; color: #edece9; }
 .footer-mark em { font-family: "Noto Naskh Arabic", var(--serif); font-style: normal; font-weight: 300; font-size: clamp(54px, 11vw, 170px); line-height: .8; color: #edece9; }
+
+/* ---------- Small shared helpers (used by the shop and the admin) ---------- */
+.text-accent { color: var(--accent); }
+.text-center { text-align: center; }
+.small-note { font-size: 12.5px; }
+.hint.hint-flush { margin: 0; }
+.button-row { display: flex; gap: 10px; }
+.span-all { grid-column: 1 / -1; }   /* a message across the whole grid ("nothing here") */
+.page-wait { min-height: 100vh; }    /* the empty page while the next page's code arrives */

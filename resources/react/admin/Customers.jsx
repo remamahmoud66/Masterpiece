@@ -68,7 +68,7 @@ export default function Customers() {
                     </div>
                   </div>
                 </td>
-                <td dir="ltr" style={{ textAlign: 'start' }}>{u.phone || '—'}</td>
+                <td dir="ltr" className="text-start">{u.phone || '—'}</td>
                 <td>{u.city ? t(u.city) : '—'}</td>
                 <td>{u.orders}</td>
                 <td className="price"><Money value={u.spent} /></td>

@@ -7,6 +7,7 @@ import { api, jod, t, tc } from '../lib/api.js';
 import usePageStyle from '../lib/usePageStyle.js';
 import { useCart } from '../context/CartContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
+import Skeleton from '../components/Skeleton.jsx';
 
 // A small product card that links to its page ("Customers also added", "More …").
 function SmallCard({ product }) {
@@ -63,7 +64,7 @@ export default function Product() {
   }, [added]);
 
   if (missing) return <NotFound />;
-  if (!data) return <div className="container"><div className="pdp"><div className="skeleton" style={{ aspectRatio: '4 / 5' }}></div></div></div>;
+  if (!data) return <div className="container"><div className="pdp"><Skeleton ratio="4 / 5" /></div></div>;
 
   const p = data.product;
 

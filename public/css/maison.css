@@ -825,3 +825,6 @@ small { font-size: max(11px, .83em); }                       /* "JOD" after a pr
     html[lang="en"] .nav .wordmark { font-size: 18px; letter-spacing: .26em; margin-inline-end: -.26em; }
     .nav .nav-actions { gap: 0; }
 }
+
+/* ---------- Not-found page ---------- */
+.btn.not-found-action { margin-top: 18px; }

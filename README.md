@@ -42,6 +42,35 @@ npm run lint       # oxlint
 - **Security**: role middleware `admin`, suspended users logged out everywhere, all prices (basket, products, ready-made gift, card) checked again inside the order transaction, validation on every request, own-order checks (404), throttled login/OTP/AI, hashed reset codes with expiry + try limit, uploaded images validated, a Content-Security-Policy with a per-page nonce (`SecurityHeaders`), and optional **two-step sign-in** (authenticator app codes) for the team at `/admin/security`. A lost phone: `php artisan salla:two-factor-off email`.
 - Database diagram: `documentation/database-erd.html`.
 
+## How the code is written (read this before changing anything)
+
+**Where things go**
+
+| You want to change… | Look in |
+|---|---|
+| A page of the shop | `resources/react/pages/<Page>.jsx` (account pages in `pages/account/`, sign-in in `pages/auth/`) |
+| A piece used on several pages | `resources/react/components/` — e.g. `Pager` (20 items a page, shop and admin), `Skeleton` (grey block while loading), `Field`, `Money` |
+| The admin dashboard | `resources/react/admin/` — `Crud.jsx` is the shared list + form for products, baskets, ready-made and cards; `parts.jsx` holds the admin's small pieces (status badge, page frame, empty/loading rows) |
+| Talking to the server | `resources/react/lib/api.js` (`api()`, `t()` for translations) |
+| What the server answers | `routes/api.php`, `routes/api_admin.php` → `app/Http/Controllers/Api/…` |
+| A business rule (prices, stock, orders, payments) | `app/Services/` — controllers stay thin and call these |
+| A text in Arabic | `lang/ar.json` (the English sentence is the key) |
+
+**Styles (`public/css/`)**
+
+- `salla.css` is the base for every page (colours, buttons, forms, and small shared helpers like `.text-accent`, `.small-note`, `.span-all`). `maison.css` is the shop's look on top of it. Each page adds its own file (`account.css`, `checkout.css`, …, loaded with `usePageStyle('account')`), the admin uses `admin.css`, and `dark.css` holds the dark theme.
+- No inline `style={{…}}` for fixed looks: give the element a class that says what it is (`order-title`, `form-buttons`) and write it in the page's CSS file. Inline styles are only for values that come from data (a bar's width, a card's ink colour).
+- One rule per selector: change the rule that exists instead of adding a second one at the end of the file.
+- Comments say *why* something is the way it is, never *when* or *who asked* — the history is in git and in `documentation/QA-REPORT.md`.
+
+**Code style**
+
+- PHP follows `pint.json` (run `vendor/bin/pint`); JavaScript follows `.oxlintrc.json` (run `npm run lint`).
+- Names say what a thing is, in plain English: `usePaged`, `refundDue()`, `CartService::setBasket()`.
+- Tests are named after the feature they guard (`tests/Feature/CardPaymentTest.php`, `OrderGuardsTest.php`) and each test name is a sentence about the behaviour (`test_a_hidden_card_design_cannot_be_ordered`).
+
+**Before you call a change done**: `php artisan config:clear && php artisan test`, `npm test`, `npm run lint`, `npm run build`, then look at the page in Arabic and English, light and dark, on a phone width.
+
 ## The gift experience
 
 - **Ready-made baskets** — `/ready-made` lists them by occasion; each has its own page with every piece inside (photo, name, price) and the saving.

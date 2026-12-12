@@ -55,25 +55,25 @@ export default function Security() {
 
   return (
     <AdminPage title={t('Two-step sign-in')}>
-      <div className="a-card" style={{ maxWidth: 640 }}>
+      <div className="a-card narrow-card">
         <h2>
           <i className={'bi ' + (enabled ? 'bi-shield-check' : 'bi-shield-lock')}></i>{' '}
           {enabled === null ? '…' : enabled ? t('Two-step sign-in is on') : t('Two-step sign-in is off')}
         </h2>
-        <p className="muted" style={{ marginTop: 6 }}>
+        <p className="muted security-lead">
           {t('With two-step sign-in, a stolen password is not enough: signing in also asks for the 6-digit code your phone shows.')}
         </p>
 
         {/* off, not started: one button */}
         {enabled === false && !setup && (
-          <button type="button" className="btn btn-accent" style={{ marginTop: 18 }} onClick={start} disabled={sending}>
+          <button type="button" className="btn btn-accent section-top" onClick={start} disabled={sending}>
             <i className="bi bi-shield-plus"></i>{t('Turn on')}
           </button>
         )}
 
         {/* being turned on: scan, then type the first code */}
         {enabled === false && setup && (
-          <form className="form-grid-a" style={{ marginTop: 18 }} onSubmit={confirmCode} noValidate>
+          <form className="form-grid-a section-top" onSubmit={confirmCode} noValidate>
             <div className="full">
               <p>{t('1. Scan this code with an authenticator app (Google Authenticator, Microsoft Authenticator…).')}</p>
               <Qr text={setup.qr} className="two-factor-qr" />
@@ -83,7 +83,7 @@ export default function Security() {
               <input id="code" className={inputClass('input', errors, 'code')} inputMode="numeric" autoComplete="one-time-code" maxLength={6} dir="ltr"
                 value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '')); setErrors((old) => withoutError(old, 'code')); }} autoFocus />
             </Field>
-            <div className="full" style={{ display: 'flex', gap: 10 }}>
+            <div className="full form-buttons start">
               <button type="button" className="btn btn-ghost" onClick={() => setSetup(null)}>{t('Cancel')}</button>
               <button className="btn btn-accent" disabled={sending || code.length !== 6}>{t('Turn on')}</button>
             </div>
@@ -92,7 +92,7 @@ export default function Security() {
 
         {/* on: turning it off needs the password */}
         {enabled && (
-          <form className="form-grid-a" style={{ marginTop: 18 }} onSubmit={turnOff} noValidate>
+          <form className="form-grid-a section-top" onSubmit={turnOff} noValidate>
             <Field name="password" label={t('Your password, to turn it off')} errors={errors} className="field full">
               <input id="password" type="password" className={inputClass('input', errors, 'password')} autoComplete="current-password"
                 value={password} onChange={(e) => { setPassword(e.target.value); setErrors((old) => withoutError(old, 'password')); }} />

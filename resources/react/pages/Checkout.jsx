@@ -8,6 +8,7 @@ import { dateLocale, initials, isoDay, nextDays } from '../lib/format.js';
 import usePageStyle from '../lib/usePageStyle.js';
 import { useCart } from '../context/CartContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
+import Skeleton from '../components/Skeleton.jsx';
 
 const ADDRESS_FIELDS = ['city', 'area', 'street', 'building', 'floor', 'address_notes', 'latitude', 'longitude', 'delivery_date'];
 
@@ -107,7 +108,7 @@ export default function Checkout() {
     }).catch((err) => toast.error(err));
   }, []);
 
-  if (!page) return <div className="container"><Steps current={4} /><div className="skeleton" style={{ height: 420, marginTop: 30 }}></div></div>;
+  if (!page) return <div className="container"><Steps current={4} /><Skeleton height={420} className="checkout-wait" /></div>;
 
   // change some fields; a field that was red loses its error as soon as it changes
   function update(changes) {
@@ -263,7 +264,7 @@ export default function Checkout() {
       <div className="checkout">
         <form className={recipientMode ? 'mode-recipient' : undefined} noValidate onSubmit={(e) => e.preventDefault()}>
           <Step num="01" title={t('Recipient')} hint={t('Who should we hand it to?')} state={stateOf(1)} summary={summaries[1]} onEdit={() => openStep(1)}>
-            <div className="choices" role="radiogroup" aria-label={t('How should we deliver?')} style={{ marginBottom: 28 }}>
+            <div className="choices delivery-choices" role="radiogroup" aria-label={t('How should we deliver?')}>
               <label className="choice">
                 <input type="radio" name="delivery_mode" value="address" checked={!recipientMode} onChange={() => chooseMode('address')} />
                 <strong>{t('I know the address')}</strong><small>{t('Write the address and choose the day yourself.')}</small>
@@ -334,7 +335,7 @@ export default function Checkout() {
               </Field>
             </div>
             {moreAddress || form.street || form.address_notes || errors.street || errors.address_notes ? (
-              <div className="form-grid" style={{ marginTop: 26 }}>
+              <div className="form-grid after-choices">
                 <Field name="street" label={pin ? t('Street (optional)') : t('Street')} error={errors.street} wide>
                   <input className={'input' + invalid('street')} aria-invalid={!!errors.street} id="street" value={form.street} onChange={set('street')} maxLength={120} />
                 </Field>
@@ -393,7 +394,7 @@ export default function Checkout() {
             <button type="button" className="btn btn-accent btn-block" onClick={placeOrder} disabled={placing}>
               {placing ? <><i className="bi bi-hourglass-split"></i> {t('Placing your order…')}</> : <><i className="bi bi-bag-check"></i> {t('Place order')}</>}
             </button>
-            <p className="hint" style={{ textAlign: 'center' }}><i className="bi bi-shield-check"></i> {t('You can cancel before we start preparing.')}</p>
+            <p className="hint text-center"><i className="bi bi-shield-check"></i> {t('You can cancel before we start preparing.')}</p>
           </GiftSummary>
         </aside>
       </div>

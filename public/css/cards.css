@@ -266,3 +266,9 @@ html[lang="ar"] .bespoke-btn { letter-spacing: 0; font-size: 15px; }
     .bespoke-btn { grid-column: 1 / -1; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) { .bespoke-paper i { animation: none; } }
+
+/* ---------- Card studio: named sizes ---------- */
+.textarea.textarea-short { min-height: 80px; }
+.title.qr-title { font-size: 30px; margin-top: 6px; }
+.qr-lead { max-width: 440px; margin: 0 auto 18px; }
+.swatch-gap { width: 8px; }

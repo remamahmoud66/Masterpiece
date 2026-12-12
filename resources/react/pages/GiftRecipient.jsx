@@ -9,6 +9,7 @@ import { dateLocale, isoDay, nextDays } from '../lib/format.js';
 import useBodyClass from '../lib/useBodyClass.js';
 import usePageStyle from '../lib/usePageStyle.js';
 import { useToast } from '../context/ToastContext.jsx';
+import Skeleton from '../components/Skeleton.jsx';
 
 const longDay = (iso) => new Date(iso + 'T00:00:00').toLocaleDateString(dateLocale, { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -49,7 +50,7 @@ export default function GiftRecipient() {
   }, [token]);
 
   if (missing) return <NotFound />;
-  if (!page) return <main className="gr"><div className="skeleton" style={{ height: 420 }}></div></main>;
+  if (!page) return <main className="gr"><Skeleton height={420} /></main>;
 
   // change one field; its red error goes away
   const set = (name) => (e) => {
@@ -105,7 +106,7 @@ export default function GiftRecipient() {
           <p>{t('We will deliver your gift on')}</p>
           <div className="when">{page.delivery_date && longDay(page.delivery_date)}</div>
           {page.can_change && (
-            <p style={{ marginTop: 16 }}><button type="button" className="link" onClick={() => setEditing(true)}>{t('Change the address or day')}</button></p>
+            <p className="change-line"><button type="button" className="link" onClick={() => setEditing(true)}>{t('Change the address or day')}</button></p>
           )}
         </div>
       ) : (
@@ -154,7 +155,7 @@ export default function GiftRecipient() {
                 );
               })}
             </div>
-            <Field name="delivery_date" errors={errors} style={{ maxWidth: 240 }}>
+            <Field name="delivery_date" errors={errors} className="field date-field">
               <input type="date" className={inputClass('input', errors, 'delivery_date')} aria-label={t('Which day suits you?')}
                 min={page.min_date} max={page.max_date} value={form.delivery_date} onChange={set('delivery_date')} />
             </Field>

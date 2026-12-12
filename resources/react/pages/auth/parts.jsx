@@ -45,7 +45,7 @@ export function AuthField({ name, label, errors, children, hint }) {
       {label && <label htmlFor={name}>{label}</label>}
       {children}
       {error && <p className="error" id={name + '-error'} role="alert">{error}</p>}
-      {hint && <p className="hint" style={{ margin: 0 }}>{hint}</p>}
+      {hint && <p className="hint hint-flush">{hint}</p>}
     </div>
   );
 }

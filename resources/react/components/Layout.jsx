@@ -61,7 +61,7 @@ export default function Layout() {
       <main id="main">
         {/* a page opened for the first time arrives as its own small file: until then its place is kept,
             so the footer does not jump up and back down */}
-        <Suspense fallback={<div className="page-wait" style={{ minHeight: '100vh' }}></div>}>
+        <Suspense fallback={<div className="page-wait"></div>}>
           <Outlet />
         </Suspense>
       </main>

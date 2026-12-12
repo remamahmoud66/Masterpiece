@@ -31,9 +31,9 @@ export default function Subscribers() {
 
   return (
     <AdminPage title={t('Subscribers')} actions={exportButton}>
-      <div className="kpis" style={{ gridTemplateColumns: 'repeat(3, 1fr)', marginBottom: 16 }}>
+      <div className="kpis kpis-3">
         {[['bi-envelope-paper', 'All subscribers', stats?.total], ['bi-calendar3', 'This month', stats?.this_month], ['bi-translate', 'Prefer Arabic', stats?.arabic]].map(([icon, label, value]) => (
-          <div key={label} className="a-card kpi" style={{ paddingBottom: 22 }}>
+          <div key={label} className="a-card kpi kpi-tall">
             <div className="label"><i className={'bi ' + icon}></i>{t(label)}</div>
             <div className="value">{value ?? '—'}</div>
           </div>

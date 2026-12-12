@@ -5,6 +5,7 @@ import { api, csrf, isArabic, t } from '../lib/api.js';
 import { initials } from '../lib/format.js';
 import { wrongShell } from '../lib/shell.js';
 import { useToast } from '../context/ToastContext.jsx';
+import Skeleton from '../components/Skeleton.jsx';
 
 // The side menu: a title (a small grey label) or a link [label, address, icon, extra class]
 const LINKS = [
@@ -62,7 +63,7 @@ export default function AdminLayout() {
   useEffect(() => { setMenuOpen(false); }, [location.pathname]);
   if (reload || !user) return null;
 
-  const waiting = <div className="admin-main"><main className="content"><div className="skeleton" style={{ minHeight: 320 }}></div></main></div>;
+  const waiting = <div className="admin-main"><main className="content"><Skeleton minHeight={320} /></main></div>;
 
   return (
     <div className="admin-shell">

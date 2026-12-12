@@ -6,6 +6,7 @@ import { dayText } from '../../lib/format.js';
 import usePageStyle from '../../lib/usePageStyle.js';
 import useReorder from '../../lib/useReorder.js';
 import { useToast } from '../../context/ToastContext.jsx';
+import Skeleton from '../../components/Skeleton.jsx';
 
 // these orders are still moving; the rest (delivered, cancelled) are "past"
 const ACTIVE = ['pending', 'confirmed', 'preparing', 'out_for_delivery'];
@@ -44,7 +45,7 @@ export default function Orders() {
       </div>
 
       <div className="order-list">
-        {!orders && <><div className="skeleton" style={{ minHeight: 104 }}></div><div className="skeleton" style={{ minHeight: 104 }}></div></>}
+        {!orders && <><Skeleton minHeight={104} /><Skeleton minHeight={104} /></>}
 
         {orders && !list.length && (
           <div className="empty">

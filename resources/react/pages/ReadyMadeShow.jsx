@@ -7,6 +7,7 @@ import NotFound from './NotFound.jsx';
 import { api, jod, t, tc } from '../lib/api.js';
 import usePageStyle from '../lib/usePageStyle.js';
 import { useToast } from '../context/ToastContext.jsx';
+import Skeleton from '../components/Skeleton.jsx';
 
 /** One ready-made gift: photos that zoom, every piece inside with its price, the saving, and "Order as is". */
 export default function ReadyMadeShow() {
@@ -29,7 +30,7 @@ export default function ReadyMadeShow() {
   }, [slug]);
 
   if (missing) return <NotFound />;
-  if (!data) return <div className="container"><div className="pdp"><div className="skeleton" style={{ aspectRatio: '4 / 5' }}></div></div></div>;
+  if (!data) return <div className="container"><div className="pdp"><Skeleton ratio="4 / 5" /></div></div>;
 
   const set = data.set;
 

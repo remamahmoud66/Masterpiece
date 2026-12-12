@@ -7,6 +7,7 @@ import { api, t } from '../lib/api.js';
 import { clock } from '../lib/format.js';
 import useBodyClass from '../lib/useBodyClass.js';
 import usePageStyle from '../lib/usePageStyle.js';
+import Skeleton from '../components/Skeleton.jsx';
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COLOURS = ['#9b4433', '#c9b9a6', '#1c1b1a', '#e4ddd3', '#b88a5a'];
@@ -135,7 +136,7 @@ export default function CardOpen() {
   }
 
   if (missing) return <NotFound />;
-  if (!card) return <main className="unbox"><div className="skeleton" style={{ height: 420 }}></div></main>;
+  if (!card) return <main className="unbox"><Skeleton height={420} /></main>;
 
   const classes = ['unbox', stage >= 1 && 's1', stage >= 2 && 's2', stage >= 3 && 's3'].filter(Boolean).join(' ');
 

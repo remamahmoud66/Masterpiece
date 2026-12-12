@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useOutletContext } from 'react-router';
 import { isArabic, t } from '../lib/api.js';
+import Skeleton from '../components/Skeleton.jsx';
 
 // The order's steps, in the words the team uses
 export const STATUS_LABELS = {
@@ -58,7 +59,7 @@ function Bell() {
           <Link key={i} to={n.url.replace(window.location.origin, '')} onClick={() => setOpen(false)}>
             <i className={'bi ' + ICONS[n.type]}></i>{t(n.text)}
           </Link>
-        )) : <p className="muted" style={{ padding: '10px 12px', margin: 0 }}>{t('All caught up.')}</p>}
+        )) : <p className="muted bell-empty">{t('All caught up.')}</p>}
       </div>
     </div>
   );
@@ -94,7 +95,7 @@ export function EmptyRow({ colSpan, icon = 'bi-inbox', text = 'Nothing here yet'
   return <tr><td colSpan={colSpan}><div className="empty"><i className={'bi ' + icon}></i><h3>{t(text)}</h3></div></td></tr>;
 }
 
-// A grey block while the rows load
+// A grey block across the table while the rows load
 export function LoadingRow({ colSpan }) {
-  return <tr><td colSpan={colSpan}><div className="skeleton" style={{ minHeight: 120 }}></div></td></tr>;
+  return <tr><td colSpan={colSpan}><Skeleton minHeight={120} /></td></tr>;
 }

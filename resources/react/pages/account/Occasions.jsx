@@ -5,6 +5,7 @@ import { api, t, tc } from '../../lib/api.js';
 import { dateLocale } from '../../lib/format.js';
 import usePageStyle from '../../lib/usePageStyle.js';
 import { useToast } from '../../context/ToastContext.jsx';
+import Skeleton from '../../components/Skeleton.jsx';
 
 const EMPTY = { person_name: '', relation: '', type: 'birthday', day: 1, month: 1, remind_days: 7, note: '' };
 const monthFormat = new Intl.DateTimeFormat(dateLocale, { month: 'short' });   // same month names as the server
@@ -107,7 +108,7 @@ export default function Occasions() {
           </div>
 
           <div className="occ-list">
-            {!items && <><div className="skeleton" style={{ height: 90 }}></div><div className="skeleton" style={{ height: 90 }}></div></>}
+            {!items && <><Skeleton height={90} /><Skeleton height={90} /></>}
 
             {items && !items.length && (
               <div className="empty">
@@ -125,7 +126,7 @@ export default function Occasions() {
                   <div>
                     <h3>
                       {o.person_name}
-                      {o.relation && <span className="muted" style={{ fontSize: 13 }}> · {o.relation_label || o.relation}</span>}
+                      {o.relation && <span className="muted occ-relation"> · {o.relation_label || o.relation}</span>}
                     </h3>
                     <p>{o.type_label} · {o.next_label}{o.note && ' · ' + o.note}</p>
                     <span className={'soon' + (o.days_left <= o.remind_days ? ' hot' : '')}>{soonText(o.days_left)}</span>
@@ -185,7 +186,7 @@ export default function Occasions() {
           <button className="btn btn-accent btn-block" type="submit" disabled={saving}>
             <i className="bi bi-check2"></i> <span>{editingId ? t('Save changes') : t('Save date')}</span>
           </button>
-          {editingId && <button className="btn btn-ghost btn-block" type="button" onClick={reset} style={{ marginTop: 8 }}>{t('Cancel')}</button>}
+          {editingId && <button className="btn btn-ghost btn-block cancel-edit" type="button" onClick={reset}>{t('Cancel')}</button>}
         </form>
       </div>
     </div>

@@ -14,13 +14,13 @@ export default function QrMoment({ mini, onClose, onVoice }) {
     <Modal onClose={onClose} size="sm" labelledBy="qr-title">
       <div className="qr-moment">
         <span className="eyebrow">{t('Saved')}</span>
-        <h2 id="qr-title" className="title" style={{ fontSize: 30, marginTop: 6 }}>{t('Your card is now a')} <span className="it">{t('QR code')}</span></h2>
+        <h2 id="qr-title" className="title qr-title">{t('Your card is now a')} <span className="it">{t('QR code')}</span></h2>
         <div className="pair">
           <div className="mini">{mini}</div>
           <i className="bi bi-arrow-right arrow"></i>
           <div className="qr-tag"><Qr text={sample} /><small>{t('Scan me')}</small></div>
         </div>
-        <p className="muted" style={{ maxWidth: 440, margin: '0 auto 18px' }}>
+        <p className="muted qr-lead">
           {t('We tie this tag to the transparent wrapping. When they scan it, your card opens on their phone. The real code is created with your order.')}
         </p>
         <div className="voice-offer">

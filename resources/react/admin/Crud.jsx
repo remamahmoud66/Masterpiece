@@ -191,7 +191,7 @@ function CrudForm({ row, endpoint, newLabel, fields, products, onClose, onSaved,
           </select>
         );
       case 'color':
-        return <input id={id} className="input" type="color" value={value || '#ffffff'} onChange={(e) => set(f.name, e.target.value)} style={{ padding: 4, height: 44 }} />;
+        return <input id={id} className="input input-color" type="color" value={value || '#ffffff'} onChange={(e) => set(f.name, e.target.value)} />;
       default:
         return <input id={id} className={invalid('input', f.name)} type={f.type || 'text'} step={f.step} dir={f.dir} value={value ?? ''} onChange={(e) => set(f.name, e.target.value)} />;
     }
@@ -241,7 +241,7 @@ function CrudForm({ row, endpoint, newLabel, fields, products, onClose, onSaved,
               </div>
             ))}
           </div>
-          <button type="button" className="btn btn-ghost btn-sm" style={{ justifySelf: 'start' }} onClick={() => set(f.name, [...list, { name: '', name_ar: '', quantity: 1 }])}>
+          <button type="button" className="btn btn-ghost btn-sm add-row" onClick={() => set(f.name, [...list, { name: '', name_ar: '', quantity: 1 }])}>
             <i className="bi bi-plus"></i>{t('Add a piece')}
           </button>
           {listError(f.name)}
@@ -266,7 +266,7 @@ function CrudForm({ row, endpoint, newLabel, fields, products, onClose, onSaved,
               </div>
             ))}
           </div>
-          <button type="button" className="btn btn-ghost btn-sm" style={{ justifySelf: 'start' }} onClick={() => set(f.name, [...list, { id: products[0].id, quantity: 1 }])}>
+          <button type="button" className="btn btn-ghost btn-sm add-row" onClick={() => set(f.name, [...list, { id: products[0].id, quantity: 1 }])}>
             <i className="bi bi-plus"></i>{t('Add product')}
           </button>
           {error(f.name)}
@@ -287,7 +287,7 @@ function CrudForm({ row, endpoint, newLabel, fields, products, onClose, onSaved,
               <input type="file" accept="image/*" multiple hidden onChange={(e) => { addFiles([...e.target.files]); e.target.value = ''; }} />
             </label>
           </div>
-          <p className="hint" style={{ margin: 0 }}>{t('Several photos of the SAME item from different angles. JPG/PNG/WebP, up to 4 MB.')}</p>
+          <p className="hint hint-flush">{t('Several photos of the SAME item from different angles. JPG/PNG/WebP, up to 4 MB.')}</p>
           {Object.keys(errors).filter((k) => k.startsWith('images')).map((k) => <p key={k} className="error">{errors[k][0]}</p>)}
         </div>
       );
@@ -303,10 +303,10 @@ function CrudForm({ row, endpoint, newLabel, fields, products, onClose, onSaved,
 
   return (
     <Modal onClose={onClose} labelledBy="crud-title">
-      <h2 id="crud-title" style={{ fontSize: 22, marginBottom: 18 }}>{row ? t('Edit :name', { name: row.name }) : newLabel}</h2>
+      <h2 id="crud-title" className="form-title">{row ? t('Edit :name', { name: row.name }) : newLabel}</h2>
       <form className="form-grid-a" onSubmit={save} noValidate>
         {fields.map(field)}
-        <div className="full" style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 6 }}>
+        <div className="full form-buttons after-fields">
           <button type="button" className="btn btn-ghost" onClick={onClose}>{t('Cancel')}</button>
           <button className="btn btn-accent" type="submit" disabled={sending}>{t('Save')}</button>
         </div>

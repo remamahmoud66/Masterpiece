@@ -115,7 +115,7 @@ export default function Baskets() {
           <div className="cards" id="baskets">
             {baskets === null && Array.from({ length: 6 }, (_, i) => <div key={i} className="skeleton"></div>)}
             {shown?.length === 0 && (
-              <div className="empty" style={{ gridColumn: '1/-1' }}>
+              <div className="empty span-all">
                 <i className="bi bi-basket"></i>
                 {baskets.length || type ? <><h3>{t('No basket fits that')}</h3><p>{t('Try another size or type.')}</p></>
                   : <><h3>{t('New baskets are on their way')}</h3><p>{t('We are preparing them now. Come back soon.')}</p></>}

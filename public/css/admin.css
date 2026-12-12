@@ -355,3 +355,46 @@ html[dir="rtl"] .pager .pager-step .bi { display: inline-block; transform: scale
     .topbar .view-store span { display: none; }   /* The shop icon alone; its name is read out */
 }
 @media (max-width: 860px) { .admin-main a.link { display: inline-block; padding-block: 12px; } }   /* "All orders →" was 14px tall */
+
+/* ---------- Small named pieces of the admin pages (they used to be inline styles in the JSX) ---------- */
+/* text */
+body.admin .cell-sub { font-size: 12px; }
+body.admin .link.link-sm { font-size: 13px; }
+body.admin .text-start { text-align: start; }
+body.admin .form-title { font-size: 22px; margin-bottom: 18px; }
+body.admin .bell-empty { padding: 10px 12px; margin: 0; }
+/* spacing between blocks */
+body.admin .section-gap { margin-top: 16px; }
+body.admin .section-top { margin-top: 18px; }
+body.admin .grid-dash.flush-top { margin-top: 0; }
+/* forms */
+body.admin .form-buttons { display: flex; justify-content: flex-end; gap: 10px; }
+body.admin .form-buttons.start { justify-content: normal; }
+body.admin .form-buttons.after-fields { margin-top: 6px; }
+body.admin .btn.add-row { justify-self: start; }
+body.admin .input.input-color { padding: 4px; height: 44px; }
+body.admin .toolbar-a .input.date-filter { min-width: 0; }
+body.admin .icon-btn.icon-static { pointer-events: none; }
+/* dashboard, insights, subscribers, security */
+body.admin .chart-box.chart-compact { height: 240px; }
+body.admin .table-wrap.table-plain { border: 0; }
+body.admin .grid-2.prep-grid { margin-top: 18px; }
+body.admin .a-card h3.prep-title, html[lang="ar"] body.admin .a-card h3.prep-title { font-size: 13.5px; }
+body.admin .idea-desc { margin: 0; font-size: 13px; }
+body.admin .idea-foot { display: flex; justify-content: space-between; align-items: center; }
+body.admin .kpis.kpis-3 { grid-template-columns: repeat(3, 1fr); margin-bottom: 16px; }
+body.admin .a-card.kpi.kpi-tall { padding-bottom: 22px; }
+body.admin .a-card.narrow-card { max-width: 640px; }
+body.admin .security-lead { margin-top: 6px; }
+/* the order drawer */
+body.admin .drawer-head { display: flex; justify-content: space-between; align-items: center; }
+body.admin .drawer-status { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+body.admin .contents-kind { margin-bottom: 8px; }
+body.admin .s-lines.s-lines-full { max-height: none; }
+body.admin .drawer-hint { font-size: 13px; margin: 0 0 8px; }
+body.admin .card-message { margin: 6px 0; font-family: Caveat, cursive; font-size: 20px; }
+body.admin .voice-note, body.admin .drawer-row { margin-top: 8px; }
+body.admin .voice-player { width: 100%; margin-top: 4px; }
+body.admin .small-note.sent-at { margin: 6px 0; }
+body.admin .delivery-day { margin-top: 6px; }
+body.admin .btn.map-link { margin-top: 10px; }

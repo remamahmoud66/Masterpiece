@@ -4,6 +4,7 @@ import { AdminPage } from './parts.jsx';
 import Money from '../components/Money.jsx';
 import { api, jod, t, tc } from '../lib/api.js';
 import { useToast } from '../context/ToastContext.jsx';
+import Skeleton from '../components/Skeleton.jsx';
 
 /**
  * The operations assistant. The numbers are calculated by Laravel from the real orders and stock;
@@ -51,7 +52,7 @@ export default function Insights() {
         {mode && <span className="badge">{mode}</span>}
       </div>
 
-      <div className="grid-dash" style={{ marginTop: 0 }}>
+      <div className="grid-dash flush-top">
         <div className="a-card">
           <h3>
             {t('Prep & restock')}
@@ -61,14 +62,14 @@ export default function Insights() {
               ))}
             </span>
           </h3>
-          {!prep ? <div className="skeleton" style={{ minHeight: 160 }}></div> : (
+          {!prep ? <Skeleton minHeight={160} /> : (
             <>
               <ul className="bullets">
                 {prep.advice.map((b, i) => <li key={i}><i className="bi bi-lightbulb"></i><span>{b}</span></li>)}
               </ul>
-              <div className="grid-2" style={{ marginTop: 18 }}>
+              <div className="grid-2 prep-grid">
                 <div>
-                  <h3 style={{ fontSize: 13.5 }}>{t('To prepare')} <small>{prep.period}</small></h3>
+                  <h3 className="prep-title">{t('To prepare')} <small>{prep.period}</small></h3>
                   <ul className="rank">
                     {prep.prep.slice(0, 8).map((p, i) => (
                       <li key={p.product}><span className="n">{i + 1}</span><span>{p.product}</span><b>{p.quantity}</b><span className="bar"><i style={{ width: (p.quantity / max) * 100 + '%' }}></i></span></li>
@@ -77,7 +78,7 @@ export default function Insights() {
                   </ul>
                 </div>
                 <div>
-                  <h3 style={{ fontSize: 13.5 }}>{t('Baskets needed')}</h3>
+                  <h3 className="prep-title">{t('Baskets needed')}</h3>
                   <ul className="rank">
                     {prep.baskets_needed.map((b, i) => <li key={b.basket}><span className="n">{i + 1}</span><span>{b.basket}</span><b>{b.quantity}</b></li>)}
                     {!prep.baskets_needed.length && <li className="muted">—</li>}
@@ -90,7 +91,7 @@ export default function Insights() {
 
         <div className="a-card">
           <h3>{t('Restock first')} <small>{t('14-day cover')}</small></h3>
-          <div className="table-wrap" style={{ border: 0 }}>
+          <div className="table-wrap table-plain">
             <table className="t">
               <thead><tr><th>{t('Product')}</th><th>{t('Stock')}</th><th>{t('Days left')}</th><th>{t('Order')}</th></tr></thead>
               <tbody>
@@ -109,18 +110,18 @@ export default function Insights() {
         </div>
       </div>
 
-      <div className="a-card" style={{ marginTop: 16 }}>
+      <div className="a-card section-gap">
         <h3>{t('New basket ideas')} {ideas && <small>{tc('from :count order|from :count orders', ideas.orders_analysed)}</small>}</h3>
         <div className="grid-3">
-          {!ideas && <div className="skeleton" style={{ minHeight: 180 }}></div>}
+          {!ideas && <Skeleton minHeight={180} />}
           {ideas?.ideas.map((idea, i) => (
             <div key={i} className="panel idea">
               <span className="eyebrow">{tc('Bought together :count time|Bought together :count times', idea.times_bought_together)}</span>
               <h3 className="serif idea-name">{idea.name}</h3>
-              <div className="muted" dir="rtl" style={{ textAlign: 'start' }}>{idea.name_ar}</div>
-              <p className="muted" style={{ margin: 0, fontSize: 13 }}>{idea.description}</p>
+              <div className="muted text-start" dir="rtl">{idea.name_ar}</div>
+              <p className="muted idea-desc">{idea.description}</p>
               <div className="tags">{idea.items.map((x) => <span key={x.id}>{x.name}</span>)}</div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div className="idea-foot">
                 <span className="price"><Money value={idea.suggested_price} /> <s>{jod(idea.separate_price)}</s></span>
                 {created.includes(i)
                   ? <Link className="btn btn-sm btn-ghost" to="/admin/ready-made">{t('Open drafts')}</Link>

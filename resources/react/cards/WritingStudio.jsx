@@ -120,7 +120,7 @@ export default function WritingStudio({ card, draft, onDraft, onClose, onSaved }
             {inks.map((color) => (
               <button key={color} type="button" className={'swatch' + (ink === color ? ' on' : '')} style={{ background: color }} onClick={() => setInk(color)} aria-label={t('Ink color')} aria-pressed={ink === color}></button>
             ))}
-            <span style={{ width: 8 }}></span>
+            <span className="swatch-gap"></span>
             {SIZES.map((s) => (
               <button key={s} type="button" className={'size-btn' + (size === s ? ' on' : '')} onClick={() => setSize(s)} aria-label={t('Pen size')} aria-pressed={size === s}>
                 <i style={{ width: s + 2, height: s + 2 }}></i>

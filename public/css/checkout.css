@@ -155,3 +155,8 @@ html[lang="ar"] .gift-tag em { font-style: normal; font-size: 14px; }
     .checkout > aside .gift-tag { padding: 20px 22px 18px; margin-bottom: 14px; }
     .checkout > aside .gift-tag strong { font-size: 26px; margin: 2px 0 10px; }
 }
+
+/* ---------- Delivery step: named spacing ---------- */
+.checkout-wait { margin-top: 30px; }
+.choices.delivery-choices { margin-bottom: 28px; }
+.form-grid.after-choices { margin-top: 26px; }

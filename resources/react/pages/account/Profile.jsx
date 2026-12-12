@@ -3,6 +3,7 @@ import Field, { inputClass, withoutError } from '../../components/Field.jsx';
 import { api, t } from '../../lib/api.js';
 import usePageStyle from '../../lib/usePageStyle.js';
 import { useToast } from '../../context/ToastContext.jsx';
+import Skeleton from '../../components/Skeleton.jsx';
 
 const NO_PASSWORD = { current_password: '', password: '', password_confirmation: '' };
 
@@ -28,7 +29,7 @@ export default function Profile() {
     api('GET', '/api/pages/profile').then(setExtra).catch(() => {});
   }, []);
 
-  if (!user || !form) return <div className="container"><div className="skeleton" style={{ height: 420, marginTop: 40 }}></div></div>;
+  if (!user || !form) return <div className="container"><Skeleton height={420} className="profile-wait" /></div>;
 
   const set = (name) => (e) => { setForm({ ...form, [name]: e.target.value }); setErrors(withoutError(errors, name)); };
   const setPw = (name) => (e) => { setPassword({ ...password, [name]: e.target.value }); setPasswordErrors(withoutError(passwordErrors, name)); };
@@ -93,8 +94,8 @@ export default function Profile() {
           </div>
           <input type="file" id="avatar-input" accept="image/png,image/jpeg,image/webp" hidden onChange={changePhoto} />
           <h3>{user.name}</h3>
-          <p className="muted" style={{ margin: '4px 0 0', fontSize: 13 }}>{user.email}</p>
-          {user.google && <span className="badge" style={{ marginTop: 10 }}><i className="bi bi-google"></i> {t('Google account')}</span>}
+          <p className="muted profile-email">{user.email}</p>
+          {user.google && <span className="badge google-badge"><i className="bi bi-google"></i> {t('Google account')}</span>}
           <div className="stat-row">
             <div><b>{user.orders_count}</b><span>{t('Orders')}</span></div>
             <div><b>{extra?.favorites_count ?? '·'}</b><span>{t('Favorites')}</span></div>
@@ -104,7 +105,7 @@ export default function Profile() {
 
         <div>
           <form className="panel" onSubmit={saveDetails} noValidate>
-            <h3 style={{ marginBottom: 18 }}>{t('Personal details')}</h3>
+            <h3 className="form-heading">{t('Personal details')}</h3>
             <div className="grid-2">
               <Field name="name" label={t('Full name')} errors={errors}>
                 <input className={inputClass('input', errors, 'name')} id="name" value={form.name} onChange={set('name')} required autoComplete="name" />
@@ -123,14 +124,14 @@ export default function Profile() {
                 </select>
               </Field>
             </div>
-            <Field name="address" label={t('Address')} errors={errors} style={{ marginTop: 16 }}>
+            <Field name="address" label={t('Address')} errors={errors} className="field address-field">
               <input className={inputClass('input', errors, 'address')} id="address" value={form.address} onChange={set('address')} maxLength={255} />
             </Field>
             <div className="form-actions"><button className="btn btn-accent" type="submit">{t('Save changes')}</button></div>
           </form>
 
-          <form className="panel" onSubmit={savePassword} style={{ marginTop: 20 }} noValidate>
-            <h3 style={{ marginBottom: 18 }}>{t('Password')}</h3>
+          <form className="panel panel-gap" onSubmit={savePassword} noValidate>
+            <h3 className="form-heading">{t('Password')}</h3>
             <div className="grid-3">
               {/* a Google account never had a password here, so there is no "current" one to ask for */}
               {!user.google && (

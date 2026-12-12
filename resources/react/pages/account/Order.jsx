@@ -106,14 +106,14 @@ function CardPreview({ card }) {
 
 function CardSection({ card }) {
   return (
-    <section className="panel" style={{ marginTop: 20 }}>
-      <h3 style={{ marginBottom: 16 }}>{t('Greeting card')}</h3>
+    <section className="panel panel-gap">
+      <h3 className="card-heading">{t('Greeting card')}</h3>
       <div className="card-box">
         <div className="card-preview"><CardPreview card={card} /></div>
         <div className="qr-box">
           <Qr text={card.qr_url} />
           <small>{t('Printed on the wrap')}</small>
-          <a className="link" style={{ fontSize: 12.5 }} target="_blank" rel="noopener" href={card.qr_url}>{t('Open card')}</a>
+          <a className="link open-card-link" target="_blank" rel="noopener" href={card.qr_url}>{t('Open card')}</a>
           {card.views > 0 && <small>{tc('Opened :count time|Opened :count times', card.views)}</small>}
         </div>
       </div>
@@ -187,11 +187,11 @@ export default function Order() {
       <title>{t('Order :ref', { ref: reference }) + ' · ' + t('Salla')}</title>
       <div className="account-head">
         <div>
-          <Link to="/my-basket" className="muted" style={{ fontSize: 13 }}><i className="bi bi-arrow-left"></i> {t('My Basket')}</Link>
-          <h1 className="title" style={{ marginTop: 8 }}>{t('Order')} <span className="it">{reference}</span></h1>
+          <Link to="/my-basket" className="muted back-link"><i className="bi bi-arrow-left"></i> {t('My Basket')}</Link>
+          <h1 className="title order-title">{t('Order')} <span className="it">{reference}</span></h1>
         </div>
         {order && (
-          <div style={{ display: 'flex', gap: 10 }}>
+          <div className="button-row">
             {order.pay_url && (
               <>
                 <a className="btn btn-accent" href={order.pay_url}><i className="bi bi-credit-card"></i> {t('Pay now')}</a>
@@ -215,7 +215,7 @@ export default function Order() {
         <div className="order-page">
           <div>
             {d.awaiting_recipient && (
-              <section className="panel o-waiting" style={{ marginBottom: 20 }}>
+              <section className="panel o-waiting panel-before">
                 <div className="o-waiting-head">
                   <i className="bi bi-phone"></i>
                   <div>
@@ -233,11 +233,11 @@ export default function Order() {
 
             <section className="panel">
               {order.status === 'cancelled'
-                ? <div className="s-alert" style={{ margin: 0 }}><i className="bi bi-x-circle"></i> {t('This order was cancelled.')}</div>
+                ? <div className="s-alert flush"><i className="bi bi-x-circle"></i> {t('This order was cancelled.')}</div>
                 : <Journey order={order} />}
             </section>
 
-            <section className="panel" style={{ marginTop: 20 }}>
+            <section className="panel panel-gap">
               {order.is_package ? (
                 <>
                   {/* a ready-made package: its photo, name and price, then what was inside when it was ordered */}
@@ -254,14 +254,14 @@ export default function Order() {
                 </>
               ) : (
               <>
-              <h3 style={{ marginBottom: 6 }}>{order.basket}</h3>
+              <h3 className="basket-name">{order.basket}</h3>
               <ul className="line-items">
                 {order.items.map((item, i) => (
                   <li key={i}>
                     <img src={item.image || '/images/placeholder.svg'} alt="" />
                     <div>
                       <b>{item.name}</b>
-                      <div className="muted" style={{ fontSize: 12.5 }}><Money value={item.unit_price} /> × {item.quantity}</div>
+                      <div className="muted small-note"><Money value={item.unit_price} /> × {item.quantity}</div>
                     </div>
                     <div className="end price"><Money value={item.line_total} /></div>
                   </li>
@@ -276,7 +276,7 @@ export default function Order() {
 
           <aside>
             <section className="panel">
-              <h3 style={{ marginBottom: 14 }}>{t('Delivery')}</h3>
+              <h3 className="delivery-heading">{t('Delivery')}</h3>
               <dl className="kv">
                 <dt>{t('Date')}</dt>
                 <dd>{d.awaiting_recipient ? theyChoose : longDay(order.delivery_date)}</dd>
@@ -287,7 +287,7 @@ export default function Order() {
                   {d.awaiting_recipient ? theyChoose : (
                     <>
                       {d.address}
-                      {d.mode === 'recipient' && <><br /><span className="muted" style={{ fontSize: 12.5 }}><i className="bi bi-phone"></i> {t('Chosen by the recipient')}</span></>}
+                      {d.mode === 'recipient' && <><br /><span className="muted small-note"><i className="bi bi-phone"></i> {t('Chosen by the recipient')}</span></>}
                       {d.notes && <><br /><span className="muted">{d.notes}</span></>}
                     </>
                   )}
@@ -296,8 +296,8 @@ export default function Order() {
               {d.latitude && <PlaceMap lat={+d.latitude} lng={+d.longitude} />}
             </section>
 
-            <section className="panel" style={{ marginTop: 20 }}>
-              <div className="s-total" style={{ border: 0, padding: 0 }}>
+            <section className="panel panel-gap">
+              <div className="s-total flush-total">
                 {order.is_package ? (
                   <div><span>{t('Ready-made basket')}</span><span><Money value={order.basket_price} /></span></div>
                 ) : (

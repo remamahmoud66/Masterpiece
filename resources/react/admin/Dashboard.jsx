@@ -6,6 +6,7 @@ import loadScript from '../lib/loadScript.js';
 import { api, t, tc } from '../lib/api.js';
 import { dayText } from '../lib/format.js';
 import { useToast } from '../context/ToastContext.jsx';
+import Skeleton from '../components/Skeleton.jsx';
 
 const INK = '#1c1b1a', ACCENT = '#9b4433', MUTED = '#8a8580', LINE = '#f1e8e4';
 const STATUS_COLORS = { pending: '#d4ab72', confirmed: '#a69e96', preparing: '#9b4433', out_for_delivery: '#3f6f93', delivered: '#1c1b1a', cancelled: '#e8dfdb' };
@@ -79,7 +80,7 @@ export default function Dashboard() {
     </div>
   );
 
-  if (!data) return <AdminPage title={t('Dashboard')} actions={period}><div className="skeleton" style={{ minHeight: 420 }}></div></AdminPage>;
+  if (!data) return <AdminPage title={t('Dashboard')} actions={period}><Skeleton minHeight={420} /></AdminPage>;
 
   const totals = data.totals;
   const statuses = Object.keys(data.statuses);
@@ -167,7 +168,7 @@ export default function Dashboard() {
         <div className="a-card"><h2>{t('Most popular baskets')} <small>{t('orders')}</small></h2><Rank list={data.top_baskets} valueKey="orders" /></div>
         <div className="a-card">
           <h2>{t('Orders by city')}</h2>
-          <div className="chart-box" style={{ height: 240 }}>
+          <div className="chart-box chart-compact">
             {charts && <Chart config={{
               type: 'bar',
               data: { labels: cities.map((c) => t(c)), datasets: [{ data: cities.map((c) => data.cities[c]), backgroundColor: INK, borderRadius: 4, maxBarThickness: 16 }] },
@@ -177,9 +178,9 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div className="a-card" style={{ marginTop: 16 }}>
-        <h2>{t('Recent orders')} <Link to="/admin/orders" className="link" style={{ fontSize: 13 }}>{t('All orders')} →</Link></h2>
-        <div className="table-wrap" style={{ border: 0 }}>
+      <div className="a-card section-gap">
+        <h2>{t('Recent orders')} <Link to="/admin/orders" className="link link-sm">{t('All orders')} →</Link></h2>
+        <div className="table-wrap table-plain">
           <table className="t">
             <thead><tr><th>{t('Order')}</th><th>{t('Customer')}</th><th>{t('Delivery')}</th><th>{t('Status')}</th><th>{t('Total')}</th><th>{t('Placed')}</th></tr></thead>
             <tbody>
