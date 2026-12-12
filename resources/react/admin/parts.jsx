@@ -139,3 +139,12 @@ export function LoadingRow({ colSpan }) {
     </tr>
   );
 }
+
+/** A row's name in the admin's language, and the other language's name to show under it. */
+export function nameIn(row) {
+  return (isArabic && row.name_ar) || row.name;
+}
+
+export function otherName(row) {
+  return isArabic ? row.name : row.name_ar;
+}

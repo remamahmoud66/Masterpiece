@@ -213,6 +213,7 @@ html[dir="rtl"] .toasts { transform: translateX(50%); }
 .footer-news h3 { font-family: var(--serif); font-size: 30px; font-weight: 500; line-height: 1.1; }
 .footer-news form { display: flex; border-bottom: 1px solid var(--ink); }
 .footer-news input { flex: 1; border: 0; height: 48px; background: none; outline: none; }
+.footer-news form:focus-within { box-shadow: 0 2px 0 var(--accent); }   /* the field has no outline of its own: the line under it shows where the keyboard is */
 .news-note { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
 .news-note.ok { color: var(--success); }
 .footer-news button:disabled { opacity: .4; }

@@ -32,7 +32,7 @@
     --line-strong: #c9c6c1;
     --ink: #1c1b1a;
     --ink-2: #44413e;
-    --muted: #6f6c68;
+    --muted: #66635f;        /* passes AA (4.5:1) even on the darkest sand background */
     --accent: #9b4433;
     --accent-deep: #7b3326;
     --accent-soft: #f1e4e0;

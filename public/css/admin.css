@@ -193,7 +193,7 @@ tr:hover .card-mini .sc * { animation-play-state: running; }
    tinted with that rose, so the frames are calm but belong to the house.
    ===================================================================== */
 body.admin {
-    --ink: #1c1b1a; --ink-2: #44413e; --muted: #6f6c68;
+    --ink: #1c1b1a; --ink-2: #44413e; --muted: #66635f;
     --accent: #9b4433; --accent-deep: #7b3326; --accent-soft: #f6ece8;
     --success: #3d6b4c; --danger: #a3372a;
     --line: #eee2dd;          /* A hairline with a breath of Petra rose */

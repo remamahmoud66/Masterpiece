@@ -1,6 +1,6 @@
 import { useOutletContext } from 'react-router';
 import Crud from './Crud.jsx';
-import { AdminPage, SwitchPill } from './parts.jsx';
+import { AdminPage, SwitchPill, nameIn, otherName } from './parts.jsx';
 import Money from '../components/Money.jsx';
 import { renderCard } from '../cards/renderCard.js';
 import { t } from '../lib/api.js';
@@ -45,7 +45,7 @@ export function Products() {
           { name: 'stock', label: t('Any stock'), options: [{ value: 'low', label: t('Low stock (≤ 5)') }] },
         ]}
         columns={[
-          { label: t('Product'), render: (r) => <Main image={r.image} title={r.name} sub={r.name_ar} /> },
+          { label: t('Product'), render: (r) => <Main image={r.image} title={nameIn(r)} sub={otherName(r)} /> },
           { label: t('Category'), render: (r) => r.category },
           {
             label: t('Price'),
@@ -97,7 +97,7 @@ export function Baskets() {
           {
             label: t('Basket'),
             render: (r) => (
-              <Main image={r.image} title={r.name} sub={r.type + ' · ' + t(r.size) + ' · ' + t(r.color)} />
+              <Main image={r.image} title={nameIn(r)} sub={r.type + ' · ' + t(r.size) + ' · ' + t(r.color)} />
             ),
           },
           {
@@ -152,12 +152,12 @@ export function ReadyMadeAdmin() {
         endpoint="/api/admin/ready-made"
         newLabel={t('New ready-made basket')}
         columns={[
-          { label: t('Gift'), render: (r) => <Main image={r.image} title={r.name} sub={t(r.occasion)} /> },
+          { label: t('Gift'), render: (r) => <Main image={r.image} title={nameIn(r)} sub={t(r.occasion)} /> },
           {
             label: t('Contents'),
             render: (r) => (
               <span className="muted small-note">
-                {r.contents.map((i) => (i.quantity > 1 ? i.quantity + '× ' : '') + i.name).join(t(', '))}
+                {r.contents.map((i) => (i.quantity > 1 ? i.quantity + '× ' : '') + nameIn(i)).join(t(', '))}
               </span>
             ),
           },
@@ -224,8 +224,8 @@ export function CardsAdmin() {
                   </span>
                 )}
                 <div>
-                  <b>{r.name}</b>
-                  <span>{r.name_ar}</span>
+                  <b>{nameIn(r)}</b>
+                  <span>{otherName(r)}</span>
                 </div>
               </div>
             ),

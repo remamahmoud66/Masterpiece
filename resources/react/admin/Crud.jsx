@@ -4,7 +4,7 @@ import Modal from '../components/Modal.jsx';
 import { withoutError } from '../components/Field.jsx';
 import { api, t, tc } from '../lib/api.js';
 import { useToast } from '../context/ToastContext.jsx';
-import { EmptyRow, LoadingRow, useDebounced } from './parts.jsx';
+import { EmptyRow, LoadingRow, nameIn, useDebounced } from './parts.jsx';
 import Pager, { usePaged } from '../components/Pager.jsx';
 
 /**
@@ -53,7 +53,7 @@ export default function Crud({ endpoint, newLabel, filters = [], columns, fields
   }
 
   async function remove(row) {
-    if (!confirm(t('Delete “:name”? Old orders keep their copy.', { name: row.name }))) return;
+    if (!confirm(t('Delete “:name”? Old orders keep their copy.', { name: nameIn(row) }))) return;
     try {
       toast((await api('DELETE', endpoint + '/' + row.id)).message);
       load();
@@ -126,7 +126,7 @@ export default function Crud({ endpoint, newLabel, filters = [], columns, fields
                       type="button"
                       className="icon-btn"
                       title={t('Edit')}
-                      aria-label={t('Edit') + (row.name ? ' — ' + row.name : '')}
+                      aria-label={t('Edit') + (row.name ? ' — ' + nameIn(row) : '')}
                       onClick={() => setEditing(row)}
                     >
                       <i className="bi bi-pencil"></i>
@@ -135,7 +135,7 @@ export default function Crud({ endpoint, newLabel, filters = [], columns, fields
                       type="button"
                       className="icon-btn"
                       title={t('Delete')}
-                      aria-label={t('Delete') + (row.name ? ' — ' + row.name : '')}
+                      aria-label={t('Delete') + (row.name ? ' — ' + nameIn(row) : '')}
                       onClick={() => remove(row)}
                     >
                       <i className="bi bi-trash3"></i>
@@ -551,7 +551,7 @@ function CrudForm({ row, endpoint, newLabel, fields, products, onClose, onSaved,
   return (
     <Modal onClose={onClose} labelledBy="crud-title">
       <h2 id="crud-title" className="form-title">
-        {row ? t('Edit :name', { name: row.name }) : newLabel}
+        {row ? t('Edit :name', { name: nameIn(row) }) : newLabel}
       </h2>
       <form className="form-grid-a" onSubmit={save} noValidate>
         {fields.map(field)}

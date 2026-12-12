@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { AdminPage } from './parts.jsx';
+import { AdminPage, nameIn, otherName } from './parts.jsx';
 import Money from '../components/Money.jsx';
 import { api, jod, t, tc } from '../lib/api.js';
 import { useToast } from '../context/ToastContext.jsx';
@@ -198,9 +198,9 @@ export default function Insights() {
               <span className="eyebrow">
                 {tc('Bought together :count time|Bought together :count times', idea.times_bought_together)}
               </span>
-              <h3 className="serif idea-name">{idea.name}</h3>
+              <h3 className="serif idea-name">{nameIn(idea)}</h3>
               <div className="muted text-start" dir="rtl">
-                {idea.name_ar}
+                {otherName(idea)}
               </div>
               <p className="muted idea-desc">{idea.description}</p>
               <div className="tags">

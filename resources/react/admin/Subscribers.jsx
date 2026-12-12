@@ -91,7 +91,7 @@ export default function Subscribers() {
                 <td>
                   <b>{s.email}</b>
                 </td>
-                <td>{s.locale === 'ar' ? 'العربية' : 'English'}</td>
+                <td>{s.locale === 'ar' ? 'العربية' : t('English')}</td>
                 <td>{s.customer || <span className="muted">{t('Guest')}</span>}</td>
                 <td className="muted">{s.date}</td>
                 <td>
