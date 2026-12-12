@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Basket;
 use App\Services\CardDesignerService;
 use App\Support\SvgDrawing;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -58,7 +59,7 @@ class CardDesignerTest extends TestCase
     public function test_a_saved_ai_card_never_stores_an_unsafe_drawing(): void
     {
         $this->withSession([]);
-        $basket = \App\Models\Basket::where('is_active', true)->first();
+        $basket = Basket::where('is_active', true)->first();
         $this->putJson('/api/cart/basket', ['basket_id' => $basket->id])->assertOk();
 
         $this->postJson('/api/cart/card', [

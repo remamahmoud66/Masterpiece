@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Order;
+use Carbon\Carbon;
 use Tests\TestCase;
 
 /**
@@ -57,10 +58,10 @@ class TextsAuditTest extends TestCase
         $order = new Order(['city' => 'عمّان', 'area' => 'الصويفية', 'street' => 'شارع المدينة', 'building' => '34']);
 
         $this->assertSame('عمّان، الصويفية، شارع المدينة، عمارة 34', $order->fullAddress());
-        $this->assertSame('الجمعة، 4 ديسمبر', \Carbon\Carbon::parse('2026-12-04')->translatedFormat(__('D, j M')));
+        $this->assertSame('الجمعة، 4 ديسمبر', Carbon::parse('2026-12-04')->translatedFormat(__('D, j M')));
 
         app()->setLocale('en');
-        $this->assertSame('Fri, 4 Dec', \Carbon\Carbon::parse('2026-12-04')->translatedFormat(__('D, j M')));
+        $this->assertSame('Fri, 4 Dec', Carbon::parse('2026-12-04')->translatedFormat(__('D, j M')));
     }
 
     public function test_every_text_on_the_react_pages_has_an_arabic_translation(): void

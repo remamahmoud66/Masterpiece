@@ -32,6 +32,7 @@ foreach ($list as $folder => $items) {
                 $data = @file_get_contents("https://images.unsplash.com/photo-$id?$params&fm=webp");
                 if ($data === false || strlen($data) < 3000) {
                     echo "FAILED  $folder/$slug-" . ($i + 1) . "$suffix\n";
+
                     continue;
                 }
 

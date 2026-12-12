@@ -14,9 +14,7 @@ class GiftThanksMail extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public function __construct(public OrderCard $card)
-    {
-    }
+    public function __construct(public OrderCard $card) {}
 
     public function envelope(): Envelope
     {

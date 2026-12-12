@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\ReadyMadeBasket;
 use App\Services\CardDesignerService;
 use App\Services\CartService;
+use App\Support\SvgDrawing;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
@@ -20,9 +21,7 @@ use Illuminate\Support\Str;
  */
 class CartController extends Controller
 {
-    public function __construct(private CartService $cart)
-    {
-    }
+    public function __construct(private CartService $cart) {}
 
     public function show()
     {
@@ -198,7 +197,7 @@ class CartController extends Controller
         $keep = array_intersect_key($design, array_flip(['paper', 'ink', 'accent', 'motif', 'layout', 'pattern', 'border', 'font', 'headline', 'message', 'drawing']));
         $keep['headline'] = isset($keep['headline']) ? strip_tags((string) $keep['headline']) : null;
         $keep['message'] = isset($keep['message']) ? strip_tags((string) $keep['message']) : null;
-        $keep['drawing'] = \App\Support\SvgDrawing::clean($keep['drawing'] ?? null);
+        $keep['drawing'] = SvgDrawing::clean($keep['drawing'] ?? null);
         if (($keep['motif'] ?? null) === 'custom' && ! $keep['drawing']) {
             $keep['motif'] = 'confetti';
         }

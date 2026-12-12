@@ -112,7 +112,7 @@ class SeoTest extends TestCase
     public function test_the_sitemap_lists_every_page_in_both_languages(): void
     {
         $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
-        $doc = new \DOMDocument();
+        $doc = new \DOMDocument;
         $this->assertTrue($doc->loadXML($xml));
 
         $product = Product::where('is_active', true)->first();

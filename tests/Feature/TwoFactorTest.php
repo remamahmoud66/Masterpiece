@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Services\TwoFactor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Tests\TestCase;
 
 /**
@@ -103,7 +104,7 @@ class TwoFactorTest extends TestCase
         for ($i = 0; $i < 5; $i++) {
             $this->postJson('/login/two-factor', ['code' => $wrong])->assertStatus(422);
         }
-        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class)
+        $this->withoutMiddleware(ThrottleRequests::class)
             ->postJson('/login/two-factor', ['code' => $this->codeNow($secret)])
             ->assertStatus(422)->assertJsonPath('errors.code.0', 'Too many wrong codes. Please wait a few minutes and try again.');
         $this->assertGuest();

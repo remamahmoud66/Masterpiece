@@ -120,9 +120,14 @@ class OrderSafetyTest extends TestCase
 
         // The customer saw the old price; the team raises it in the same moment.
         $seen = app(CartService::class)->summary();
-        $this->app->instance(CartService::class, new class($seen) extends CartService {
+        $this->app->instance(CartService::class, new class($seen) extends CartService
+        {
             public function __construct(private array $seen) {}
-            public function summary(): array { return $this->seen; }
+
+            public function summary(): array
+            {
+                return $this->seen;
+            }
         });
         $product->update(['price' => $product->price + 1]);
 

@@ -26,9 +26,7 @@ class GiftAssistantService
         'accessories' => ['flower', 'rose', 'scarf', 'candle', 'ورد', 'وردة', 'شال', 'شمعة'],
     ];
 
-    public function __construct(private GeminiService $gemini)
-    {
-    }
+    public function __construct(private GeminiService $gemini) {}
 
     public function suggest(string $message): array
     {
@@ -110,11 +108,11 @@ class GiftAssistantService
             . "Customer message: \"{$message}\"\n"
             . "Budget for the gift (basket + products): {$budget} JOD. Delivery (2 JOD) is NOT part of the budget.\n"
             . "Use ONLY these items:\n" . json_encode($catalog, JSON_UNESCAPED_UNICODE) . "\n"
-            . "Rules: choose exactly one basket. Total pieces must be between the basket min_items and max_items. "
-            . "Total price (basket + products) must be <= budget and should use 80–100% of it. Never more of a product than its stock. "
+            . 'Rules: choose exactly one basket. Total pieces must be between the basket min_items and max_items. '
+            . 'Total price (basket + products) must be <= budget and should use 80–100% of it. Never more of a product than its stock. '
             . "Match the customer's taste, the person and the occasion; vary the pieces (repeat a product only when it makes sense). "
             . "The reply: 2 short sentences in {$language}, it may name only pieces you chose, and it never states prices, totals or delivery. "
-            . "Return JSON: {\"basket_id\": int, \"items\": [{\"product_id\": int, \"quantity\": int}], \"reply\": \"...\"}";
+            . 'Return JSON: {"basket_id": int, "items": [{"product_id": int, "quantity": int}], "reply": "..."}';
 
         $answer = $this->gemini->json($prompt);
         if (! $answer || empty($answer['basket_id']) || empty($answer['items']) || ! is_array($answer['items'])) {

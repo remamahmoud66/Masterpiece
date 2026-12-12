@@ -91,7 +91,7 @@ class CatalogSeeder extends Seeder
 
             ['accessories', 'Red Rose Bouquet (7)', 'باقة ورد أحمر (7 وردات)', 9.000, 15, 'flowers', '#B8323A', 'Seven long-stem red roses wrapped in kraft paper.', 'سبع وردات حمراء طويلة ملفوفة بورق كرافت.'],
             ['accessories', 'White Tulip Bunch', 'باقة توليب أبيض', 10.000, 10, 'flowers', '#F4F1EA', 'Fresh white tulips, calm and elegant.', 'توليب أبيض طازج، هادي وأنيق.'],
-            ["accessories", "Baby's Breath Mini Bouquet", 'باقة صغيرة جبسوفيلا', 5.000, 20, 'flowers', '#FFFFFF', 'A cloud of tiny white flowers that fits any basket.', 'غيمة من الورد الأبيض الصغير تناسب أي سلة.'],
+            ['accessories', "Baby's Breath Mini Bouquet", 'باقة صغيرة جبسوفيلا', 5.000, 20, 'flowers', '#FFFFFF', 'A cloud of tiny white flowers that fits any basket.', 'غيمة من الورد الأبيض الصغير تناسب أي سلة.'],
             ['accessories', 'Soft Knitted Scarf', 'شال صوف ناعم', 12.000, 12, 'scarf', '#C8553D', 'A warm knitted scarf in terracotta wool blend.', 'شال صوف محبوك دافئ بلون تيراكوتا.'],
             ['accessories', 'Scented Soy Candle', 'شمعة صويا معطرة', 7.500, 18, 'candle', '#E8D9C0', 'Amber and oud soy candle, 40 hours of burn time.', 'شمعة صويا بالعنبر والعود، تشتعل 40 ساعة.'],
         ];

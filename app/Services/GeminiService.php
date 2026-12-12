@@ -77,6 +77,7 @@ class GeminiService
                     ]);
             } catch (\Throwable $e) {
                 Log::warning("Gemini {$model} exception: " . $e->getMessage());
+
                 continue;
             }
 
@@ -86,6 +87,7 @@ class GeminiService
                 if ($response->status() === 404) {
                     Cache::forget('gemini.working_model');
                 }
+
                 continue;
             }
 

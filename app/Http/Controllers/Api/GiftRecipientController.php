@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Mail\RecipientChoseMail;
 use App\Models\Order;
-use Illuminate\Http\Request;
 use App\Support\SendMail;
+use Illuminate\Http\Request;
 
 // The recipient saves where and when they want the gift. The secret token is the permission.
 class GiftRecipientController extends Controller

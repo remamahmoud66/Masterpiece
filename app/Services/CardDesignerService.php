@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Support\SvgDrawing;
+
 /**
  * "Design with AI": the customer describes a card, AI returns a DESIGN
  * (palette, illustration, layout, pattern, border, font, headline, message).
@@ -24,9 +26,13 @@ class CardDesignerService
         'stars' => 'golden stars (success)', 'confetti' => 'falling confetti (general celebration)', 'leaves' => 'green leaves (get well, calm)',
         'coffee' => 'a cup of coffee', 'sun' => 'a smiling sun and clouds', 'gift' => 'a gift box (thank you, surprise)', 'waves' => 'sea waves (beach)',
     ];
+
     public const LAYOUTS = ['classic', 'arch', 'corner', 'frame'];
+
     public const PATTERNS = ['none', 'dots', 'grain', 'stripes'];
+
     public const BORDERS = ['wavy', 'double', 'dots', 'none'];
+
     public const FONTS = ['serif', 'script', 'sans'];
 
     // Words in the description -> illustration (English + Arabic).
@@ -95,9 +101,7 @@ class CardDesignerService
         'home' => ['Home Sweet Home', 'مبارك البيت الجديد'], 'football' => ['Champion', 'يا بطل'],
     ];
 
-    public function __construct(private GeminiService $gemini)
-    {
-    }
+    public function __construct(private GeminiService $gemini) {}
 
     public function design(string $description, ?string $message): array
     {
@@ -141,15 +145,15 @@ class CardDesignerService
             . ($message ? "Message the customer wants on the card: \"{$message}\"\n" : "Write a short warm message (max 22 words) in {$voice}.\n")
             . "Headline and message language: {$voice}.\n"
             . "STEP 1 — subject: write in English exactly what the customer asked to SEE on the card (e.g. \"a red teddy bear\"), or null if they only described a mood/occasion.\n"
-            . "STEP 2 — motif: our ready drawings are " . json_encode(self::MOTIF_HINTS, JSON_UNESCAPED_UNICODE) . ".\n"
-            . "They are finished illustrations, so PREFER one whenever the main subject or occasion is one of them (birthday = cake, Ramadan = lanterns, love = hearts). "
-            . "Use one of those keys ONLY if that drawing shows the same subject. If the subject is anything else (an animal, a toy, an object, a person, a place…), "
+            . 'STEP 2 — motif: our ready drawings are ' . json_encode(self::MOTIF_HINTS, JSON_UNESCAPED_UNICODE) . ".\n"
+            . 'They are finished illustrations, so PREFER one whenever the main subject or occasion is one of them (birthday = cake, Ramadan = lanterns, love = hearts). '
+            . 'Use one of those keys ONLY if that drawing shows the same subject. If the subject is anything else (an animal, a toy, an object, a person, a place…), '
             . "set motif to \"custom\" and draw it yourself in \"drawing\". Never replace the subject with a different symbol (a bear is NOT a heart).\n"
-            . "STEP 3 — drawing (only when motif is \"custom\"): SVG shape elements only (g, circle, ellipse, rect, path, polygon, line), NO <svg> wrapper, "
-            . "no text, no gradients, no style attributes. Centre the drawing on 0,0 and keep every point inside -120..120. "
-            . "A charming, detailed flat illustration of the subject that FILLS the -120..120 box (it should be about 220 units tall or wide), "
-            . "25 to 70 shapes: build the body from overlapping ellipses/paths, add a lighter and a darker tone of the main colour for depth, "
-            . "and small details (eyes with a white highlight, nose, mouth, ears, paws, patterns) so it reads at a glance. Fill and stroke colours as #hex. "
+            . 'STEP 3 — drawing (only when motif is "custom"): SVG shape elements only (g, circle, ellipse, rect, path, polygon, line), NO <svg> wrapper, '
+            . 'no text, no gradients, no style attributes. Centre the drawing on 0,0 and keep every point inside -120..120. '
+            . 'A charming, detailed flat illustration of the subject that FILLS the -120..120 box (it should be about 220 units tall or wide), '
+            . '25 to 70 shapes: build the body from overlapping ellipses/paths, add a lighter and a darker tone of the main colour for depth, '
+            . 'and small details (eyes with a white highlight, nose, mouth, ears, paws, patterns) so it reads at a glance. Fill and stroke colours as #hex. '
             . "Use the colours the customer named for the subject (a red bear is red). Make it clearly recognisable.\n"
             . 'Return JSON only: {"subject": "...", "paper": "#hex background", "ink": "#hex text colour with strong contrast on the paper", "accent": "#hex", '
             . '"motif": "a key above or custom", "drawing": "<g>…</g> or null"'
@@ -169,7 +173,7 @@ class CardDesignerService
 
         // The AI chose to draw the subject but the drawing was unusable: ask once more, for the drawing alone —
         // only when the first answer came quickly, so the customer never waits much more than ~25 seconds in all.
-        if (($answer['motif'] ?? '') === 'custom' && ! \App\Support\SvgDrawing::clean($answer['drawing'] ?? null)
+        if (($answer['motif'] ?? '') === 'custom' && ! SvgDrawing::clean($answer['drawing'] ?? null)
             && microtime(true) - $started < 10) {
             $subject = is_string($answer['subject'] ?? null) ? $answer['subject'] : $description;
             $retry = $this->gemini->json(
@@ -272,7 +276,7 @@ class CardDesignerService
         $pick = fn ($value, array $allowed, $default) => in_array($value, $allowed, true) ? $value : $default;
 
         // the AI's own drawing of the subject, rebuilt shape by shape (anything unsafe is dropped)
-        $drawing = ($answer['motif'] ?? '') === 'custom' ? \App\Support\SvgDrawing::clean($answer['drawing'] ?? null) : null;
+        $drawing = ($answer['motif'] ?? '') === 'custom' ? SvgDrawing::clean($answer['drawing'] ?? null) : null;
         $motif = $drawing ? 'custom' : $pick($answer['motif'] ?? '', self::MOTIFS, 'confetti');
 
         $paper = $hex($answer['paper'] ?? null, '#FFFDF8');

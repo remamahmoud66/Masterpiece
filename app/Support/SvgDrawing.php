@@ -30,7 +30,7 @@ class SvgDrawing
             $markup = '<svg xmlns="http://www.w3.org/2000/svg">' . $markup . '</svg>';
         }
 
-        $doc = new \DOMDocument();
+        $doc = new \DOMDocument;
         $previous = libxml_use_internal_errors(true);
         $loaded = $doc->loadXML($markup, LIBXML_NONET);   // no network, no entity expansion
         libxml_clear_errors();

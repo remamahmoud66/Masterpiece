@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\ReadyMadeBasket;
 use App\Models\User;
+use App\Services\StripeService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as StripeRequest;
 use Illuminate\Support\Facades\Hash;
@@ -171,7 +172,7 @@ class LaunchBlockersTest extends TestCase
     public function test_card_payment_is_off_on_the_live_site_without_the_webhook_secret(): void
     {
         config(['services.stripe.secret' => 'sk_test_fake', 'services.stripe.webhook_secret' => null]);
-        $stripe = app(\App\Services\StripeService::class);
+        $stripe = app(StripeService::class);
         $this->assertTrue($stripe->isEnabled());   // a developer's machine
 
         $this->app['env'] = 'production';
@@ -251,7 +252,7 @@ class LaunchBlockersTest extends TestCase
     public function test_a_ready_made_package_does_not_depend_on_the_shops_products(): void
     {
         $gift = ReadyMadeBasket::where('is_active', true)->where('stock', '>', 0)->first();
-        $product = \App\Models\Product::where('name', $gift->contents[0]['name'])->first();
+        $product = Product::where('name', $gift->contents[0]['name'])->first();
         $this->actingAs($this->admin());
 
         if ($product) {

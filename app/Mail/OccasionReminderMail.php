@@ -15,9 +15,7 @@ class OccasionReminderMail extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public function __construct(public Occasion $occasion)
-    {
-    }
+    public function __construct(public Occasion $occasion) {}
 
     public function envelope(): Envelope
     {

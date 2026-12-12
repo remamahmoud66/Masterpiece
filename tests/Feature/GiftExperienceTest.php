@@ -64,7 +64,6 @@ class GiftExperienceTest extends TestCase
     {
         $set = ReadyMadeBasket::where('is_active', true)->first();
 
-
         // the pages are React: they read the gifts from the API
         $this->get('/ready-made/' . $set->slug)->assertOk()->assertSee('<div id="root"></div>', false);
         $this->getJson('/api/pages/ready-made')->assertOk()->assertSee($set->name);

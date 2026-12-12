@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Mail\GiftThanksMail;
 use App\Models\OrderCard;
-use Illuminate\Http\Request;
 use App\Support\SendMail;
+use Illuminate\Http\Request;
 
 /**
  * The recipient (no account) replies from the QR card page.

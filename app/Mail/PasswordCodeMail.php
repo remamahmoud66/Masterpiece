@@ -12,9 +12,7 @@ class PasswordCodeMail extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public function __construct(public string $code, public string $name)
-    {
-    }
+    public function __construct(public string $code, public string $name) {}
 
     public function envelope(): Envelope
     {

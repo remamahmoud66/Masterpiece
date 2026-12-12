@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\ReadyMadeBasket;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
@@ -119,7 +120,7 @@ class QaAuditTest extends TestCase
     {
         $admin = User::where('email', 'admin@salla.jo')->first();
         $product = Product::first();
-        $fake = \Illuminate\Http\UploadedFile::fake()->create('notes.txt', 1, 'text/plain');
+        $fake = UploadedFile::fake()->create('notes.txt', 1, 'text/plain');
 
         $message = $this->actingAs($admin)
             ->post('/api/admin/images/product/' . $product->id, ['images' => [$fake]], ['Accept' => 'application/json'])
@@ -128,6 +129,7 @@ class QaAuditTest extends TestCase
         $this->assertStringContainsString('photo', $message);
         $this->assertStringNotContainsString('images.0', $message);
     }
+
     private const DELIVERY = [
         'recipient_name' => 'Huda Haddad', 'recipient_phone' => '0795551234',
         'city' => 'Amman', 'area' => 'Abdoun', 'street' => 'Prince Hashem St', 'building' => '14',
@@ -193,6 +195,7 @@ class QaAuditTest extends TestCase
         $this->order()->assertStatus(422)->assertJsonPath('errors.cart.0', 'This ready-made gift is no longer available.');
         $this->assertSame($count, Order::count());
     }
+
     // QA-SEC-03: a Content-Security-Policy runs only Salla's own scripts and the inline ones with this page's nonce
     public function test_pages_send_a_content_security_policy_with_a_nonce(): void
     {
@@ -213,6 +216,7 @@ class QaAuditTest extends TestCase
         // a new page gets a new nonce
         $this->assertNotSame($policy, $this->get('/')->headers->get('Content-Security-Policy'));
     }
+
     // UX-01 (shorter delivery form): a place pinned on the map needs no street; without a pin the street is still asked
     public function test_the_street_is_needed_only_without_a_map_pin(): void
     {

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Seo;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Vite;
@@ -40,7 +41,7 @@ class SecurityHeaders
         header_remove('X-Powered-By');   // PHP adds it itself, outside Laravel's response (php.ini expose_php = Off does the same)
 
         // private pages never appear in search results — above all the secret links (QR card, recipient page)
-        if (\App\Support\Seo::isPrivate($request)) {   // the list is in App\Support\Seo::PRIVATE
+        if (Seo::isPrivate($request)) {   // the list is in App\Support\Seo::PRIVATE
             $headers->set('X-Robots-Tag', 'noindex, nofollow');
         }
 

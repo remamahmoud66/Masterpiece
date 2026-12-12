@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 /**
@@ -19,7 +20,7 @@ class SecurityHolesTest extends TestCase
 
     protected $seed = true;
 
-    private function aiCard(array $design): \Illuminate\Testing\TestResponse
+    private function aiCard(array $design): TestResponse
     {
         return $this->postJson('/api/cart/card', [
             'source' => 'ai',

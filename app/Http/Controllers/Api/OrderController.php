@@ -156,6 +156,7 @@ class OrderController extends Controller
             $quantity = $product && $product->is_active ? min($item->quantity, $product->stock, $room) : 0;
             if ($quantity < 1) {
                 $skipped[] = $product ? $product->localized('name') : $item->product_name;
+
                 continue;
             }
             if ($quantity < $item->quantity) {

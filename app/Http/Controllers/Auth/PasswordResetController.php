@@ -23,6 +23,7 @@ use Illuminate\Validation\ValidationException;
 class PasswordResetController extends Controller
 {
     private const MINUTES = 15;
+
     private const MAX_TRIES = 5;
 
     // The three pages are drawn by React; the server only checks that each step comes after the one before.

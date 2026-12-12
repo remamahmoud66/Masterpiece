@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Order;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -50,7 +51,7 @@ class ReactFrontendTest extends TestCase
     public function test_a_customer_cannot_open_someone_elses_order(): void
     {
         $customer = User::where('email', 'customer@salla.jo')->first();
-        $other = \App\Models\Order::where('user_id', '!=', $customer->id)->first();
+        $other = Order::where('user_id', '!=', $customer->id)->first();
 
         $this->actingAs($customer)->get('/my-basket/' . $other->reference)->assertNotFound();
         $this->actingAs($customer)->get('/orders/' . $other->reference . '/thank-you')->assertNotFound();

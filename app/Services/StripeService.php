@@ -16,6 +16,7 @@ use RuntimeException;
 class StripeService
 {
     private const API = 'https://api.stripe.com/v1';
+
     private const JOD_TO_USD = 1.41;
 
     /**

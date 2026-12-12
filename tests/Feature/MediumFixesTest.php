@@ -7,6 +7,7 @@ use App\Mail\PasswordCodeMail;
 use App\Models\Basket;
 use App\Models\CardDesign;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\PasswordResetToken;
 use App\Models\Product;
 use App\Models\User;
@@ -226,8 +227,8 @@ class MediumFixesTest extends TestCase
         $product = Product::whereHas('orderItems')->where('is_active', true)->first();
 
         // the old way (every order line into PHP, counted there) gives the same top counts
-        $orderIds = \App\Models\OrderItem::where('product_id', $product->id)->pluck('order_id');
-        $counts = \App\Models\OrderItem::whereIn('order_id', $orderIds)->where('product_id', '!=', $product->id)->get()->countBy('product_id');
+        $orderIds = OrderItem::where('product_id', $product->id)->pluck('order_id');
+        $counts = OrderItem::whereIn('order_id', $orderIds)->where('product_id', '!=', $product->id)->get()->countBy('product_id');
 
         $shown = collect($this->getJson('/api/pages/products/' . $product->slug)->assertOk()->json('also_added') ?? $this->getJson('/api/pages/products/' . $product->slug)->json('data.also_added'));
         $this->assertNotEmpty($shown);

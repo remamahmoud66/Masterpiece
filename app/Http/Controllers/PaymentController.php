@@ -8,9 +8,7 @@ use Illuminate\Http\Request;
 
 class PaymentController extends Controller
 {
-    public function __construct(private StripeService $stripe)
-    {
-    }
+    public function __construct(private StripeService $stripe) {}
 
     // Send the customer to Stripe's secure payment page.
     public function pay(Request $request, Order $order)
