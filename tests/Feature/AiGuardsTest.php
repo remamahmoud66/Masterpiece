@@ -20,7 +20,7 @@ use Tests\TestCase;
  * - basket ideas use only products on sale, and fill both languages of the draft
  * Gemini is never called for real: Http::fake answers in its place.
  */
-class AiReviewTest extends TestCase
+class AiGuardsTest extends TestCase
 {
     use RefreshDatabase;
 

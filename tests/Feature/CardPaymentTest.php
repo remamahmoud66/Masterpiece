@@ -22,7 +22,7 @@ use Tests\TestCase;
  * C) a ready-made gift with a deleted product, D) the demo admin on a server that is not a developer's machine.
  * Stripe is never called for real: Http::fake answers in its place.
  */
-class LaunchBlockersTest extends TestCase
+class CardPaymentTest extends TestCase
 {
     use RefreshDatabase;
 

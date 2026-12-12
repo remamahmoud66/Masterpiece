@@ -14,7 +14,7 @@ use Tests\TestCase;
  * - every text the React pages show has its Arabic translation
  * No database is needed: these are translations and formats only.
  */
-class TextsAuditTest extends TestCase
+class TranslationsTest extends TestCase
 {
     protected function tearDown(): void
     {

@@ -16,7 +16,7 @@ use Tests\TestCase;
 /**
  * The fixes from the QA audit (documentation/QA-REPORT.md): each test proves one of them stays fixed.
  */
-class QaAuditTest extends TestCase
+class OrderGuardsTest extends TestCase
 {
     use RefreshDatabase;
 

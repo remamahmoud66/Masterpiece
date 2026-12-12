@@ -12,7 +12,7 @@ use Tests\TestCase;
 /**
  * The last pages moved to React: ready-made gifts, signing in, the recipient's pages and the admin dashboard.
  */
-class ReactFinishTest extends TestCase
+class ReactShellAndAdminTest extends TestCase
 {
     use RefreshDatabase;
 

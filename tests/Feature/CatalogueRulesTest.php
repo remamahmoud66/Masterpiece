@@ -13,7 +13,7 @@ use Tests\TestCase;
  * The Salla concept (Dec 2026): morning treats — breakfast, coffee with something sweet, get-well —
  * in wicker, metal or a box. These checks keep the shop on that line after any reseed.
  */
-class ConceptTest extends TestCase
+class CatalogueRulesTest extends TestCase
 {
     use RefreshDatabase;
 

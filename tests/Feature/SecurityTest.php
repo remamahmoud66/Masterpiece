@@ -14,7 +14,7 @@ use Tests\TestCase;
 /**
  * Holes found in the December 2026 audit, each one locked so it cannot come back.
  */
-class SecurityHolesTest extends TestCase
+class SecurityTest extends TestCase
 {
     use RefreshDatabase;
 

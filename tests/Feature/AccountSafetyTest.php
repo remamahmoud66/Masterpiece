@@ -17,7 +17,7 @@ use Tests\TestCase;
  * 3. the language switch never sends the visitor to another site
  * 4. dashboard revenue counts a card order only once it is paid
  */
-class LaunchFixesTest extends TestCase
+class AccountSafetyTest extends TestCase
 {
     use RefreshDatabase;
 

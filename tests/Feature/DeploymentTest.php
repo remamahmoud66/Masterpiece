@@ -16,7 +16,7 @@ use Tests\TestCase;
 /**
  * What the live server relies on at hand-over: a clean start, the owner's own admin, proxies, and friendly limits.
  */
-class ReleaseReadinessTest extends TestCase
+class DeploymentTest extends TestCase
 {
     use RefreshDatabase;
 

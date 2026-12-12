@@ -28,7 +28,7 @@ use Tests\TestCase;
  * H) "we have your order" e-mail, sent after the answer, I) uploads cannot fill the disk, K) lighter pages.
  * Gemini is never called for real: Http::fake answers in its place.
  */
-class MediumFixesTest extends TestCase
+class RateLimitsAndEmailsTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -69,7 +69,7 @@ class MediumFixesTest extends TestCase
 
     // ---------- G) sign-in guessing ----------
 
-    // round 11: 10 wrong tries lock one address (LaunchFixesTest); 50 from many addresses lock the account everywhere
+    // 10 wrong tries lock one address (AccountSafetyTest); 50 from many addresses lock the account everywhere
     public function test_fifty_wrong_passwords_lock_the_account_even_from_new_addresses(): void
     {
         $this->withoutMiddleware(ThrottleRequests::class);   // the per-address limit is not what is tested here
