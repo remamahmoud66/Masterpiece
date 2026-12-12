@@ -747,6 +747,8 @@ html[dir="rtl"] .ck-body input[dir="ltr"] { text-align: right; }
 .pager button:disabled { opacity: .3; cursor: default; }
 .pager button:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
 .pager .pager-step { font-size: 16px; color: var(--ink); }
+.pager-pages { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; }
+.pager-gap { min-width: 24px; text-align: center; color: var(--muted); }
 html[dir="rtl"] .pager .pager-step .bi { display: inline-block; transform: scaleX(-1); }
 
 /* ---------- Baskets — the size is one dropdown beside the order, each with its small label ---------- */
@@ -811,7 +813,7 @@ small { font-size: max(11px, .83em); }                       /* "JOD" after a pr
     .s-qty { height: 34px; } .s-qty button { width: 34px; }    /* − and + beside a piece in "Your gift" (were 26px) */
     .s-lines li .x { width: 36px; height: 36px; }
     .gift-tag .tag-for { font-size: 11px; }
-    .filter-list button { min-height: 40px; min-width: 44px; padding-inline: 6px; }   /* "All" was a 26px target */
+    .filter-list button { flex-shrink: 0; min-height: 40px; min-width: 44px; padding-inline: 6px; }   /* a finger-sized target, never narrower than its word */
     .filter-pick > span { font-size: 11px; }                   /* "Size", "Budget" */
     .item .item-row .btn-sm, .rm-card .item-row .btn-sm { min-width: 72px; }   /* "اختر" was only as wide as the word */
     .flip-more { display: inline-block; padding-block: 10px 4px; }

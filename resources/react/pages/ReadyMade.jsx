@@ -43,7 +43,7 @@ export default function ReadyMade() {
       + (range && set.price >= range[0] && set.price < range[1] ? 1 : 0),
   }));
   const matches = scored.filter((s) => s.score === wanted).map((s) => s.set);
-  const paged = usePaged(data ? matches : null, choice.occasion + '|' + choice.budget, 8);
+  const paged = usePaged(data ? matches : null, choice.occasion + '|' + choice.budget);
   const near = matches.length < MIN && wanted
     ? scored.filter((s) => s.score < wanted).sort((a, b) => b.score - a.score).slice(0, MIN - matches.length).map((s) => s.set)
     : [];

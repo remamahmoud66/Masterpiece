@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import Modal from '../components/Modal.jsx';
 import Field, { inputClass, withoutError } from '../components/Field.jsx';
-import { AdminPage, Pager, usePaged } from './parts.jsx';
+import { AdminPage } from './parts.jsx';
+import Pager, { usePaged } from '../components/Pager.jsx';
 import { api, t } from '../lib/api.js';
 import { useToast } from '../context/ToastContext.jsx';
 
@@ -66,7 +67,7 @@ export default function Categories() {
   const toast = useToast();
   const [group, setGroup] = useState('products');
   const [rows, setRows] = useState(null);
-  const { pageRows, from, pager } = usePaged(rows);
+  const paged = usePaged(rows, group);
   const [editing, setEditing] = useState(undefined);   // undefined: closed · null: new · a row: change it
 
   function load() {
@@ -99,9 +100,9 @@ export default function Categories() {
           <thead><tr><th className="num">#</th><th>{t('Name')}</th><th>{t('Arabic')}</th><th>{t('Items')}</th><th>{t('Order')}</th><th></th></tr></thead>
           <tbody>
             {!rows && <tr><td colSpan={6}><div className="skeleton" style={{ minHeight: 120 }}></div></td></tr>}
-            {pageRows?.map((r, i) => (
+            {paged.items?.map((r, i) => (
               <tr key={r.id}>
-                <td className="num">{from + i + 1}</td>
+                <td className="num">{paged.from + i + 1}</td>
                 <td>
                   <div className="cell-main">
                     {r.icon && <span className="icon-btn" style={{ pointerEvents: 'none' }}><i className={'bi ' + r.icon}></i></span>}
@@ -121,7 +122,7 @@ export default function Categories() {
             ))}
           </tbody>
         </table>
-        <Pager {...pager} />
+        <Pager {...paged} summary />
       </div>
 
       {editing !== undefined && (

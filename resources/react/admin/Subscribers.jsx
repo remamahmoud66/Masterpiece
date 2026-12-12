@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { AdminPage, EmptyRow, LoadingRow, Pager, useDebounced, usePaged } from './parts.jsx';
+import { AdminPage, EmptyRow, LoadingRow, useDebounced } from './parts.jsx';
+import Pager, { usePaged } from '../components/Pager.jsx';
 import { api, t, tc } from '../lib/api.js';
 import { useToast } from '../context/ToastContext.jsx';
 
@@ -9,7 +10,7 @@ export default function Subscribers() {
   const [result, setResult] = useState(null);
   const [search, setSearch] = useState('');
   const query = useDebounced(search.trim());
-  const { pageRows, from, pager } = usePaged(result?.data);
+  const paged = usePaged(result?.data, query);
 
   function load() {
     api('GET', '/api/admin/subscribers?' + new URLSearchParams(query ? { search: query } : {}))
@@ -52,9 +53,9 @@ export default function Subscribers() {
           <tbody>
             {!result && <LoadingRow colSpan={6} />}
             {result?.data.length === 0 && <EmptyRow colSpan={6} icon="bi-envelope" />}
-            {pageRows?.map((s, i) => (
+            {paged.items?.map((s, i) => (
               <tr key={s.id}>
-                <td className="num">{from + i + 1}</td>
+                <td className="num">{paged.from + i + 1}</td>
                 <td><b>{s.email}</b></td>
                 <td>{s.locale === 'ar' ? 'العربية' : 'English'}</td>
                 <td>{s.customer || <span className="muted">{t('Guest')}</span>}</td>
@@ -68,7 +69,7 @@ export default function Subscribers() {
             ))}
           </tbody>
         </table>
-        <Pager {...pager} />
+        <Pager {...paged} summary />
       </div>
       <p className="hint">{t('People who subscribed from the website footer. Export the list to send offers with any email tool (Mailchimp, Brevo…).')}</p>
     </AdminPage>

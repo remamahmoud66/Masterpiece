@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { AdminPage, EmptyRow, LoadingRow, Pager, useDebounced, usePaged } from './parts.jsx';
+import { AdminPage, EmptyRow, LoadingRow, useDebounced } from './parts.jsx';
+import Pager, { usePaged } from '../components/Pager.jsx';
 import Money from '../components/Money.jsx';
 import { api, t, tc } from '../lib/api.js';
 import { initials } from '../lib/format.js';
@@ -12,7 +13,7 @@ export default function Customers() {
   const [search, setSearch] = useState('');
   const [role, setRole] = useState('');
   const query = useDebounced(search.trim());
-  const { pageRows, from, pager } = usePaged(rows);
+  const paged = usePaged(rows, query + '|' + role);
 
   useEffect(() => {
     const q = new URLSearchParams();
@@ -55,9 +56,9 @@ export default function Customers() {
           <tbody>
             {!rows && <LoadingRow colSpan={9} />}
             {rows?.length === 0 && <EmptyRow colSpan={9} />}
-            {pageRows?.map((u, i) => (
+            {paged.items?.map((u, i) => (
               <tr key={u.id}>
-                <td className="num">{from + i + 1}</td>
+                <td className="num">{paged.from + i + 1}</td>
                 <td>
                   <div className="cell-main">
                     <span className="avatar">{initials(u.name)}</span>
@@ -84,7 +85,7 @@ export default function Customers() {
             ))}
           </tbody>
         </table>
-        <Pager {...pager} />
+        <Pager {...paged} summary />
       </div>
     </AdminPage>
   );

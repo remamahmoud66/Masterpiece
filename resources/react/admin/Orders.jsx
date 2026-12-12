@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useOutletContext } from 'react-router';
-import { AdminPage, EmptyRow, LoadingRow, StatusBadge, STATUS_LABELS, useDebounced, Pager } from './parts.jsx';
+import { AdminPage, EmptyRow, LoadingRow, StatusBadge, STATUS_LABELS, useDebounced } from './parts.jsx';
+import Pager from '../components/Pager.jsx';
 import Money from '../components/Money.jsx';
 import { api, jod, t, tc } from '../lib/api.js';
 import { dayText } from '../lib/format.js';
@@ -287,7 +288,7 @@ export default function Orders() {
             ))}
           </tbody>
         </table>
-        {meta && <Pager page={meta.current_page} last={meta.last_page} total={meta.total} onPage={setPage} />}
+        {meta && <Pager page={meta.current_page} pages={meta.last_page} total={meta.total} turn={setPage} summary />}
       </div>
 
       {open && <Drawer key={open} id={open} onClose={() => setOpen(null)} onMove={move} onChanged={load} />}

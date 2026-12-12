@@ -4,7 +4,8 @@ import Modal from '../components/Modal.jsx';
 import { withoutError } from '../components/Field.jsx';
 import { api, t, tc } from '../lib/api.js';
 import { useToast } from '../context/ToastContext.jsx';
-import { EmptyRow, LoadingRow, useDebounced, Pager, usePaged } from './parts.jsx';
+import { EmptyRow, LoadingRow, useDebounced } from './parts.jsx';
+import Pager, { usePaged } from '../components/Pager.jsx';
 
 /**
  * One reusable table + form for products, baskets, ready-made gifts and greeting cards
@@ -32,7 +33,7 @@ export default function Crud({ endpoint, newLabel, filters = [], columns, fields
   const [chosen, setChosen] = useState(() => Object.fromEntries(new URLSearchParams(location.search)));
   const [editing, setEditing] = useState(undefined);   // undefined: no form · null: a new one · a row: change it
   const query = useDebounced(search.trim());
-  const { pageRows, from, pager } = usePaged(rows);
+  const paged = usePaged(rows, query + JSON.stringify(chosen));
 
   function load() {
     const params = { ...chosen };
@@ -79,9 +80,9 @@ export default function Crud({ endpoint, newLabel, filters = [], columns, fields
           <tbody>
             {!rows && <LoadingRow colSpan={columns.length + 2} />}
             {rows?.length === 0 && <EmptyRow colSpan={columns.length + 2} />}
-            {pageRows?.map((row, i) => (
+            {paged.items?.map((row, i) => (
               <tr key={row.id}>
-                <td className="num">{from + i + 1}</td>
+                <td className="num">{paged.from + i + 1}</td>
                 {columns.map((c) => <td key={c.label}>{c.render(row)}</td>)}
                 <td>
                   <div className="row-actions">
@@ -93,7 +94,7 @@ export default function Crud({ endpoint, newLabel, filters = [], columns, fields
             ))}
           </tbody>
         </table>
-        <Pager {...pager} />
+        <Pager {...paged} summary />
       </div>
 
       {editing !== undefined && (

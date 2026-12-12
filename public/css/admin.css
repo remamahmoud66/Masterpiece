@@ -326,12 +326,12 @@ html[lang="ar"] .contents-editor .contents-head span { letter-spacing: 0; font-s
 /* ---------- Every admin list is numbered 1, 2, 3… and pages every 20 rows with numbered pages ---------- */
 .t th.num, .t td.num { width: 44px; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12.5px; padding-inline: 8px; }
 .pager-pages { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-.pager .icon-btn { width: 34px; height: 34px; }
-.pager-num { min-width: 34px; height: 34px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--ink-2); font: inherit; font-size: 13px; font-variant-numeric: tabular-nums; cursor: pointer; transition: border-color .2s, background .2s, color .2s; }
-.pager-num:hover { border-color: var(--line-strong); color: var(--ink); }
+.pager-step, .pager-num { min-width: 34px; height: 34px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--ink-2); font: inherit; font-size: 13px; font-variant-numeric: tabular-nums; cursor: pointer; transition: border-color .2s, background .2s, color .2s; }
+.pager-step:hover:not(:disabled), .pager-num:hover { border-color: var(--line-strong); color: var(--ink); }
+.pager-step:disabled { opacity: .35; cursor: default; }
 .pager-num.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; cursor: default; }
 .pager-gap { min-width: 18px; text-align: center; color: var(--muted); }
-html[dir="rtl"] .pager .bi-chevron-left, html[dir="rtl"] .pager .bi-chevron-right { display: inline-block; transform: scaleX(-1); }
+html[dir="rtl"] .pager .pager-step .bi { display: inline-block; transform: scaleX(-1); }
 
 /* ---------- Phones: the admin menu folds into a bar at the top (it used to fill the whole first screen) ---------- */
 .side-toggle { display: none; }
