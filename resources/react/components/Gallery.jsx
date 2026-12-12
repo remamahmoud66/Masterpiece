@@ -1,0 +1,46 @@
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { t } from '../lib/api.js';
+
+/**
+ * Photos with previous / next arrows and dots. Only the first photo loads with the page;
+ * the others load when the card is pointed at or focused (wake), so long lists stay light.
+ * Pointing at the card with a mouse turns it to its second photo (a soft cross-fade) and back when the mouse leaves;
+ * on touch screens the arrows do it.
+ * to: the photos open a page when clicked · children: anything laid on the photo (a "Save 3 JOD" tag).
+ */
+export default function Gallery({ images, alt, awake = false, to, children }) {
+  const list = images?.length ? images : ['/images/placeholder.svg'];
+  const [index, setIndex] = useState(0);
+  const [woken, setWoken] = useState(false);
+  const [peek, setPeek] = useState(false);       // the mouse is over the card: show the second photo
+  const [second, setSecond] = useState(false);   // the second photo has loaded (no blank flash while it comes)
+  const loadAll = awake || woken;
+  const Box = to ? Link : 'div';   // a link to its page, or just photos
+
+  function step(e, by) {
+    e.preventDefault();
+    e.stopPropagation();
+    setWoken(true);
+    setPeek(false);
+    setIndex((shown + by + list.length) % list.length);
+  }
+
+  const shown = peek && second && index === 0 && list.length > 1 ? 1 : index;
+
+  return (
+    <Box className="gallery" to={to} aria-label={to ? alt : undefined} onPointerEnter={(e) => { setWoken(true); if (e.pointerType === 'mouse') setPeek(true); }} onPointerLeave={() => setPeek(false)} onFocus={() => setWoken(true)}>
+      {list.map((src, i) => (
+        <img key={src + i} src={i === 0 || loadAll ? src : undefined} alt={alt} loading="lazy" className={i === shown ? 'on' : undefined} onLoad={i === 1 ? () => setSecond(true) : undefined} />
+      ))}
+      {list.length > 1 && (
+        <>
+          <button type="button" className="arrow prev" onClick={(e) => step(e, -1)} aria-label={t('Previous photo') + (alt ? ' — ' + alt : '')}><i className="bi bi-chevron-left"></i></button>
+          <button type="button" className="arrow next" onClick={(e) => step(e, 1)} aria-label={t('Next photo') + (alt ? ' — ' + alt : '')}><i className="bi bi-chevron-right"></i></button>
+          <div className="dots">{list.map((_, i) => <span key={i} className={i === shown ? 'on' : undefined}></span>)}</div>
+        </>
+      )}
+      {children}
+    </Box>
+  );
+}

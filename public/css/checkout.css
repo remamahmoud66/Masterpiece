@@ -1,0 +1,158 @@
+/* Delivery (checkout): calm, Hermès-like, no boxes inside boxes. Used by the React page and the Blade fallback. */
+/* Delivery: calm, Hermès-like, no boxes inside boxes. Each step is a row: its number and title on one side, the fields on the other,
+   separated by a single hairline. Fields are underlined, not boxed. */
+.checkout { display: grid; grid-template-columns: 1fr 340px; gap: 56px; align-items: start; }
+.checkout > aside { align-self: stretch; }
+.ck-step { display: grid; grid-template-columns: 190px 1fr; gap: 32px; padding: 34px 0; border-top: 1px solid var(--line); }
+.ck-step:first-child { border-top: 0; padding-top: 6px; }
+.ck-head .num { display: block; font-family: var(--serif); font-size: 15px; color: var(--accent); letter-spacing: .08em; margin-bottom: 6px; }
+.ck-head h2 { font-family: var(--serif); font-weight: 400; font-size: 26px; line-height: 1.1; margin: 0; }
+.ck-head p { margin: 8px 0 0; font-size: 13px; color: var(--muted); line-height: 1.55; }
+.ck-body { min-width: 0; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 28px; }
+.span-2 { grid-column: 1 / -1; }
+.ck-body .field { gap: 2px; }
+.ck-body .field label { font-size: 11px; letter-spacing: .16em; color: var(--muted); }
+html[lang="ar"] .ck-body .field label { font-size: 12.5px; letter-spacing: 0; }
+.ck-body .input, .ck-body .select, .ck-body .textarea { border: 0; border-bottom: 1px solid var(--line-strong); background: transparent; padding-inline: 0; height: 44px; font-size: 15px; transition: border-color .25s var(--ease), box-shadow .25s var(--ease); }
+.ck-body .textarea { height: auto; min-height: 44px; padding-block: 10px; resize: vertical; }
+.ck-body .input:focus, .ck-body .select:focus, .ck-body .textarea:focus { border-bottom-color: var(--ink); box-shadow: 0 1px 0 0 var(--ink); }
+.ck-body .input::placeholder, .ck-body .textarea::placeholder { color: #b5b2ad; }
+.ck-body .input.is-invalid, .ck-body .select.is-invalid, .ck-body .textarea.is-invalid { border-bottom-color: var(--danger); box-shadow: 0 1px 0 0 var(--danger); }
+
+/* two quiet choices (how to deliver, how to pay): a hairline, a small round mark, the chosen one outlined in ink */
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.choice { position: relative; border: 1px solid var(--line); padding: 18px 18px 18px 46px; cursor: pointer; display: grid; align-content: start; gap: 5px; transition: border-color .25s var(--ease), background .25s var(--ease); }
+html[dir="rtl"] .choice { padding: 18px 46px 18px 18px; }
+.choice input { position: absolute; opacity: 0; }
+.choice::before { content: ""; position: absolute; top: 21px; inset-inline-start: 18px; width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--line-strong); transition: .25s var(--ease); }
+.choice:hover { border-color: var(--line-strong); }
+.choice:has(input:checked) { border-color: var(--ink); background: #fff; }
+.choice:has(input:checked)::before { border-color: var(--ink); background: radial-gradient(circle, var(--ink) 0 3.5px, transparent 4px); }
+.choice:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.choice strong { font-weight: 500; font-size: 15px; }
+.choice small { color: var(--muted); line-height: 1.5; font-size: 12.5px; }
+.choice .new { font-family: var(--serif); font-style: italic; color: var(--accent); font-size: 15px; font-weight: 400; margin-inline-start: 8px; }
+html[lang="ar"] .choice .new { font-style: normal; font-size: 13px; }
+.choice.disabled { opacity: .45; cursor: not-allowed; }
+
+.for-me { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+/* (send-again: see "Send again to" below) */
+.recipient-how { display: none; margin-top: 26px; padding-block: 4px; padding-inline-start: 18px; border-inline-start: 1px solid var(--accent); }
+.recipient-how strong { font-family: var(--serif); font-weight: 400; font-size: 19px; }
+.recipient-how ol { margin: 8px 0 0; padding-inline-start: 18px; display: grid; gap: 6px; font-size: 13.5px; color: var(--ink-2); }
+.mode-recipient .recipient-how { display: block; }
+.mode-recipient .send-again, .mode-recipient #sec-address, .mode-recipient #sec-date, .mode-recipient .for-me { display: none; }
+
+#map { height: 280px; margin-top: 10px; border: 1px solid var(--line); z-index: 0; }
+#map .leaflet-tile-pane { filter: grayscale(.4) contrast(.94) brightness(1.03); }
+.map-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+.map-bar .link { border: 0; background: none; padding: 0 0 2px; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); border-bottom: 1px solid var(--ink); display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+html[lang="ar"] .map-bar .link { letter-spacing: 0; font-size: 13px; }
+
+.date-chips { display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid var(--line); }
+.date-chips button { border: 0; border-inline-start: 1px solid var(--line); background: transparent; padding: 14px 4px; text-align: center; font-size: 11px; line-height: 1.35; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; transition: .25s var(--ease); }
+.date-chips button:first-child { border-inline-start: 0; }
+.date-chips button b { display: block; font-family: var(--serif); font-weight: 400; font-size: 26px; color: var(--ink); letter-spacing: 0; margin: 2px 0; }
+.date-chips button:hover { background: #fff; }
+.date-chips button.on { background: var(--ink); color: rgba(255, 255, 255, .7); }
+.date-chips button.on b { color: #fff; }
+html[lang="ar"] .date-chips button { letter-spacing: 0; text-transform: none; font-size: 12px; }
+.other-day { display: flex; align-items: center; gap: 16px; margin-top: 16px; font-size: 13px; color: var(--muted); }
+.other-day .input { max-width: 190px; height: 38px; }
+
+.s-thumbs { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 0; }
+.s-thumbs img { width: 40px; height: 40px; border-radius: 2px; object-fit: cover; }
+.checkout .s-real { width: min(100%, 190px); }
+
+@media (max-width: 1100px) { .checkout { grid-template-columns: 1fr 320px; gap: 36px; } .ck-step { grid-template-columns: 1fr; gap: 18px; } }
+@media (max-width: 960px) { .checkout { grid-template-columns: 1fr; } }
+@media (max-width: 560px) {
+    .choices, .form-grid { grid-template-columns: 1fr; }
+    .ck-step { padding: 26px 0; }
+    .date-chips button { padding: 12px 1px; font-size: 11px; } .date-chips button b { font-size: 22px; }
+    .other-day .input { max-width: none; flex: 1; }
+}
+
+/* ---- One step at a time (shorter form): the open step shows its fields; a finished one folds into one line ---- */
+.ck-step { scroll-margin-top: calc(var(--nav-h) + 24px); }
+.ck-step.done, .ck-step.waiting { padding: 22px 0; }
+.ck-step.done .ck-head p, .ck-step.waiting .ck-head p { display: none; }
+.ck-step.done .ck-head h2, .ck-step.waiting .ck-head h2 { font-size: 21px; }
+.ck-step.waiting .ck-head { opacity: 1; }
+.ck-step.waiting .ck-head .num, .ck-step.waiting .ck-head h2 { color: var(--muted); }   /* steps not reached yet: quieter, still readable (was faded to .42, then .62) */
+.ck-step.open .ck-body { animation: ck-in .5s var(--ease); }
+@keyframes ck-in { from { opacity: 0; transform: translateY(6px); } }
+.ck-done { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 100%; font-size: 14.5px; color: var(--ink-2); }
+.ck-done .bi-check2 { color: var(--accent); margin-inline-end: 10px; }
+.ck-edit, .ck-more { border: 0; background: none; padding: 0 0 2px; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); border-bottom: 1px solid var(--ink); white-space: nowrap; cursor: pointer; }
+.ck-more { margin-top: 22px; display: inline-flex; gap: 4px; align-items: center; color: var(--muted); border-bottom-color: var(--line-strong); }
+.ck-more:hover { color: var(--ink); border-bottom-color: var(--ink); }
+html[lang="ar"] .ck-edit, html[lang="ar"] .ck-more { letter-spacing: 0; font-size: 13px; }
+.ck-next { display: flex; width: fit-content; margin-top: 30px; }
+html[dir="rtl"] .ck-next .bi-arrow-right { display: inline-block; transform: scaleX(-1); }
+.ck-last { margin: 18px 0 0; font-size: 13px; color: var(--muted); }
+.address-short { grid-template-columns: 1.4fr 1fr 1fr; margin-top: 26px; }
+#sec-address #map { margin-top: 0; }
+
+/* "Send again to": the last recipients as small cards with their initials */
+.send-again { margin: 0 0 26px; }
+.send-again-label { display: block; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+html[lang="ar"] .send-again-label { letter-spacing: 0; font-size: 12.5px; text-transform: none; }
+.past-cards { display: flex; flex-wrap: wrap; gap: 10px; }
+.past-card { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); background: transparent; padding: 7px 16px 7px 7px; text-align: start; cursor: pointer; transition: border-color .25s var(--ease), background .25s var(--ease); }
+html[dir="rtl"] .past-card { padding: 7px 7px 7px 16px; }
+.past-card:hover { border-color: var(--line-strong); background: #fff; }
+.past-card.on { border-color: var(--ink); background: #fff; }
+.past-card .mono { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-deep); font-family: var(--serif); font-size: 15px; }
+.past-card b { display: block; font-weight: 500; font-size: 13.5px; color: var(--ink); }
+.past-card small { display: block; font-size: 12px; color: var(--muted); }
+
+/* The gift tag: fills in while the customer types, like the label tied to the basket */
+.gift-tag { position: relative; text-align: start; margin: 0 0 18px; padding: 26px 24px 22px; background: var(--paper); border: 1px solid var(--line-strong); }
+.gift-tag .tag-hole { position: absolute; top: 18px; inset-inline-end: 18px; width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--accent); box-shadow: inset 0 0 0 3px var(--cream); }
+.gift-tag .tag-for { display: block; font-size: 10.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+html[lang="ar"] .gift-tag .tag-for { letter-spacing: 0; font-size: 12px; }
+.gift-tag strong { display: block; font-family: var(--serif); font-weight: 400; font-size: 30px; line-height: 1.15; margin: 4px 0 14px; color: var(--ink); overflow-wrap: anywhere; transition: color .3s var(--ease); }
+.gift-tag strong.empty { color: #8f8a84; font-style: italic; }
+html[lang="ar"] .gift-tag strong { font-size: 24px; }
+html[lang="ar"] .gift-tag strong.empty { font-style: normal; }
+.gift-tag p { display: flex; gap: 9px; align-items: baseline; margin: 0 0 5px; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+.gift-tag p .bi { color: var(--accent); font-size: 12px; }
+.gift-tag em { display: block; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line-strong); font-family: var(--serif); font-size: 18px; color: var(--muted); }
+html[lang="ar"] .gift-tag em { font-style: normal; font-size: 14px; }
+
+@media (max-width: 560px) {
+    .address-short { grid-template-columns: 1fr 1fr; }
+    .address-short .field:first-child { grid-column: 1 / -1; }
+    .ck-done { flex-wrap: wrap; gap: 8px; }
+}
+@media (max-width: 960px) {
+    /* on one column the tag sits above "Your gift", just before placing the order */
+    .gift-tag { max-width: 420px; }
+}
+@media (prefers-reduced-motion: reduce) { .ck-step.open .ck-body { animation: none; } }
+
+/* ---------- round 12 (owner: "too much white space in each step"): the step's number, title and hint sit on one
+   line above its content instead of in an empty 190px column beside it, and the steps sit closer together ---------- */
+.ck-step { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 24px 0; }
+.ck-step:first-child { padding-top: 4px; }
+.ck-head { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 14px; row-gap: 4px; }
+.ck-head .num { display: inline; margin: 0; }
+.ck-head h2 { font-size: 24px; }
+.ck-head p { margin: 0; flex-basis: 100%; }
+.ck-step.done, .ck-step.waiting { padding: 14px 0; gap: 10px; }
+.ck-step.done .ck-head h2, .ck-step.waiting .ck-head h2 { font-size: 19px; }
+.ck-step.done { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 24px; }
+.ck-step.waiting .ck-body:empty { display: none; }
+@media (max-width: 640px) { .ck-step { padding: 20px 0; } .ck-step.done { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
+
+/* ---------- round 12b (owner: "the white space on the checkout page, in every step"): the tag and "Your gift" ride
+   together as one sticky column that scrolls inside itself, so the page is only as tall as the open step (no long empty
+   band beside a short step, no second scrollbar inside the summary) ---------- */
+@media (min-width: 961px) {
+    .checkout > aside { align-self: start; position: sticky; top: calc(var(--nav-h) + 16px); max-height: calc(100vh - var(--nav-h) - 32px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+    .checkout > aside .summary { position: static; max-height: none; overflow: visible; }
+    .checkout > aside .gift-tag { padding: 20px 22px 18px; margin-bottom: 14px; }
+    .checkout > aside .gift-tag strong { font-size: 26px; margin: 2px 0 10px; }
+}

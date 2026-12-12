@@ -1,0 +1,13 @@
+3D models and images used by the home page hero (resources/react/three/weave.js)
+
+croissant, food_apple_01, food_lime_01, food_pomegranate_01
+  Source: Poly Haven (https://polyhaven.com), photo-scanned models
+  License: CC0 1.0 (public domain) - no attribution required
+
+roses.webp
+  Cut out (background removed, cropped above the vase) from the Unsplash photo
+  "a vase filled with red roses on top of a table"
+  https://unsplash.com/photos/a-vase-filled-with-red-roses-on-top-of-a-table-hllVKB0Tixo
+  License: Unsplash License (free for commercial use, no attribution required)
+
+GLTFLoader.js (public/vendor/three/) - three.js r128, MIT License

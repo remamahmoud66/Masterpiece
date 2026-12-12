@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salla — Database ERD</title>
+<style>
+    :root { --ink: #231a15; --muted: #8a7b70; --accent: #c2603f; --cream: #faf6f1; --line: #e9e0d6; }
+    body { margin: 0; background: #fff; color: var(--ink); font-family: Manrope, "Segoe UI", system-ui, sans-serif; }
+    header { padding: 28px 32px 8px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; }
+    h1 { margin: 0; font-size: 26px; }
+    h1 span { color: var(--accent); font-family: Georgia, serif; font-style: italic; font-weight: 400; }
+    header p { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+    .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12.5px; }
+    .legend span { padding: 4px 10px; border-radius: 999px; background: var(--cream); border: 1px solid var(--line); }
+    .legend b { color: var(--accent); }
+    .wrap { padding: 8px 16px 40px; overflow: auto; }
+    .mermaid { display: flex; justify-content: center; }
+    .notes { max-width: 1100px; margin: 0 auto; padding: 0 32px 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; font-size: 13.5px; }
+    .notes div { background: var(--cream); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+    .notes h3 { margin: 0 0 6px; font-size: 14px; }
+    .notes p { margin: 0; color: #4a3d35; line-height: 1.55; }
+</style>
+</head>
+<body>
+<header>
+    <div>
+        <h1>Salla · سلة — <span>database</span></h1>
+        <p>MySQL database <b>final-project</b> · 16 business tables (+ Laravel's sessions, cache, jobs, tokens) · all money as DECIMAL(10,3) JOD</p>
+    </div>
+    <div class="legend"><span><b>PK</b> primary key</span><span><b>FK</b> foreign key</span><span><b>UK</b> unique</span><span>||--o{ one to many</span></div>
+</header>
+
+<div class="wrap">
+<pre class="mermaid">
+erDiagram
+    users ||--o{ orders : "places"
+    users ||--o{ favorites : "saves"
+    categories ||--o{ products : "groups"
+    basket_types ||--o{ baskets : "groups"
+    baskets ||--o{ ready_made_baskets : "holds"
+    baskets ||--o{ orders : "chosen in"
+    ready_made_baskets ||--o{ ready_made_basket_items : "contains"
+    products ||--o{ ready_made_basket_items : "included in"
+    ready_made_baskets |o--o{ orders : "ordered as"
+    orders ||--|{ order_items : "contains"
+    products ||--o{ order_items : "sold as"
+    orders ||--o| order_cards : "has"
+    card_categories ||--o{ card_designs : "groups"
+    card_designs |o--o{ order_cards : "used by"
+    products ||--o{ images : "imageable"
+    baskets ||--o{ images : "imageable"
+    ready_made_baskets ||--o{ images : "imageable"
+    card_designs ||--o{ images : "imageable"
+    products ||--o{ favorites : "favoritable"
+    baskets ||--o{ favorites : "favoritable"
+    ready_made_baskets ||--o{ favorites : "favoritable"
+    users |o--o{ newsletter_subscribers : "may be"
+    users ||--o{ occasions : "remembers"
+
+    users {
+        bigint id PK
+        varchar name
+        varchar email UK
+        varchar password "hashed"
+        varchar phone
+        varchar city
+        varchar address
+        varchar avatar
+        enum role "customer | admin"
+        enum status "active | suspended"
+        varchar google_id UK
+    }
+    categories {
+        bigint id PK
+        varchar name
+        varchar name_ar
+        varchar slug UK
+        varchar icon
+        bool is_accessory
+        smallint sort_order
+        bool is_active
+    }
+    products {
+        bigint id PK
+        bigint category_id FK
+        varchar name
+        varchar name_ar
+        varchar slug UK
+        text description
+        text description_ar
+        decimal price
+        int stock
+        bool is_active
+        timestamp deleted_at "soft delete"
+    }
+    basket_types {
+        bigint id PK
+        varchar name
+        varchar name_ar
+        varchar slug UK
+        smallint sort_order
+    }
+    baskets {
+        bigint id PK
+        bigint basket_type_id FK
+        varchar name
+        varchar name_ar
+        varchar slug UK
+        enum size "small | medium | large"
+        varchar color
+        tinyint min_items "capacity"
+        tinyint max_items "capacity"
+        decimal price
+        int stock
+        bool is_active
+        timestamp deleted_at "soft delete"
+    }
+    ready_made_baskets {
+        bigint id PK
+        bigint basket_id FK
+        varchar name
+        varchar name_ar
+        varchar slug UK
+        varchar occasion
+        text description
+        decimal price "bundle price"
+        bool is_active
+        timestamp deleted_at "soft delete"
+    }
+    ready_made_basket_items {
+        bigint ready_made_basket_id PK,FK
+        bigint product_id PK,FK
+        tinyint quantity
+    }
+    card_categories {
+        bigint id PK
+        varchar name
+        varchar name_ar
+        varchar slug UK
+        smallint sort_order
+    }
+    card_designs {
+        bigint id PK
+        bigint card_category_id FK
+        varchar name
+        varchar name_ar
+        varchar slug UK
+        decimal price
+        varchar paper_color
+        varchar ink_color
+        json design "animated drawing recipe"
+        bool is_active
+    }
+    images {
+        bigint id PK
+        varchar imageable_type "product | basket | ready_made | card_design"
+        bigint imageable_id
+        varchar path
+        tinyint sort_order
+    }
+    orders {
+        bigint id PK
+        varchar reference UK "SL-261126-AB12"
+        bigint user_id FK
+        bigint basket_id FK
+        bigint ready_made_basket_id FK "nullable"
+        varchar basket_name "snapshot"
+        decimal basket_price "snapshot"
+        decimal products_total
+        decimal card_price
+        decimal delivery_fee "2.000"
+        decimal total
+        varchar recipient_name
+        varchar recipient_phone
+        varchar city
+        varchar area
+        varchar street
+        varchar building
+        varchar floor
+        varchar address_notes
+        decimal latitude "map pin"
+        decimal longitude "map pin"
+        date delivery_date
+        enum payment_method "cash | card"
+        enum payment_status "unpaid | pending | paid | failed"
+        varchar stripe_session_id
+        enum status "pending > confirmed > preparing > out_for_delivery > delivered | cancelled"
+        enum delivery_mode "address | recipient (they choose)"
+        varchar recipient_token UK "private link"
+        timestamp recipient_confirmed_at
+        varchar packed_photo "photo before it leaves"
+        timestamp packed_at
+    }
+    order_items {
+        bigint id PK
+        bigint order_id FK
+        bigint product_id FK
+        varchar product_name "snapshot"
+        decimal unit_price "snapshot"
+        smallint quantity
+        decimal line_total
+    }
+    order_cards {
+        bigint id PK
+        bigint order_id FK,UK "one per order"
+        bigint card_design_id FK "null = AI card"
+        enum source "template | ai"
+        varchar sender_name
+        text message
+        varchar drawing_path "handwriting PNG"
+        varchar voice_path "sender's voice"
+        json design "AI design"
+        varchar qr_token UK
+        timestamp opened_at
+        int views
+        varchar reply_name
+        varchar reply_message "recipient's thank-you"
+        timestamp replied_at
+    }
+    newsletter_subscribers {
+        bigint id PK
+        varchar email UK
+        varchar locale "en | ar"
+        bigint user_id FK "nullable (guest)"
+    }
+    occasions {
+        bigint id PK
+        bigint user_id FK
+        varchar person_name
+        varchar relation
+        enum type "birthday | anniversary | graduation | other"
+        tinyint month "repeats every year"
+        tinyint day
+        varchar note
+        tinyint remind_days "default 7"
+        date last_reminded_on "one email per year"
+    }
+    favorites {
+        bigint id PK
+        bigint user_id FK
+        varchar favoritable_type "product | basket | ready_made"
+        bigint favoritable_id
+    }
+</pre>
+</div>
+
+<section class="notes">
+    <div><h3>Add-ons → order_items</h3><p>Accessories (flowers, scarves, candles) are products in the “Accessories” category, so they go to <b>order_items</b> like any product — no separate add_ons table.</p></div>
+    <div><h3>Price snapshots</h3><p>orders and order_items copy the name and price at the moment of buying. Changing a price later never changes an old order.</p></div>
+    <div><h3>One images table</h3><p>Polymorphic <b>images</b> holds many photos for products, baskets, ready-made baskets and cards (several angles of the same item).</p></div>
+    <div><h3>The QR card</h3><p><b>order_cards</b> stores the handwriting PNG or the AI design, plus a secret <b>qr_token</b>. The QR on the wrap opens /card/{token}; views and opened_at measure if it was read.</p></div>
+    <div><h3>Capacity</h3><p>baskets.min_items / max_items = how many pieces fit. The server refuses a cart that does not fit.</p></div>
+    <div><h3>Newsletter</h3><p>Emails from the footer form go to <b>newsletter_subscribers</b> (one row per email). The admin sees them on the Subscribers page and exports a CSV.</p></div>
+    <div><h3>Let them choose</h3><p>With <b>delivery_mode = recipient</b> the address and date stay empty until the recipient fills them from the private <b>recipient_token</b> link.</p></div>
+    <div><h3>Occasions</h3><p>Dates repeat every year (month + day). A daily command emails a reminder <b>remind_days</b> before; <b>last_reminded_on</b> stops a second email.</p></div>
+    <div><h3>Bilingual</h3><p>Every name/description has an English column and an <b>_ar</b> column; the site shows the one that matches the chosen language.</p></div>
+</section>
+
+<script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({
+        startOnLoad: true,
+        theme: 'base',
+        er: { layoutDirection: 'TB', minEntityWidth: 120, fontSize: 13 },
+        themeVariables: {
+            primaryColor: '#faf6f1', primaryBorderColor: '#c2603f', primaryTextColor: '#231a15',
+            lineColor: '#8a7b70', fontFamily: 'Manrope, Segoe UI, sans-serif',
+            attributeBackgroundColorOdd: '#ffffff', attributeBackgroundColorEven: '#faf6f1',
+        },
+    });
+</script>
+</body>
+</html>

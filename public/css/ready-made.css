@@ -1,0 +1,120 @@
+/* Ready-made baskets: list page, card, and the "what's inside" detail */
+.rm-head { margin-bottom: 18px; }
+.rm-filter { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 26px; }
+.rm-filter button {
+    border: 1px solid var(--line); background: #fff; padding: 9px 16px; font-size: 12px; letter-spacing: .14em;
+    text-transform: uppercase; font-weight: 500; color: var(--ink-2); transition: border-color .2s, background .2s, color .2s;
+}
+html[lang="ar"] .rm-filter button { letter-spacing: 0; font-size: 14px; }
+.rm-filter button small { color: var(--muted); margin-inline-start: 4px; font-size: 12px; }
+.rm-filter button:hover { border-color: var(--ink); }
+.rm-filter button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.rm-filter button.on small { color: rgba(255, 255, 255, .7); }
+
+.rm-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 18px; }
+.rm-card .occasion { font-size: 12px; text-transform: uppercase; letter-spacing: .18em; color: var(--accent); font-weight: 600; }
+html[lang="ar"] .rm-card .occasion { letter-spacing: 0; }
+.rm-card .rm-name { font-family: var(--serif); font-weight: 500; font-size: 22px; line-height: 1.15; }
+.rm-card .rm-name:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.rm-card .contents { font-size: 12.5px; color: var(--muted); margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* "See what's inside" slides up on hover */
+.rm-peek {
+    position: absolute; inset-inline: 10px; bottom: 10px; z-index: 2; background: rgba(255, 255, 255, .94); backdrop-filter: blur(6px);
+    padding: 10px 12px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 500;
+    display: flex; justify-content: space-between; align-items: center; transform: translateY(14px); opacity: 0; transition: .35s var(--ease);
+}
+html[lang="ar"] .rm-peek { letter-spacing: 0; font-size: 13px; }
+html[dir="rtl"] .rm-peek .bi { transform: scaleX(-1); }
+.rm-card:hover .rm-peek, .rm-card .gallery:focus-visible .rm-peek { transform: none; opacity: 1; }
+
+/* detail page */
+.rm-was { color: var(--muted); font-weight: 400; font-size: 16px; margin-inline-start: 10px; }
+.rm-save { display: inline-block; margin-inline-start: 10px; padding: 3px 9px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 500; vertical-align: middle; }
+.rm-inside { margin: 6px 0 22px; max-width: 520px; border-top: 1px solid var(--ink); }
+.rm-inside-head { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0 6px; }
+.rm-inside-head h2 { margin: 0; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; font-weight: 600; }
+html[lang="ar"] .rm-inside-head h2 { letter-spacing: 0; font-size: 15px; }
+.rm-inside-head span { font-size: 13px; color: var(--muted); }
+.rm-inside ul { list-style: none; margin: 0; padding: 0; }
+.rm-inside li { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.rm-inside img { width: 52px; height: 65px; object-fit: cover; background: #edece9; display: block; }
+.rm-line b { display: block; font-weight: 500; font-size: 14px; }
+.rm-line a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.rm-line small { color: var(--muted); font-size: 12.5px; }
+.rm-qty { font-size: 14px; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+.rm-basket-row { background: linear-gradient(90deg, var(--cream), transparent); }
+.rm-buy { max-width: 520px; }
+.btn-lg { height: 52px; font-size: 13px; }
+.rm-next { font-size: 12.5px; margin: 10px 0 0; }
+
+@media (max-width: 1100px) { .rm-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+    .rm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 12px; }
+    .rm-card .rm-name { font-size: 18px; }
+    .rm-card .item-row { flex-wrap: wrap; }
+    .rm-card .item-row .btn { width: 100%; }
+    .rm-peek { display: none; }
+}
+
+/* ---------- the gift guide: who it's for (the main question), then occasion and budget ---------- */
+.guide { display: grid; justify-items: center; gap: 14px; margin: 0 0 44px; padding: 22px 0 16px; border-block: 1px solid var(--line); text-align: center; }
+.guide-wait { min-height: 196px; }   /* the guide's height while it loads (two rows) */
+@media (max-width: 760px) { .guide-wait { min-height: 300px; } }
+.guide-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 10px 22px; }
+.guide-small { gap: 10px 48px; }
+.guide-small > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 8px 18px; }
+.guide-label { font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); }
+html[lang="ar"] .guide-label { letter-spacing: 0; font-size: 13px; }
+.guide-options { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; }
+.guide-options button { background: none; border: 0; border-bottom: 1px solid transparent; padding: 6px 0; min-height: 36px; cursor: pointer; color: var(--muted); font: inherit; transition: color .3s var(--ease), border-color .3s var(--ease); }
+.guide-options button:hover { color: var(--ink); }
+.guide-options button.on { color: var(--ink); border-bottom-color: var(--ink); }
+/* "who is it for" reads like a sentence in the house serif; the smaller questions in tracked capitals */
+.guide-for .guide-options button { font-family: var(--serif); font-size: 21px; font-style: italic; }
+html[lang="ar"] .guide-for .guide-options button { font-style: normal; font-size: 21px; }
+.guide-for .guide-options button.on { color: var(--accent); border-bottom-color: var(--accent); }
+.guide-small .guide-options button { font-size: 11.5px; letter-spacing: .18em; text-transform: uppercase; }
+html[lang="ar"] .guide-small .guide-options button { font-size: 14px; letter-spacing: 0; text-transform: none; }
+.guide-count { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); display: flex; gap: 14px; align-items: baseline; }
+.guide-clear { background: none; border: 0; padding: 0 0 2px; border-bottom: 1px solid currentColor; color: var(--ink); font-size: 12px; cursor: pointer; }
+.rm-filter { display: none; }
+@media (max-width: 760px) {
+    .guide-row, .guide-options { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .guide-row { flex-direction: column; align-items: center; }
+    .guide-small { flex-direction: column; gap: 10px; }
+    .guide-small > div { flex-direction: column; align-items: center; max-width: 100%; }
+    .guide-options { padding-inline: 4px; gap: 6px 18px; }
+    .guide-for .guide-options button { font-size: 18px; white-space: nowrap; }
+    .guide-options button { white-space: nowrap; }
+}
+/* "close to your choice": a quiet line across the grid, then the nearest baskets */
+.rm-grid { display: grid; }
+.rm-near-line { grid-column: 1 / -1; order: 1; display: flex; align-items: center; gap: 16px; margin: 8px 0 -8px; font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--ink-2); }
+.rm-near-line::before, .rm-near-line::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+html[lang="ar"] .rm-near-line { font-style: normal; }
+.rm-near-line[hidden] { display: none; }
+.rm-grid > [hidden] { display: none !important; }   /* the cards set display themselves; a filtered-out card must still disappear */
+
+/* ---------- round 12: the filters (occasion, budget) look like filters: a "Filter" label with its icon,
+   each choice a framed chip, the chosen one filled ---------- */
+.guide { gap: 16px; padding: 20px 0; }
+.guide-title { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--ink); font-weight: 500; }
+.guide-title .bi { font-size: 15px; }
+html[lang="ar"] .guide-title { letter-spacing: 0; font-size: 13.5px; }
+.guide-small { align-items: center; }
+.guide-small > div { align-items: center; }
+.guide-small .guide-options { gap: 8px; }
+.guide-small .guide-options button { min-height: 38px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--ink-2); background: var(--paper); }
+.guide-small .guide-options button:hover { border-color: var(--ink); color: var(--ink); }
+.guide-small .guide-options button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.guide-small .guide-options button:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
+.guide-wait { min-height: 150px; }
+@media (max-width: 760px) { .guide-wait { min-height: 230px; } }
+
+/* round 12: the filter bar is the shop's (maison.css .shop > .filters); only the count line sits under it here */
+.rm-shop { display: block; }
+.rm-shop > .filters { margin-bottom: 18px; }
+.rm-shop + .guide-count { justify-content: center; margin: 0 0 36px; }
+@media (min-width: 1101px) { .rm-shop > .filters { margin-bottom: 20px; } }
+@media (max-width: 1100px) { .rm-shop > .filters { display: grid; gap: 14px; } }

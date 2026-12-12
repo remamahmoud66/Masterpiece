@@ -1,0 +1,61 @@
+/* Product page */
+.crumbs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); padding: 18px 0 14px; }
+.crumbs a:hover { color: var(--ink); }
+.crumbs b { color: var(--ink); font-weight: 500; }
+
+.pdp { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+.pdp-media { display: grid; grid-template-columns: 72px 1fr; gap: 12px; position: sticky; top: calc(var(--nav-h) + 12px); }
+.pdp-thumbs { display: grid; gap: 8px; align-content: start; }
+.pdp-thumbs button { padding: 0; border: 1px solid transparent; background: var(--cream); aspect-ratio: 4 / 5; overflow: hidden; opacity: .6; transition: .2s; }
+.pdp-thumbs button.on, .pdp-thumbs button:hover { opacity: 1; border-color: var(--ink); }
+.pdp-thumbs img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.86) contrast(.97) brightness(1.03) sepia(.06); }
+.pdp-stage { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: #edece9; cursor: zoom-in; }
+.pdp-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .45s var(--ease), transform .25s ease-out; filter: saturate(.86) contrast(.97) brightness(1.03) sepia(.06); }
+.pdp-stage img.on { opacity: 1; }
+.pdp-stage.zoom img.on { transform: scale(1.8); }
+.pdp-stage .heart { top: 14px; inset-inline-end: 14px; width: 40px; height: 40px; }
+
+.pdp-info { padding-top: 6px; }
+.pdp-info .title { margin: 10px 0 10px; font-size: clamp(30px, 2.8vw, 42px); }
+.pdp-price { font-size: 22px; font-weight: 500; letter-spacing: .01em; }
+.pdp-price small { font-size: 13px; color: var(--muted); }
+.pdp-stock { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--success); margin: 12px 0 0; }
+.pdp-stock i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pdp-stock.low { color: var(--accent); }
+.pdp-desc { color: var(--ink-2); font-size: 15px; line-height: 1.75; margin: 18px 0 22px; max-width: 520px; }
+.pdp-buy { display: flex; gap: 10px; align-items: stretch; max-width: 520px; }
+.qty-lg { height: 48px; }
+.qty-lg button { width: 44px; }
+.qty-lg output { min-width: 34px; font-size: 15px; }
+.pdp-buy .btn { flex: 1; height: 48px; }
+.pdp-baskets { margin-top: 16px; max-width: 520px; border: 1px solid var(--line); padding: 16px; }
+.pdp-baskets p { margin: 0 0 10px; font-size: 13.5px; font-weight: 500; }
+.pdp-basket-list { display: grid; gap: 8px; margin-bottom: 12px; }
+.pdp-basket-list button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; border: 1px solid var(--line); background: #fff; text-align: start; transition: border-color .2s; }
+.pdp-basket-list button:hover { border-color: var(--ink); }
+.pdp-basket-list img { width: 44px; height: 55px; object-fit: cover; }
+.pdp-basket-list b { display: block; font-size: 13.5px; font-weight: 500; }
+.pdp-basket-list small { color: var(--muted); font-size: 12px; }
+.pdp-points { list-style: none; margin: 28px 0 0; padding: 0; border-top: 1px solid var(--line); max-width: 520px; }
+.pdp-points li { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.pdp-points .bi { font-size: 18px; color: var(--ink); }
+.pdp-points b { display: block; color: var(--ink); font-weight: 500; font-size: 13.5px; }
+
+.pdp-more { margin-top: 64px; }
+.section-head-sm { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px; }
+.section-head-sm .title { font-size: clamp(26px, 2.4vw, 34px); }
+.section-head-sm p { margin: 0; font-size: 13px; }
+.cards-4 { grid-template-columns: repeat(4, 1fr); }
+
+@media (max-width: 900px) {
+    .pdp { grid-template-columns: 1fr; gap: 24px; }
+    .pdp-media { position: static; grid-template-columns: 1fr; }
+    .pdp-thumbs { grid-template-columns: repeat(5, 56px); order: 2; }
+    .cards-4 { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* desktop: the main photo always fits the screen under the nav and the breadcrumb — never cut at the bottom */
+@media (min-width: 901px) {
+    .pdp-stage { width: min(100%, calc((100svh - var(--nav-h) - 80px) * 4 / 5)); justify-self: center; }
+    .pdp-thumbs { max-height: calc(100svh - var(--nav-h) - 80px); overflow: auto; scrollbar-width: none; }
+}

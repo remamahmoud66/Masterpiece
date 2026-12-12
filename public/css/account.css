@@ -1,0 +1,167 @@
+/* My Basket (orders), order details, favorites, profile */
+.account-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin: 44px 0 28px; flex-wrap: wrap; }
+
+.order-list { display: grid; gap: 14px; }
+.order-row {
+    display: grid; grid-template-columns: 76px 1.4fr 1fr 1fr auto; gap: 20px; align-items: center;
+    padding: 14px 18px 14px 14px; border: 1px solid var(--line); border-radius: var(--radius-lg); transition: .2s;
+}
+.order-row:hover { border-color: var(--line-strong); box-shadow: var(--shadow-sm); }
+.order-row img { width: 76px; height: 76px; border-radius: 2px; object-fit: cover; background: var(--sand); }
+.order-row b { display: block; font-size: 15px; }
+.order-row .small { font-size: 12.5px; color: var(--muted); }
+
+/* order details */
+.order-page { display: grid; grid-template-columns: 1fr 360px; gap: 30px; align-items: start; }
+.timeline { display: flex; justify-content: space-between; position: relative; margin: 10px 0 6px; }
+.timeline::before { content: ""; position: absolute; top: 15px; inset-inline: 30px; height: 2px; background: var(--line); }
+.timeline .bar { position: absolute; top: 15px; inset-inline-start: 30px; height: 2px; background: var(--accent); transition: width 1s var(--ease); }
+.timeline div { position: relative; display: grid; justify-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); text-align: center; width: 90px; }
+.timeline i { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--paper); border: 2px solid var(--line); font-size: 14px; z-index: 1; }
+.timeline .done i { background: var(--accent); border-color: var(--accent); color: #fff; }
+.timeline .done { color: var(--ink); font-weight: 600; }
+.timeline .now i { box-shadow: 0 0 0 6px var(--accent-soft); }
+.line-items { list-style: none; margin: 0; padding: 0; }
+.line-items li { display: flex; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.line-items li:last-child { border: 0; }
+.line-items img { width: 52px; height: 52px; border-radius: 2px; object-fit: cover; background: var(--sand); }
+.line-items .end { margin-inline-start: auto; text-align: end; }
+.card-box { display: grid; grid-template-columns: 1fr 140px; gap: 20px; align-items: center; }
+.card-preview { position: relative; aspect-ratio: 4 / 3; border-radius: 2px; overflow: hidden; box-shadow: var(--shadow); background: var(--sand); }
+.card-preview > img, .card-preview > svg, .card-preview .draw { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.card-preview .message { position: absolute; inset-inline: 12%; bottom: 12%; text-align: center; font-family: "Caveat", "Aref Ruqaa", cursive; font-size: 20px; line-height: 1.15; }
+.qr-box { background: #fff; border: 1px solid var(--line); border-radius: 2px; padding: 12px; text-align: center; }
+.qr-box svg { width: 100%; height: auto; display: block; }
+.qr-box small { display: block; font-size: 12px; color: var(--muted); margin-top: 6px; }
+#order-map { height: 180px; border-radius: var(--radius); margin-top: 12px; z-index: 0; }
+.kv { display: grid; grid-template-columns: 120px 1fr; gap: 8px 14px; font-size: 14px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; }
+
+/* favorites */
+.fav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; }
+.fav-type { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--accent); font-weight: 700; }
+
+/* profile */
+.profile { display: grid; grid-template-columns: 300px 1fr; gap: 30px; align-items: start; }
+.profile-card { text-align: center; }
+.avatar-xl { position: relative; width: 132px; height: 132px; margin: 6px auto 16px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 40px; font-weight: 700; overflow: hidden; }
+.avatar-xl img { width: 100%; height: 100%; object-fit: cover; }
+.avatar-xl label { position: absolute; inset: auto 0 0 0; height: 40px; background: rgba(35, 26, 21, .6); color: #fff; display: grid; place-items: center; font-size: 13px; cursor: pointer; opacity: 0; transition: .2s; }
+.avatar-xl:hover label { opacity: 1; }
+.stat-row { display: flex; justify-content: center; gap: 30px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.stat-row b { display: block; font-size: 20px; }
+.stat-row span { font-size: 12px; color: var(--muted); }
+.form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
+
+@media (max-width: 900px) {
+    .order-row { grid-template-columns: 64px 1fr; }
+    .order-row > :nth-child(n+3) { grid-column: 2; }
+    .order-page, .profile { grid-template-columns: 1fr; }
+    .card-box { grid-template-columns: 1fr; }
+}
+
+/* order page: recipient link, wrapped photo, voice and reply */
+.o-waiting { border: 1px solid var(--accent); background: linear-gradient(120deg, #f7f7f5, #fff 70%); }
+.o-waiting-head { display: flex; gap: 14px; align-items: flex-start; }
+.o-waiting-head > .bi { font-size: 26px; color: var(--accent); }
+.o-waiting-head h3 { margin: 0; font-size: 18px; }
+.o-waiting-head p { margin: 4px 0 0; font-size: 13.5px; }
+.o-share { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.o-share .input { flex: 1 1 220px; min-width: 0; font-size: 13px; }
+.o-photo h3 { margin: 0; }
+.o-photo p { margin: 4px 0 12px; font-size: 13px; }
+.o-photo img { display: block; width: 100%; max-height: 460px; object-fit: cover; }
+.o-voice { display: flex; align-items: center; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+.o-voice .bi { color: var(--accent); }
+.o-voice audio { flex: 1 1 220px; height: 36px; }
+.o-reply { display: flex; gap: 12px; margin-top: 16px; padding: 14px 16px; background: #f7f7f5; border-inline-start: 3px solid var(--accent); }
+.o-reply > .bi { color: var(--accent); font-size: 18px; margin-top: 2px; animation: o-beat 1.6s ease-in-out infinite; }
+.o-reply b { font-weight: 500; }
+.o-reply p { margin: 6px 0 0; font-family: var(--serif); font-size: 19px; line-height: 1.4; }
+.o-opened { margin: 14px 0 0; font-size: 13px; color: var(--success); }
+@keyframes o-beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.15); } 30% { transform: scale(1); } }
+
+/* ---------- the gift's journey (order page): a quiet vertical line of five stages ---------- */
+.journey .eyebrow { margin-bottom: 10px; }
+.journey-title { margin: 0 0 26px; font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 2.4vw, 34px); line-height: 1.15; color: var(--ink); }
+.journey-steps { list-style: none; margin: 0; padding: 0; position: relative; }
+.journey-steps li { position: relative; display: grid; grid-template-columns: 28px 1fr; gap: 14px; padding-bottom: 22px; }
+.journey-steps li:last-child { padding-bottom: 0; }
+.journey-steps li::before { content: ""; position: absolute; top: 18px; bottom: -2px; inset-inline-start: 6px; width: 1px; background: var(--line); }
+.journey-steps li.done::before { background: var(--accent); }
+.journey-steps li:last-child::before { display: none; }
+.journey-dot { width: 13px; height: 13px; border-radius: 50%; margin-top: 6px; border: 1px solid var(--line-strong); background: #fff; position: relative; z-index: 1; }
+.journey-steps li.done .journey-dot { background: var(--accent); border-color: var(--accent); }
+.journey-steps li.now .journey-dot { border-color: var(--accent); box-shadow: 0 0 0 5px rgba(155, 68, 51, .14); animation: journey-pulse 2.4s ease-in-out infinite; }
+.journey-steps li.now .journey-dot::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--accent); }
+@keyframes journey-pulse { 50% { box-shadow: 0 0 0 9px rgba(155, 68, 51, .06); } }
+.journey-steps b { font-family: var(--serif); font-weight: 400; font-size: 19px; color: var(--ink); }
+.journey-steps li.next b { color: var(--muted); }
+.journey-steps time { margin-inline-start: 10px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.journey-steps p { margin: 4px 0 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.6; }
+.journey-photo { margin: 14px 0 0; max-width: 420px; }
+.journey-photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; box-shadow: 0 18px 36px -24px rgba(28, 27, 26, .55); }
+.journey-photo figcaption { margin-top: 8px; font-size: 12px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .journey-steps li.now .journey-dot { animation: none; } }
+
+/* the QR as it is really printed: a small tag hung on a string from the wrapping, gently tilted */
+.card-box { grid-template-columns: 1fr 168px; gap: 34px; }
+.qr-box { position: relative; background: #fbfaf8; border: 1px solid var(--line); border-radius: 0; padding: 34px 18px 18px; transform: rotate(-2.2deg);
+    box-shadow: 0 18px 30px -22px rgba(28, 27, 26, .45); }
+html[dir="rtl"] .qr-box { transform: rotate(2.2deg); }
+.qr-box::before { content: ""; position: absolute; top: 12px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: var(--paper); box-shadow: inset 0 0 0 1px rgba(28, 27, 26, .28); }
+.qr-box::after { content: ""; position: absolute; top: -40px; left: 50%; width: 1px; height: 56px; background: #b88a5a; transform: rotate(8deg); transform-origin: bottom; }
+.qr-box svg { padding: 6px; background: #fff; }
+.qr-box small:first-of-type { font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--ink-2); margin-top: 12px; }
+html[lang="ar"] .qr-box small:first-of-type { font-style: normal; font-family: inherit; font-size: 13px; }
+.qr-box .link { display: inline-block; margin-top: 8px; font-size: 11px !important; letter-spacing: .16em; text-transform: uppercase; }
+html[lang="ar"] .qr-box .link { letter-spacing: 0; font-size: 12.5px !important; }
+.qr-box small + .link + small { margin-top: 8px; font-size: 11.5px; }
+@media (max-width: 640px) { .card-box { grid-template-columns: 1fr; justify-items: center; } .qr-box { width: 180px; margin-top: 20px; } }
+
+/* Arabic reads right to left: the "back" arrow points the other way */
+html[dir="rtl"] .account-head .bi-arrow-left { display: inline-block; transform: scaleX(-1); }
+
+/* ==========================================================================
+   My occasions (/occasions). These rules lived in an inline <style> of the old
+   Blade view and were lost in the React move (design critique F01); restored
+   here unchanged: the list of dates beside a sticky form, stacked on phones.
+   ========================================================================== */
+.occ-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 32px; align-items: start; }
+.occ-list { display: grid; gap: 12px; }
+.occ { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 16px 18px; background: #fff; border: 1px solid var(--line); transition: border-color .2s; }
+.occ:hover { border-color: var(--ink); }
+.occ-date { text-align: center; border-inline-end: 1px solid var(--line); padding-inline-end: 16px; }
+.occ-date b { display: block; font-family: var(--serif); font-size: 34px; font-weight: 500; line-height: 1; }
+.occ-date span { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+html[lang="ar"] .occ-date span { letter-spacing: 0; }
+.occ h3 { margin: 0; font-size: 17px; font-weight: 500; }
+.occ p { margin: 3px 0 0; font-size: 13px; color: var(--muted); }
+.occ .soon { display: inline-block; margin-top: 6px; padding: 3px 8px; font-size: 12px; background: var(--cream); color: var(--ink-2); }
+.occ .soon.hot { background: var(--accent); color: #fff; }
+.occ-actions { display: flex; gap: 6px; align-items: center; }
+.occ-form { position: sticky; top: calc(var(--nav-h) + 16px); background: #fff; border: 1px solid var(--line); padding: 22px; }
+.occ-form h2 { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; margin: 0 0 14px; }
+html[lang="ar"] .occ-form h2 { letter-spacing: 0; font-size: 15px; }
+.occ-form .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.occ-form .field { margin-bottom: 12px; }
+.occ-intro { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; background: linear-gradient(120deg, #f7f7f5, #edece9); margin-bottom: 18px; }
+.occ-intro .bi { font-size: 24px; color: var(--accent); }
+.occ-intro p { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); }
+@media (max-width: 900px) { .occ-layout { grid-template-columns: 1fr; } .occ-form { position: static; order: -1; } }
+@media (max-width: 520px) { .occ { grid-template-columns: 58px minmax(0, 1fr); } .occ-actions { grid-column: 1 / -1; justify-content: flex-end; } }
+
+/* "Order it again" under a delivered order in My Basket: a quiet underlined action, like the other small links */
+.order-row-wrap { display: grid; }
+.o-again { justify-self: end; display: inline-flex; align-items: center; gap: 7px; margin: 8px 6px 4px; padding: 6px 2px; border: 0; border-bottom: 1px solid var(--ink); background: none; color: var(--ink); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; transition: color .2s, border-color .2s; }
+.o-again:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.o-again:disabled { opacity: .5; cursor: wait; }
+.o-again:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+html[lang="ar"] .o-again { letter-spacing: 0; text-transform: none; font-size: 13px; }
+@media (max-width: 560px) { .o-again { justify-self: stretch; justify-content: center; min-height: 44px; border: 1px solid var(--line-strong); margin: 8px 0 4px; } }
+
+/* round 12d (owner): every order status sits in the same rectangle, the word in the middle.
+   Measured: the longest is "Out for delivery" (155px) in English and "استلمنا طلبك" (105px) in Arabic */
+.badge:is(.pending, .confirmed, .preparing, .out_for_delivery, .delivered, .cancelled) { justify-content: center; min-width: 160px; box-sizing: border-box; }
+html[lang="ar"] .badge:is(.pending, .confirmed, .preparing, .out_for_delivery, .delivered, .cancelled) { min-width: 110px; }

@@ -1,0 +1,30 @@
+<?php
+
+// Common relationship words a customer types on the occasions page, shown in the visitor's language.
+return [
+    'mum' => 'Mum',
+    'mom' => 'Mom',
+    'mother' => 'Mother',
+    'dad' => 'Dad',
+    'father' => 'Father',
+    'brother' => 'Brother',
+    'sister' => 'Sister',
+    'best friend' => 'Best friend',
+    'friend' => 'Friend',
+    'wife' => 'Wife',
+    'husband' => 'Husband',
+    'son' => 'Son',
+    'daughter' => 'Daughter',
+    'grandma' => 'Grandma',
+    'grandmother' => 'Grandmother',
+    'grandpa' => 'Grandpa',
+    'grandfather' => 'Grandfather',
+    'aunt' => 'Aunt',
+    'uncle' => 'Uncle',
+    'colleague' => 'Colleague',
+    'cousin' => 'Cousin',
+    'fiancé' => 'Fiancé',
+    'fiancée' => 'Fiancée',
+    'teacher' => 'Teacher',
+    'neighbour' => 'Neighbour',
+];

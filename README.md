@@ -1,0 +1,84 @@
+# Salla · سلة — build-your-own gift baskets
+
+Graduation project (Orange Coding Academy). A Laravel 12 platform where customers build a gift basket from scratch — basket → products → hand-written QR greeting card → delivery anywhere in Jordan — plus an admin dashboard with real analytics and AI insights. English + Arabic (RTL).
+
+## Run it
+
+Needs PHP 8.2+, Composer, Node 20+ and MySQL/MariaDB (XAMPP is fine). Create an empty database named `salla` first.
+
+```powershell
+composer install
+npm install
+copy .env.example .env          # then check the DB_ lines
+php artisan key:generate
+php artisan migrate:fresh --seed   # creates all tables + realistic demo data (only for this project!)
+php artisan storage:link
+npm run build                    # builds the React app into public/build
+php artisan serve
+```
+
+Open http://127.0.0.1:8000. While changing the React code, `npm run dev` rebuilds instantly.
+
+**Tests**
+
+```powershell
+php artisan test   # Laravel: API, orders, security (in-memory database, e-mails never sent)
+npm test           # React: helpers, card rendering, components (Vitest + jsdom)
+npm run lint       # oxlint
+```
+
+**Putting it on a live server?** Follow `documentation/HANDOVER.md`: on production the seed adds the catalogue only (no demo accounts), and the owner creates their own admin with `php artisan salla:make-admin`.
+
+| Demo account (test machine only) | Email | Password |
+|---|---|---|
+| Admin | admin@salla.jo | Salla@2026 |
+| Customer | customer@salla.jo | Salla@2026 |
+
+## Architecture (MVC + REST API)
+
+- **Frontend: React** (`resources/react`, built by Vite). Every page address (`routes/web.php`, `routes/auth.php`, `routes/admin.php`) returns the same shell, `resources/views/spa.blade.php` (`SpaController`); React Router draws the page. The shop's pages and the admin dashboard are loaded on demand (`lazy`), so the first visit downloads only what it needs. Only e-mails and error pages are still Blade.
+- **Data & actions** go through the JSON API: `routes/api.php` (shop, cart, orders, favorites, profile, AI) and `routes/api_admin.php` (admin CRUD, stats, insights, two-step sign-in). React calls it with `fetch` (`resources/react/lib/api.js`) using the same session cookie + CSRF token (Laravel Sanctum, SPA mode).
+- **Business logic** lives in `app/Services`: `CartService` (server-side prices, capacity, stock), `OrderService` (transaction + row locks), `StripeService`, `GeminiService`, `GiftAssistantService`, `CardDesignerService`, `AdminInsightsService`.
+- **Security**: role middleware `admin`, suspended users logged out everywhere, all prices (basket, products, ready-made gift, card) checked again inside the order transaction, validation on every request, own-order checks (404), throttled login/OTP/AI, hashed reset codes with expiry + try limit, uploaded images validated, a Content-Security-Policy with a per-page nonce (`SecurityHeaders`), and optional **two-step sign-in** (authenticator app codes) for the team at `/admin/security`. A lost phone: `php artisan salla:two-factor-off email`.
+- Database diagram: `documentation/database-erd.html`.
+
+## The gift experience
+
+- **Ready-made baskets** — `/ready-made` lists them by occasion; each has its own page with every piece inside (photo, name, price) and the saving.
+- **The home page** — a calm morning photograph with one line of words, then a basket that fills piece by piece as you scroll, beside three short steps; the atelier writes a card in front of you; then the ready-made shelf. While you build your own gift, the summary box shows a drawn basket where each added piece drops in.
+- **Voice message** — on the card step the sender records up to 60 s (browser MediaRecorder → `POST /api/cart/voice`). It plays when the recipient opens the card.
+- **Opening the gift** — the QR page (`/card/{token}`) is a gift box: tap → the lid flies off, confetti, the card rises, the voice plays.
+- **Thank-you reply** — the recipient replies from the same page (`POST /api/card/{token}/thanks`); the sender gets an email and sees it on the order page.
+- **"Let them choose"** — at checkout the sender can give only the recipient's name and number. They get a private link (`/gift/{token}`) to pin the address and pick the day; the admin cannot start preparing before that.
+- **Photo before it leaves** — the admin uploads a photo of the wrapped basket; the customer gets it by email and on the order page.
+- **Occasions calendar** — `/occasions`: customers save family dates; `php artisan salla:remind-occasions` (scheduled daily at 09:00, see `routes/console.php`) emails a reminder with gift ideas. Run the scheduler with `php artisan schedule:work`, or try it now with `php artisan salla:remind-occasions --dry`.
+- **Card drawings** — 21 animated drawings (plane, car, graduation, baby, rings, music, new home, football, cake, flowers…). If the customer names something we can draw, that drawing is always used.
+## Photos
+
+Product, basket and ready-made photos are free photos from [Unsplash](https://unsplash.com/license) (two per item), listed in `database/seeders/photos.php` and stored in `public/images/photos` as light WebP files in two sizes (`-sm.webp` for grids). To download them again: `php database/download-photos.php`. Greeting cards are original SVG designs. Admins can replace any photo from the dashboard.
+
+## Optional keys (`.env`) — the site works without them
+
+| Feature | Keys | Without the key |
+|---|---|---|
+| AI (assistant, card designer, admin insights) | `GEMINI_API_KEY` (+ optional `GEMINI_MODEL`, default `gemini-3.5-flash-lite`; busy/retired models fall back automatically) | smart rules give the same features |
+| Google login | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | button shows "not set up yet" |
+| Card payment | `STRIPE_KEY`, `STRIPE_SECRET` (test keys), optional `STRIPE_WEBHOOK_SECRET` | cash on delivery only |
+| Real emails (reset code) | `MAIL_MAILER=smtp` + Gmail app password | code is written to `storage/logs/laravel.log` |
+| Shop phone in the footer | `SALLA_PHONE` (e.g. `+962 7X XXX XXXX`) | the footer shows only the email and hours |
+
+After editing `.env` run `php artisan config:clear`.
+
+## Scanning the QR from a phone during the demo
+
+The QR opens `APP_URL/card/{token}`. Put the laptop and phone on the same Wi-Fi, set `APP_URL=http://<laptop-IP>:8000` and run `php artisan serve --host=0.0.0.0`.
+
+## Stripe webhook (required on the live site)
+
+Orders are also re-checked with Stripe whenever the order page is opened, so payments are never lost. For instant updates add a webhook in Stripe → Developers → Webhooks pointing to `https://your-domain/api/stripe/webhook` (events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.expired`) and put its signing secret in `STRIPE_WEBHOOK_SECRET`. With `APP_ENV=production`, card payment stays off until this secret is set.
+
+Card safety: a Stripe payment page closes by itself after one hour; cancelling an order, switching it to cash or paying again closes the old page first, so a cancelled order cannot be paid. A card order is prepared only after it is paid, and the admin's refund button sends the money back to the card through Stripe.
+
+## Demo data
+
+`php artisan db:seed` adds the demo customers, the demo admin and invented orders only when `SALLA_DEMO_DATA=true` (the default for `APP_ENV=local`/`testing`), and never when `APP_ENV=production`. A staging server must ask for it on purpose. Locally you can use `stripe listen --forward-to 127.0.0.1:8000/api/stripe/webhook`.

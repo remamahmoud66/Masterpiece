@@ -1,0 +1,30 @@
+<?php
+
+// Common relationship words a customer types on the occasions page, shown in the visitor's language.
+return [
+    'mum' => 'ماما',
+    'mom' => 'ماما',
+    'mother' => 'أمي',
+    'dad' => 'بابا',
+    'father' => 'أبوي',
+    'brother' => 'أخوي',
+    'sister' => 'أختي',
+    'best friend' => 'أعز صديق',
+    'friend' => 'صديق',
+    'wife' => 'زوجتي',
+    'husband' => 'زوجي',
+    'son' => 'ابني',
+    'daughter' => 'بنتي',
+    'grandma' => 'ستّي',
+    'grandmother' => 'ستّي',
+    'grandpa' => 'سيدي',
+    'grandfather' => 'سيدي',
+    'aunt' => 'خالتي / عمتي',
+    'uncle' => 'خالي / عمي',
+    'colleague' => 'زميل',
+    'cousin' => 'ابن/بنت العم',
+    'fiancé' => 'خطيبي',
+    'fiancée' => 'خطيبتي',
+    'teacher' => 'أستاذ',
+    'neighbour' => 'جار',
+];
