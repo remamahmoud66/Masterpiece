@@ -18,7 +18,9 @@ export default function ServerPage() {
   if (!firstPage) return null;
   return (
     <section className="section">
-      <div className="container"><h1 className="title">{t('Page not found')}</h1></div>
+      <div className="container">
+        <h1 className="title">{t('Page not found')}</h1>
+      </div>
     </section>
   );
 }

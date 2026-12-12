@@ -7,7 +7,10 @@ export default function Qr({ text, className }) {
   const [ready, setReady] = useState(!!window.qrcode);
 
   useEffect(() => {
-    if (!ready) loadScript('/vendor/qrcode/qrcode.min.js').then(() => setReady(true)).catch(() => {});
+    if (!ready)
+      loadScript('/vendor/qrcode/qrcode.min.js')
+        .then(() => setReady(true))
+        .catch(() => {});
   }, [ready]);
 
   return <span className={className} dangerouslySetInnerHTML={{ __html: ready ? qrSvg(text) : '' }} />;

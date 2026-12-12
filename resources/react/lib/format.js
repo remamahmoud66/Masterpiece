@@ -13,7 +13,13 @@ export function dayText(iso) {
 
 // "2026-12-06" for a date, in the visitor's own time zone (what the server expects for a delivery day)
 export function isoDay(date) {
-  return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+  return (
+    date.getFullYear() +
+    '-' +
+    String(date.getMonth() + 1).padStart(2, '0') +
+    '-' +
+    String(date.getDate()).padStart(2, '0')
+  );
 }
 
 // The next `count` days starting from "2026-12-06", as Date objects (the quick day buttons)
@@ -34,6 +40,8 @@ export function clock(seconds) {
 
 // "Sara Haddad" → "SH" (same rule as User::initials() in PHP)
 export function initials(name) {
-  const parts = String(name || '').trim().split(/\s+/);
+  const parts = String(name || '')
+    .trim()
+    .split(/\s+/);
   return ((parts[0]?.[0] || '') + (parts[1]?.[0] || '')).toUpperCase() || '?';
 }

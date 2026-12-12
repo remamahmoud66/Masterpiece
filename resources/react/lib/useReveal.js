@@ -14,7 +14,7 @@ export default function useReveal(ready) {
           }
         });
       },
-      { threshold: 0.12 }
+      { threshold: 0.12 },
     );
     items.forEach((el) => observer.observe(el));
     return () => observer.disconnect();

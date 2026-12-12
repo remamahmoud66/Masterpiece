@@ -15,7 +15,7 @@ export default function FlipCard({ set, flipped, onFlip, onClick, copy = false }
   const { setCart } = useCart();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
-  const skip = copy ? -1 : undefined;   // the copy is hidden from screen readers and the Tab key
+  const skip = copy ? -1 : undefined; // the copy is hidden from screen readers and the Tab key
 
   // "Order as is": the ready-made basket is copied into the gift, then on to the card step
   async function order() {
@@ -51,9 +51,13 @@ export default function FlipCard({ set, flipped, onFlip, onClick, copy = false }
           <div className="flip-cap">
             <span className="flip-occ">{set.occasion_label}</span>
             <h3 className="flip-name">{set.name}</h3>
-            <span className="flip-price"><Money value={set.price} /></span>
+            <span className="flip-price">
+              <Money value={set.price} />
+            </span>
           </div>
-          <span className="flip-hint" aria-hidden="true">{t("What's inside")} <i className="bi bi-arrow-repeat"></i></span>
+          <span className="flip-hint" aria-hidden="true">
+            {t("What's inside")} <i className="bi bi-arrow-repeat"></i>
+          </span>
         </div>
 
         <div className="flip-face flip-back">
@@ -61,20 +65,41 @@ export default function FlipCard({ set, flipped, onFlip, onClick, copy = false }
           <h3 className="flip-name">{set.name}</h3>
           <ul className="flip-list">
             {set.items.slice(0, 5).map((item, i) => (
-              <li key={i}><span>{item.name}</span>{item.quantity > 1 && <b>× {item.quantity}</b>}</li>
+              <li key={i}>
+                <span>{item.name}</span>
+                {item.quantity > 1 && <b>× {item.quantity}</b>}
+              </li>
             ))}
             {set.items.length > 5 && <li className="more">{t('+ :n more', { n: set.items.length - 5 })}</li>}
           </ul>
           <div className="flip-sum">
-            <span><Money value={set.price} /></span>
+            <span>
+              <Money value={set.price} />
+            </span>
           </div>
           <div className="flip-actions">
             {set.available ? (
-              <button type="button" className="flip-order" onClick={order} disabled={busy} tabIndex={skip} aria-label={t('Order it') + ' — ' + set.name}>{t('Order it')}</button>
+              <button
+                type="button"
+                className="flip-order"
+                onClick={order}
+                disabled={busy}
+                tabIndex={skip}
+                aria-label={t('Order it') + ' — ' + set.name}
+              >
+                {t('Order it')}
+              </button>
             ) : (
               <span className="badge">{t('Sold out')}</span>
             )}
-            <Link className="flip-more" to={'/ready-made/' + set.slug} tabIndex={skip} aria-label={t('See the basket') + ' — ' + set.name}>{t('See the basket')}</Link>
+            <Link
+              className="flip-more"
+              to={'/ready-made/' + set.slug}
+              tabIndex={skip}
+              aria-label={t('See the basket') + ' — ' + set.name}
+            >
+              {t('See the basket')}
+            </Link>
           </div>
         </div>
       </div>

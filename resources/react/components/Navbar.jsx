@@ -3,12 +3,11 @@ import { Link, NavLink, useLocation } from 'react-router';
 import Logo from './Logo.jsx';
 import { csrf, isArabic, t } from '../lib/api.js';
 
-
 export default function Navbar() {
   const user = window.SALLA.user;
   const { pathname } = useLocation();
   const [scrolled, setScrolled] = useState(false);
-  const [open, setOpen] = useState(false);          // the menu on phones
+  const [open, setOpen] = useState(false); // the menu on phones
   const [accountOpen, setAccountOpen] = useState(false);
   const accountRef = useRef(null);
   // light is the house default; dark is a choice, remembered in this browser (spa.blade.php applies it before the first paint)
@@ -17,8 +16,13 @@ export default function Navbar() {
   function toggleTheme() {
     const next = !dark;
     setDark(next);
-    if (next) document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme;
-    try { localStorage.setItem('salla.theme', next ? 'dark' : 'light'); } catch { /* private mode: it lasts for this page only */ }
+    if (next) document.documentElement.dataset.theme = 'dark';
+    else delete document.documentElement.dataset.theme;
+    try {
+      localStorage.setItem('salla.theme', next ? 'dark' : 'light');
+    } catch {
+      /* private mode: it lasts for this page only */
+    }
   }
 
   // On the home page the nav floats over the cover, then turns solid as soon as the page scrolls.
@@ -58,7 +62,13 @@ export default function Navbar() {
           <span className="wordmark">{isArabic ? 'سلة' : 'Salla'}</span>
         </Link>
 
-        <button className="icon-btn nav-toggle" type="button" onClick={() => setOpen(!open)} aria-label={t('Menu')} aria-expanded={open}>
+        <button
+          className="icon-btn nav-toggle"
+          type="button"
+          onClick={() => setOpen(!open)}
+          aria-label={t('Menu')}
+          aria-expanded={open}
+        >
           <i className="bi bi-list"></i>
         </button>
 
@@ -71,7 +81,14 @@ export default function Navbar() {
         </nav>
 
         <div className="nav-actions">
-          <button type="button" className="theme-switch" onClick={toggleTheme} aria-pressed={dark} aria-label={dark ? t('Light mode') : t('Dark mode')} title={dark ? t('Light mode') : t('Dark mode')}>
+          <button
+            type="button"
+            className="theme-switch"
+            onClick={toggleTheme}
+            aria-pressed={dark}
+            aria-label={dark ? t('Light mode') : t('Dark mode')}
+            title={dark ? t('Light mode') : t('Dark mode')}
+          >
             <i className={'bi ' + (dark ? 'bi-sun' : 'bi-moon')} aria-hidden="true"></i>
           </button>
           {/* the language is kept in the Laravel session, so this one is a real page load */}
@@ -87,7 +104,13 @@ export default function Navbar() {
 
           {user ? (
             <div className={'dropdown' + (accountOpen ? ' open' : '')} ref={accountRef}>
-              <button className="avatar nav-person" type="button" onClick={() => setAccountOpen(!accountOpen)} aria-label={t('Account')} aria-expanded={accountOpen}>
+              <button
+                className="avatar nav-person"
+                type="button"
+                onClick={() => setAccountOpen(!accountOpen)}
+                aria-label={t('Account')}
+                aria-expanded={accountOpen}
+              >
                 <i className="bi bi-person"></i>
               </button>
               <div className="dropdown-menu">
@@ -96,21 +119,40 @@ export default function Navbar() {
                   <span>{user.email}</span>
                 </div>
                 {user.is_admin && (
-                  <a href="/admin"><i className="bi bi-grid-1x2"></i>{t('Admin dashboard')}</a>
+                  <a href="/admin">
+                    <i className="bi bi-grid-1x2"></i>
+                    {t('Admin dashboard')}
+                  </a>
                 )}
-                <Link to="/profile"><i className="bi bi-person"></i>{t('My Profile')}</Link>
-                <Link to="/my-basket"><i className="bi bi-bag"></i>{t('My Basket')}</Link>
-                <Link to="/occasions"><i className="bi bi-calendar-heart"></i>{t('My occasions')}</Link>
+                <Link to="/profile">
+                  <i className="bi bi-person"></i>
+                  {t('My Profile')}
+                </Link>
+                <Link to="/my-basket">
+                  <i className="bi bi-bag"></i>
+                  {t('My Basket')}
+                </Link>
+                <Link to="/occasions">
+                  <i className="bi bi-calendar-heart"></i>
+                  {t('My occasions')}
+                </Link>
                 <form method="POST" action="/logout">
                   <input type="hidden" name="_token" value={csrf} />
-                  <button type="submit"><i className="bi bi-box-arrow-right"></i>{t('Log out')}</button>
+                  <button type="submit">
+                    <i className="bi bi-box-arrow-right"></i>
+                    {t('Log out')}
+                  </button>
                 </form>
               </div>
             </div>
           ) : (
             <>
-              <Link to="/login" className="nav-text">{t('Login')}</Link>
-              <Link to="/register" className="btn btn-sm nav-hide-sm">{t('Sign up')}</Link>
+              <Link to="/login" className="nav-text">
+                {t('Login')}
+              </Link>
+              <Link to="/register" className="btn btn-sm nav-hide-sm">
+                {t('Sign up')}
+              </Link>
             </>
           )}
         </div>

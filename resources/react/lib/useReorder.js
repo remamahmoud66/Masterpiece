@@ -22,7 +22,13 @@ export default function useReorder() {
     try {
       const res = await api('POST', '/api/orders/' + encodeURIComponent(reference) + '/reorder');
       setCart?.(res.cart);
-      if (res.skipped.length) toast(t('Back in your basket. Not available now: :items', { items: res.skipped.join(document.documentElement.lang === 'ar' ? '، ' : ', ') }), 'error');
+      if (res.skipped.length)
+        toast(
+          t('Back in your basket. Not available now: :items', {
+            items: res.skipped.join(document.documentElement.lang === 'ar' ? '، ' : ', '),
+          }),
+          'error',
+        );
       else toast(t('The same gift is back in your basket. Check it, then continue.'));
       navigate(res.next);
     } catch (err) {

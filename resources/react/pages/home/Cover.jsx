@@ -16,21 +16,23 @@ import { t } from '../../lib/api.js';
 export default function Cover() {
   const videoRef = useRef(null);
   const musicRef = useRef(null);
-  const heldRef = useRef(false);                    // paused on purpose (the button, or reduced motion)
+  const heldRef = useRef(false); // paused on purpose (the button, or reduced motion)
   const [playing, setPlaying] = useState(false);
-  const [sound, setSound] = useState(false);        // off on arrival, always
+  const [sound, setSound] = useState(false); // off on arrival, always
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    video.muted = true;                              // React does not write the muted attribute; autoplay needs it
+    video.muted = true; // React does not write the muted attribute; autoplay needs it
     const onPlay = () => setPlaying(true);
     const onPause = () => setPlaying(false);
     video.addEventListener('play', onPlay);
     video.addEventListener('pause', onPause);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) heldRef.current = true;
     // a browser may refuse to start a film in a background tab: try again whenever the page comes into view
-    const start = () => { if (!heldRef.current && video.paused && document.visibilityState === 'visible') video.play().catch(() => {}); };
+    const start = () => {
+      if (!heldRef.current && video.paused && document.visibilityState === 'visible') video.play().catch(() => {});
+    };
     start();
     document.addEventListener('visibilitychange', start);
     return () => {
@@ -47,8 +49,11 @@ export default function Cover() {
     let fade = 0;
     if (sound && playing) {
       music.volume = 0;
-      music.play().catch((e) => { if (e.name === 'NotAllowedError') setSound(false); });
-      fade = window.setInterval(() => {              // a gentle fade in, about a second
+      music.play().catch((e) => {
+        if (e.name === 'NotAllowedError') setSound(false);
+      });
+      fade = window.setInterval(() => {
+        // a gentle fade in, about a second
         music.volume = Math.min(0.6, music.volume + 0.04);
         if (music.volume >= 0.6) window.clearInterval(fade);
       }, 70);
@@ -59,21 +64,36 @@ export default function Cover() {
     return () => window.clearInterval(fade);
   }, [sound, playing]);
 
-  useEffect(() => () => musicRef.current?.pause(), []);   // leaving the page stops the music
+  useEffect(() => () => musicRef.current?.pause(), []); // leaving the page stops the music
 
   // turning the sound on also resumes a paused film; the music is started inside the click itself (Safari needs that)
   function toggleSound() {
-    const video = videoRef.current, music = musicRef.current;
-    if (sound) { setSound(false); return; }
+    const video = videoRef.current,
+      music = musicRef.current;
+    if (sound) {
+      setSound(false);
+      return;
+    }
     setSound(true);
     music.volume = 0;
-    music.play().catch((e) => { if (e.name === 'NotAllowedError') setSound(false); });
-    if (video.paused) { heldRef.current = false; video.play().catch(() => {}); }
+    music.play().catch((e) => {
+      if (e.name === 'NotAllowedError') setSound(false);
+    });
+    if (video.paused) {
+      heldRef.current = false;
+      video.play().catch(() => {});
+    }
   }
 
   function togglePlay() {
     const video = videoRef.current;
-    if (video.paused) { heldRef.current = false; video.play().catch(() => {}); } else { heldRef.current = true; video.pause(); }
+    if (video.paused) {
+      heldRef.current = false;
+      video.play().catch(() => {});
+    } else {
+      heldRef.current = true;
+      video.pause();
+    }
   }
 
   const small = typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches;
@@ -96,15 +116,24 @@ export default function Cover() {
 
       <h1 className="sr-only">{t('Gift baskets you build yourself')}</h1>
       <div className="film-actions">
-        <Link to="/baskets" className="film-link">{t('Build your basket')}</Link>
-        <Link to="/ready-made" className="film-link">{t('Ready-made baskets')}</Link>
+        <Link to="/baskets" className="film-link">
+          {t('Build your basket')}
+        </Link>
+        <Link to="/ready-made" className="film-link">
+          {t('Ready-made baskets')}
+        </Link>
       </div>
 
       <div className="film-controls">
         <button type="button" onClick={togglePlay} aria-label={playing ? t('Pause') : t('Play')}>
           <i className={'bi ' + (playing ? 'bi-pause-fill' : 'bi-play-fill')} aria-hidden="true"></i>
         </button>
-        <button type="button" onClick={toggleSound} aria-label={sound ? t('Sound off') : t('Sound on')} aria-pressed={sound}>
+        <button
+          type="button"
+          onClick={toggleSound}
+          aria-label={sound ? t('Sound off') : t('Sound on')}
+          aria-pressed={sound}
+        >
           <i className={'bi ' + (sound ? 'bi-volume-up' : 'bi-volume-mute')} aria-hidden="true"></i>
         </button>
       </div>

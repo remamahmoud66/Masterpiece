@@ -8,7 +8,10 @@ export default function loadScript(src) {
       s.src = src;
       s.async = true;
       s.onload = resolve;
-      s.onerror = () => { delete loading[src]; reject(new Error('Could not load ' + src)); };
+      s.onerror = () => {
+        delete loading[src];
+        reject(new Error('Could not load ' + src));
+      };
       document.head.appendChild(s);
     });
   }

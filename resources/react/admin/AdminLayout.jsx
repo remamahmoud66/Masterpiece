@@ -41,54 +41,99 @@ export default function AdminLayout() {
   const [options, setOptions] = useState(null);
   const [notes, setNotes] = useState([]);
   const [pending, setPending] = useState(0);
-  const [menuOpen, setMenuOpen] = useState(false);   // phones: the menu folds into a bar at the top
+  const [menuOpen, setMenuOpen] = useState(false); // phones: the menu folds into a bar at the top
   const user = window.SALLA.user;
 
   function refreshPending() {
-    api('GET', '/api/admin/orders?status=pending').then((res) => setPending(res.meta.total)).catch(() => {});
+    api('GET', '/api/admin/orders?status=pending')
+      .then((res) => setPending(res.meta.total))
+      .catch(() => {});
   }
 
   useEffect(() => {
     if (window.SALLA.flash) toast(window.SALLA.flash.message, window.SALLA.flash.type);
-    api('GET', '/api/admin/options').then(setOptions).catch(() => {});
-    api('GET', '/api/admin/notifications').then((res) => setNotes(res.data)).catch(() => {});
+    api('GET', '/api/admin/options')
+      .then(setOptions)
+      .catch(() => {});
+    api('GET', '/api/admin/notifications')
+      .then((res) => setNotes(res.data))
+      .catch(() => {});
     refreshPending();
   }, []);
 
-  useEffect(() => { window.scrollTo(0, 0); }, [location.pathname]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
 
   // came from the shop inside the app: load the admin's own page (its styles)
   const reload = wrongShell('admin');
-  useEffect(() => { if (reload) window.location.reload(); }, [reload]);
-  useEffect(() => { setMenuOpen(false); }, [location.pathname]);
+  useEffect(() => {
+    if (reload) window.location.reload();
+  }, [reload]);
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
   if (reload || !user) return null;
 
-  const waiting = <div className="admin-main"><main className="content"><Skeleton minHeight={320} /></main></div>;
+  const waiting = (
+    <div className="admin-main">
+      <main className="content">
+        <Skeleton minHeight={320} />
+      </main>
+    </div>
+  );
 
   return (
     <div className="admin-shell">
       <aside className={'side' + (menuOpen ? ' open' : '')}>
-        <NavLink to="/admin" className="brand"><Logo /><span className="brand-text"><span className="wordmark">{isArabic ? 'سلة' : 'Salla'}</span><em>{t('Admin')}</em></span></NavLink>
-        <button type="button" className="icon-btn side-toggle" aria-expanded={menuOpen} aria-label={t('Menu')} onClick={() => setMenuOpen(!menuOpen)}>
+        <NavLink to="/admin" className="brand">
+          <Logo />
+          <span className="brand-text">
+            <span className="wordmark">{isArabic ? 'سلة' : 'Salla'}</span>
+            <em>{t('Admin')}</em>
+          </span>
+        </NavLink>
+        <button
+          type="button"
+          className="icon-btn side-toggle"
+          aria-expanded={menuOpen}
+          aria-label={t('Menu')}
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
           <i className={'bi ' + (menuOpen ? 'bi-x-lg' : 'bi-list')}></i>
         </button>
 
-        {LINKS.map(([label, to, icon, extra]) => (to ? (
-          <NavLink key={to} to={to} end className={({ isActive }) => ['nav-item', extra, isActive && 'active'].filter(Boolean).join(' ')}>
-            <i className={'bi ' + icon}></i>{t(label)}
-            {to === '/admin/orders' && pending > 0 && <span className="count">{pending}</span>}
-          </NavLink>
-        ) : (
-          <div key={label} className="side-label">{t(label)}</div>
-        )))}
+        {LINKS.map(([label, to, icon, extra]) =>
+          to ? (
+            <NavLink
+              key={to}
+              to={to}
+              end
+              className={({ isActive }) => ['nav-item', extra, isActive && 'active'].filter(Boolean).join(' ')}
+            >
+              <i className={'bi ' + icon}></i>
+              {t(label)}
+              {to === '/admin/orders' && pending > 0 && <span className="count">{pending}</span>}
+            </NavLink>
+          ) : (
+            <div key={label} className="side-label">
+              {t(label)}
+            </div>
+          ),
+        )}
 
         <div className="side-foot">
           <span className="avatar">{initials(user.name)}</span>
-          <div><b>{user.name}</b><span>{t('Administrator')}</span></div>
+          <div>
+            <b>{user.name}</b>
+            <span>{t('Administrator')}</span>
+          </div>
           {/* a real form: Laravel ends the session and sends them to the shop */}
           <form method="POST" action="/logout">
             <input type="hidden" name="_token" value={csrf} />
-            <button className="icon-btn" title={t('Log out')} aria-label={t('Log out')}><i className="bi bi-box-arrow-right"></i></button>
+            <button className="icon-btn" title={t('Log out')} aria-label={t('Log out')}>
+              <i className="bi bi-box-arrow-right"></i>
+            </button>
           </form>
         </div>
       </aside>

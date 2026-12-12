@@ -2,7 +2,8 @@ import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { t } from '../lib/api.js';
 
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select, textarea, [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select, textarea, [tabindex]:not([tabindex="-1"])';
 
 /**
  * A real dialog: announced to screen readers, focus moves in, Tab stays inside, Escape closes,
@@ -11,8 +12,10 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([t
  */
 export default function Modal({ onClose, size = '', children, labelledBy }) {
   const boxRef = useRef(null);
-  const closeRef = useRef(onClose);   // the latest onClose, for the key listener set up once
-  useEffect(() => { closeRef.current = onClose; });
+  const closeRef = useRef(onClose); // the latest onClose, for the key listener set up once
+  useEffect(() => {
+    closeRef.current = onClose;
+  });
   const fallbackId = useId();
 
   useEffect(() => {
@@ -32,8 +35,13 @@ export default function Modal({ onClose, size = '', children, labelledBy }) {
       if (!list.length) return;
       const first = list[0];
       const last = list[list.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     }
     document.addEventListener('keydown', onKey);
     return () => {
@@ -46,11 +54,19 @@ export default function Modal({ onClose, size = '', children, labelledBy }) {
   return createPortal(
     <div className="modal">
       <div className="modal-backdrop" onClick={onClose}></div>
-      <div className={'modal-box ' + size} ref={boxRef} role="dialog" aria-modal="true" aria-labelledby={labelledBy || fallbackId}>
-        <button type="button" className="icon-btn modal-close" onClick={onClose} aria-label={t('Close')}><i className="bi bi-x-lg"></i></button>
+      <div
+        className={'modal-box ' + size}
+        ref={boxRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={labelledBy || fallbackId}
+      >
+        <button type="button" className="icon-btn modal-close" onClick={onClose} aria-label={t('Close')}>
+          <i className="bi bi-x-lg"></i>
+        </button>
         {children}
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }

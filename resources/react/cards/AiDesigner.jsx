@@ -19,7 +19,12 @@ export default function AiDesigner({ price, onClose, onSaved }) {
   const [design, setDesign] = useState(null);
   const [busy, setBusy] = useState(false);
 
-  const chips = [t('Romantic, deep red, hearts'), t('Ramadan night, navy and gold'), t('Get well soon, calm green leaves'), t('Graduation, gold stars')];
+  const chips = [
+    t('Romantic, deep red, hearts'),
+    t('Ramadan night, navy and gold'),
+    t('Get well soon, calm green leaves'),
+    t('Graduation, gold stars'),
+  ];
 
   async function generate(e) {
     e.preventDefault();
@@ -56,35 +61,77 @@ export default function AiDesigner({ price, onClose, onSaved }) {
             {design ? (
               <CardArt design={design} message={message} sender={sender} />
             ) : (
-              <div className="placeholder"><i className="bi bi-magic"></i><p>{t('Your design will appear here')}</p></div>
+              <div className="placeholder">
+                <i className="bi bi-magic"></i>
+                <p>{t('Your design will appear here')}</p>
+              </div>
             )}
           </div>
-          <p className="hint">{t('Price: :price', { price: '' })}<Money value={price} /></p>
+          <p className="hint">
+            {t('Price: :price', { price: '' })}
+            <Money value={price} />
+          </p>
         </div>
         <div>
           <span className="eyebrow">{t('AI card designer')}</span>
-          <h2 id="ai-title">{t('Describe your')} <span className="it">{t('dream card')}</span></h2>
+          <h2 id="ai-title">
+            {t('Describe your')} <span className="it">{t('dream card')}</span>
+          </h2>
           <p className="sub">{t('Style, colors, illustrations, occasion… the more you say, the better.')}</p>
           <form className="studio-form" onSubmit={generate}>
             <div className="field">
-              <textarea className="textarea" maxLength={500} required value={description} onChange={(e) => setDescription(e.target.value)} aria-label={t('Describe your') + ' ' + t('dream card')} placeholder={t('Soft pink birthday card with balloons, elegant and minimal')}></textarea>
+              <textarea
+                className="textarea"
+                maxLength={500}
+                required
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                aria-label={t('Describe your') + ' ' + t('dream card')}
+                placeholder={t('Soft pink birthday card with balloons, elegant and minimal')}
+              ></textarea>
               <div className="chips">
-                {chips.map((chip) => <button key={chip} type="button" onClick={() => setDescription(chip)}>{chip}</button>)}
+                {chips.map((chip) => (
+                  <button key={chip} type="button" onClick={() => setDescription(chip)}>
+                    {chip}
+                  </button>
+                ))}
               </div>
             </div>
             <div className="field">
               <label htmlFor="ai-message">{t('Message on the card (optional)')}</label>
-              <textarea id="ai-message" className="textarea textarea-short" maxLength={400} value={message} onChange={(e) => setMessage(e.target.value)}></textarea>
+              <textarea
+                id="ai-message"
+                className="textarea textarea-short"
+                maxLength={400}
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+              ></textarea>
             </div>
             <div className="field">
               <label htmlFor="ai-sender">{t('From')}</label>
-              <input id="ai-sender" className="input" maxLength={80} value={sender} onChange={(e) => setSender(e.target.value)} />
+              <input
+                id="ai-sender"
+                className="input"
+                maxLength={80}
+                value={sender}
+                onChange={(e) => setSender(e.target.value)}
+              />
             </div>
             <div className="button-row">
               <button className="btn btn-block" type="submit" disabled={busy}>
-                {design ? <><i className="bi bi-arrow-repeat"></i> {t('Try again')}</> : <><i className="bi bi-stars"></i> {t('Generate')}</>}
+                {design ? (
+                  <>
+                    <i className="bi bi-arrow-repeat"></i> {t('Try again')}
+                  </>
+                ) : (
+                  <>
+                    <i className="bi bi-stars"></i> {t('Generate')}
+                  </>
+                )}
               </button>
-              <button className="btn btn-accent btn-block" type="button" disabled={!design} onClick={done}>{t('Done')}</button>
+              <button className="btn btn-accent btn-block" type="button" disabled={!design} onClick={done}>
+                {t('Done')}
+              </button>
             </div>
           </form>
         </div>

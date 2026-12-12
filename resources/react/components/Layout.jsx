@@ -51,12 +51,16 @@ export default function Layout() {
 
   // came here from the admin dashboard inside the app: load the shop's own page (its styles)
   const reload = wrongShell('shop');
-  useEffect(() => { if (reload) window.location.reload(); }, [reload, pathname]);
+  useEffect(() => {
+    if (reload) window.location.reload();
+  }, [reload, pathname]);
   if (reload) return null;
 
   return (
     <>
-      <a className="skip-link" href="#main">{t('Skip to content')}</a>
+      <a className="skip-link" href="#main">
+        {t('Skip to content')}
+      </a>
       <Navbar />
       <main id="main">
         {/* a page opened for the first time arrives as its own small file: until then its place is kept,

@@ -19,7 +19,9 @@ export default function Customers() {
     const q = new URLSearchParams();
     if (query) q.set('search', query);
     if (role) q.set('role', role);
-    api('GET', '/api/admin/users?' + q).then((res) => setRows(res.data)).catch((err) => toast.error(err));
+    api('GET', '/api/admin/users?' + q)
+      .then((res) => setRows(res.data))
+      .catch((err) => toast.error(err));
   }, [query, role]);
 
   async function setActive(user, active) {
@@ -37,8 +39,16 @@ export default function Customers() {
   return (
     <AdminPage title={t('Customers')}>
       <div className="toolbar-a">
-        <div className="search"><i className="bi bi-search"></i>
-          <input className="input" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('Name, email or phone…')} aria-label={t('Name, email or phone…')} />
+        <div className="search">
+          <i className="bi bi-search"></i>
+          <input
+            className="input"
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={t('Name, email or phone…')}
+            aria-label={t('Name, email or phone…')}
+          />
         </div>
         <select className="select" value={role} onChange={(e) => setRole(e.target.value)} aria-label={t('Everyone')}>
           <option value="">{t('Everyone')}</option>
@@ -51,7 +61,17 @@ export default function Customers() {
       <div className="table-wrap">
         <table className="t">
           <thead>
-            <tr><th className="num">#</th><th>{t('Customer')}</th><th>{t('Phone')}</th><th>{t('City')}</th><th>{t('Orders')}</th><th>{t('Spent')}</th><th>{t('Last order')}</th><th>{t('Joined')}</th><th>{t('Account')}</th></tr>
+            <tr>
+              <th className="num">#</th>
+              <th>{t('Customer')}</th>
+              <th>{t('Phone')}</th>
+              <th>{t('City')}</th>
+              <th>{t('Orders')}</th>
+              <th>{t('Spent')}</th>
+              <th>{t('Last order')}</th>
+              <th>{t('Joined')}</th>
+              <th>{t('Account')}</th>
+            </tr>
           </thead>
           <tbody>
             {!rows && <LoadingRow colSpan={9} />}
@@ -63,21 +83,44 @@ export default function Customers() {
                   <div className="cell-main">
                     <span className="avatar">{initials(u.name)}</span>
                     <div>
-                      <b>{u.name}{u.role === 'admin' && <> <span className="badge">{t('Admin')}</span></>}{u.google && <> <i className="bi bi-google muted" title="Google"></i></>}</b>
+                      <b>
+                        {u.name}
+                        {u.role === 'admin' && (
+                          <>
+                            {' '}
+                            <span className="badge">{t('Admin')}</span>
+                          </>
+                        )}
+                        {u.google && (
+                          <>
+                            {' '}
+                            <i className="bi bi-google muted" title="Google"></i>
+                          </>
+                        )}
+                      </b>
                       <span>{u.email}</span>
                     </div>
                   </div>
                 </td>
-                <td dir="ltr" className="text-start">{u.phone || '—'}</td>
+                <td dir="ltr" className="text-start">
+                  {u.phone || '—'}
+                </td>
                 <td>{u.city ? t(u.city) : '—'}</td>
                 <td>{u.orders}</td>
-                <td className="price"><Money value={u.spent} /></td>
+                <td className="price">
+                  <Money value={u.spent} />
+                </td>
                 <td>{u.last_order || '—'}</td>
                 <td className="muted">{u.joined}</td>
                 <td>
                   {u.role !== 'admin' && (
                     <label className="toggle" title={t('Active account')}>
-                      <input type="checkbox" aria-label={t('Active account') + ' — ' + u.name} checked={u.status === 'active'} onChange={(e) => setActive(u, e.target.checked)} />
+                      <input
+                        type="checkbox"
+                        aria-label={t('Active account') + ' — ' + u.name}
+                        checked={u.status === 'active'}
+                        onChange={(e) => setActive(u, e.target.checked)}
+                      />
                     </label>
                   )}
                 </td>

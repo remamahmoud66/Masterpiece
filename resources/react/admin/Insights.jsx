@@ -17,28 +17,48 @@ export default function Insights() {
   const [days, setDays] = useState(3);
   const [prep, setPrep] = useState(null);
   const [ideas, setIdeas] = useState(null);
-  const [created, setCreated] = useState([]);   // ideas already saved as drafts
+  const [created, setCreated] = useState([]); // ideas already saved as drafts
 
   useEffect(() => {
-    api('GET', '/api/admin/insights/prep?days=' + days).then(setPrep).catch((err) => toast.error(err));
+    api('GET', '/api/admin/insights/prep?days=' + days)
+      .then(setPrep)
+      .catch((err) => toast.error(err));
   }, [days]);
 
   useEffect(() => {
-    api('GET', '/api/admin/insights/ideas').then(setIdeas).catch((err) => { setIdeas({ ideas: [], orders_analysed: 0 }); toast.error(err); });
+    api('GET', '/api/admin/insights/ideas')
+      .then(setIdeas)
+      .catch((err) => {
+        setIdeas({ ideas: [], orders_analysed: 0 });
+        toast.error(err);
+      });
   }, []);
 
   async function create(idea, i) {
     try {
       const res = await api('POST', '/api/admin/insights/ideas', {
-        name: idea.name, name_ar: idea.name_ar, description: idea.description_en, description_ar: idea.description_ar,
-        basket_id: idea.basket.id, price: idea.suggested_price, product_ids: idea.items.map((x) => x.id),
+        name: idea.name,
+        name_ar: idea.name_ar,
+        description: idea.description_en,
+        description_ar: idea.description_ar,
+        basket_id: idea.basket.id,
+        price: idea.suggested_price,
+        product_ids: idea.items.map((x) => x.id),
       });
       toast(res.message);
       setCreated([...created, i]);
-    } catch (err) { toast.error(err); }
+    } catch (err) {
+      toast.error(err);
+    }
   }
 
-  const mode = !prep ? '' : prep.ai ? t('Written by Gemini AI') : prep.ai_key ? t('AI is busy — calculated advice') : t('Smart rules (add a Gemini key for AI)');
+  const mode = !prep
+    ? ''
+    : prep.ai
+      ? t('Written by Gemini AI')
+      : prep.ai_key
+        ? t('AI is busy — calculated advice')
+        : t('Smart rules (add a Gemini key for AI)');
   const max = prep ? Math.max(1, ...prep.prep.map((p) => p.quantity)) : 1;
 
   return (
@@ -57,22 +77,55 @@ export default function Insights() {
           <h3>
             {t('Prep & restock')}
             <span className="period">
-              {[[1, t('Tomorrow')], [3, tc(':count day|:count days', 3)], [7, tc(':count day|:count days', 7)]].map(([d, label]) => (
-                <button key={d} type="button" className={days === d ? 'active' : undefined} aria-pressed={days === d} onClick={() => { if (d !== days) { setPrep(null); setDays(d); } }}>{label}</button>
+              {[
+                [1, t('Tomorrow')],
+                [3, tc(':count day|:count days', 3)],
+                [7, tc(':count day|:count days', 7)],
+              ].map(([d, label]) => (
+                <button
+                  key={d}
+                  type="button"
+                  className={days === d ? 'active' : undefined}
+                  aria-pressed={days === d}
+                  onClick={() => {
+                    if (d !== days) {
+                      setPrep(null);
+                      setDays(d);
+                    }
+                  }}
+                >
+                  {label}
+                </button>
               ))}
             </span>
           </h3>
-          {!prep ? <Skeleton minHeight={160} /> : (
+          {!prep ? (
+            <Skeleton minHeight={160} />
+          ) : (
             <>
               <ul className="bullets">
-                {prep.advice.map((b, i) => <li key={i}><i className="bi bi-lightbulb"></i><span>{b}</span></li>)}
+                {prep.advice.map((b, i) => (
+                  <li key={i}>
+                    <i className="bi bi-lightbulb"></i>
+                    <span>{b}</span>
+                  </li>
+                ))}
               </ul>
               <div className="grid-2 prep-grid">
                 <div>
-                  <h3 className="prep-title">{t('To prepare')} <small>{prep.period}</small></h3>
+                  <h3 className="prep-title">
+                    {t('To prepare')} <small>{prep.period}</small>
+                  </h3>
                   <ul className="rank">
                     {prep.prep.slice(0, 8).map((p, i) => (
-                      <li key={p.product}><span className="n">{i + 1}</span><span>{p.product}</span><b>{p.quantity}</b><span className="bar"><i style={{ width: (p.quantity / max) * 100 + '%' }}></i></span></li>
+                      <li key={p.product}>
+                        <span className="n">{i + 1}</span>
+                        <span>{p.product}</span>
+                        <b>{p.quantity}</b>
+                        <span className="bar">
+                          <i style={{ width: (p.quantity / max) * 100 + '%' }}></i>
+                        </span>
+                      </li>
                     ))}
                     {!prep.prep.length && <li className="muted">{t('Nothing to prepare')}</li>}
                   </ul>
@@ -80,7 +133,13 @@ export default function Insights() {
                 <div>
                   <h3 className="prep-title">{t('Baskets needed')}</h3>
                   <ul className="rank">
-                    {prep.baskets_needed.map((b, i) => <li key={b.basket}><span className="n">{i + 1}</span><span>{b.basket}</span><b>{b.quantity}</b></li>)}
+                    {prep.baskets_needed.map((b, i) => (
+                      <li key={b.basket}>
+                        <span className="n">{i + 1}</span>
+                        <span>{b.basket}</span>
+                        <b>{b.quantity}</b>
+                      </li>
+                    ))}
                     {!prep.baskets_needed.length && <li className="muted">—</li>}
                   </ul>
                 </div>
@@ -90,20 +149,37 @@ export default function Insights() {
         </div>
 
         <div className="a-card">
-          <h3>{t('Restock first')} <small>{t('14-day cover')}</small></h3>
+          <h3>
+            {t('Restock first')} <small>{t('14-day cover')}</small>
+          </h3>
           <div className="table-wrap table-plain">
             <table className="t">
-              <thead><tr><th>{t('Product')}</th><th>{t('Stock')}</th><th>{t('Days left')}</th><th>{t('Order')}</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>{t('Product')}</th>
+                  <th>{t('Stock')}</th>
+                  <th>{t('Days left')}</th>
+                  <th>{t('Order')}</th>
+                </tr>
+              </thead>
               <tbody>
                 {prep?.restock.map((r) => (
                   <tr key={r.product}>
                     <td>{r.product}</td>
                     <td className={r.stock <= 5 ? 'stock-low' : undefined}>{r.stock}</td>
                     <td>{r.days_left === null ? '—' : r.days_left}</td>
-                    <td><b>{r.suggested_order ? '+' + r.suggested_order : '—'}</b></td>
+                    <td>
+                      <b>{r.suggested_order ? '+' + r.suggested_order : '—'}</b>
+                    </td>
                   </tr>
                 ))}
-                {prep && !prep.restock.length && <tr><td colSpan={4} className="muted">{t('Stock levels are healthy.')}</td></tr>}
+                {prep && !prep.restock.length && (
+                  <tr>
+                    <td colSpan={4} className="muted">
+                      {t('Stock levels are healthy.')}
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
@@ -111,21 +187,40 @@ export default function Insights() {
       </div>
 
       <div className="a-card section-gap">
-        <h3>{t('New basket ideas')} {ideas && <small>{tc('from :count order|from :count orders', ideas.orders_analysed)}</small>}</h3>
+        <h3>
+          {t('New basket ideas')}{' '}
+          {ideas && <small>{tc('from :count order|from :count orders', ideas.orders_analysed)}</small>}
+        </h3>
         <div className="grid-3">
           {!ideas && <Skeleton minHeight={180} />}
           {ideas?.ideas.map((idea, i) => (
             <div key={i} className="panel idea">
-              <span className="eyebrow">{tc('Bought together :count time|Bought together :count times', idea.times_bought_together)}</span>
+              <span className="eyebrow">
+                {tc('Bought together :count time|Bought together :count times', idea.times_bought_together)}
+              </span>
               <h3 className="serif idea-name">{idea.name}</h3>
-              <div className="muted text-start" dir="rtl">{idea.name_ar}</div>
+              <div className="muted text-start" dir="rtl">
+                {idea.name_ar}
+              </div>
               <p className="muted idea-desc">{idea.description}</p>
-              <div className="tags">{idea.items.map((x) => <span key={x.id}>{x.name}</span>)}</div>
+              <div className="tags">
+                {idea.items.map((x) => (
+                  <span key={x.id}>{x.name}</span>
+                ))}
+              </div>
               <div className="idea-foot">
-                <span className="price"><Money value={idea.suggested_price} /> <s>{jod(idea.separate_price)}</s></span>
-                {created.includes(i)
-                  ? <Link className="btn btn-sm btn-ghost" to="/admin/ready-made">{t('Open drafts')}</Link>
-                  : <button type="button" className="btn btn-sm btn-accent" onClick={() => create(idea, i)}>{t('Create as draft')}</button>}
+                <span className="price">
+                  <Money value={idea.suggested_price} /> <s>{jod(idea.separate_price)}</s>
+                </span>
+                {created.includes(i) ? (
+                  <Link className="btn btn-sm btn-ghost" to="/admin/ready-made">
+                    {t('Open drafts')}
+                  </Link>
+                ) : (
+                  <button type="button" className="btn btn-sm btn-accent" onClick={() => create(idea, i)}>
+                    {t('Create as draft')}
+                  </button>
+                )}
               </div>
             </div>
           ))}

@@ -5,14 +5,13 @@ import { clock } from '../lib/format.js';
 import { useCart } from '../context/CartContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 
-const MAX = 60;   // seconds
+const MAX = 60; // seconds
 
 // the best recording format this browser supports
 function pickType() {
   const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
   return types.find((type) => window.MediaRecorder && MediaRecorder.isTypeSupported(type)) || '';
 }
-
 
 /**
  * Voice message: up to 60 seconds, played when the recipient opens the card.
@@ -29,7 +28,7 @@ export default function VoiceRecorder({ onClose }) {
   const [audioUrl, setAudioUrl] = useState(null);
   const [saving, setSaving] = useState(false);
   const canvasRef = useRef(null);
-  const rec = useRef({});   // stream, recorder, audio context, timer, frame: the live parts, outside React's state
+  const rec = useRef({}); // stream, recorder, audio context, timer, frame: the live parts, outside React's state
 
   function idleWave() {
     const ctx = canvasRef.current?.getContext('2d');
@@ -130,13 +129,22 @@ export default function VoiceRecorder({ onClose }) {
     <Modal onClose={onClose} size="sm" labelledBy="voice-title">
       <div className="voice-rec">
         <span className="eyebrow">{t('Voice message')}</span>
-        <h2 id="voice-title" className="title">{t('Say it')} <span className="it">{t('in your voice')}</span></h2>
+        <h2 id="voice-title" className="title">
+          {t('Say it')} <span className="it">{t('in your voice')}</span>
+        </h2>
         <p className="muted">{t('Up to 60 seconds. Find a quiet spot, then press the button.')}</p>
         <canvas className="voice-wave" ref={canvasRef} width="560" height="120" aria-hidden="true"></canvas>
-        <div className="voice-time"><b>{clock(seconds)}</b> / 1:00</div>
+        <div className="voice-time">
+          <b>{clock(seconds)}</b> / 1:00
+        </div>
         {!blob ? (
           <div className="voice-actions">
-            <button type="button" className={'voice-btn' + (recording ? ' on' : '')} onClick={recording ? stopAll : start} aria-label={t(recording ? 'Stop recording' : 'Start recording')}>
+            <button
+              type="button"
+              className={'voice-btn' + (recording ? ' on' : '')}
+              onClick={recording ? stopAll : start}
+              aria-label={t(recording ? 'Stop recording' : 'Start recording')}
+            >
               <i className={'bi ' + (recording ? 'bi-stop-fill' : 'bi-mic-fill')}></i>
             </button>
           </div>
@@ -144,8 +152,12 @@ export default function VoiceRecorder({ onClose }) {
           <div className="voice-review">
             <audio controls src={audioUrl}></audio>
             <div className="voice-review-actions">
-              <button type="button" className="btn btn-ghost" onClick={start}><i className="bi bi-arrow-counterclockwise"></i> {t('Record again')}</button>
-              <button type="button" className="btn btn-accent" onClick={save} disabled={saving}><i className="bi bi-check2"></i> {t('Add to my card')}</button>
+              <button type="button" className="btn btn-ghost" onClick={start}>
+                <i className="bi bi-arrow-counterclockwise"></i> {t('Record again')}
+              </button>
+              <button type="button" className="btn btn-accent" onClick={save} disabled={saving}>
+                <i className="bi bi-check2"></i> {t('Add to my card')}
+              </button>
             </div>
           </div>
         )}

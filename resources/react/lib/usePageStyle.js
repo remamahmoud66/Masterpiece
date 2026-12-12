@@ -23,9 +23,10 @@ export default function usePageStyle(name) {
     link.dataset.users = String(Number(link.dataset.users) + 1);
 
     // let go a moment after leaving, so the old page never flashes unstyled under the veil
-    return () => setTimeout(() => {
-      link.dataset.users = String(Number(link.dataset.users) - 1);
-      if (link.dataset.users === '0') link.remove();
-    }, 450);
+    return () =>
+      setTimeout(() => {
+        link.dataset.users = String(Number(link.dataset.users) - 1);
+        if (link.dataset.users === '0') link.remove();
+      }, 450);
   }, [name]);
 }

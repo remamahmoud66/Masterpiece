@@ -25,7 +25,11 @@ export function ToastProvider({ children }) {
           <div
             key={x.id}
             className={'toast ' + x.type}
-            style={x.leaving ? { transition: 'opacity .3s, transform .3s', opacity: 0, transform: 'translateY(8px)' } : undefined}
+            style={
+              x.leaving
+                ? { transition: 'opacity .3s, transform .3s', opacity: 0, transform: 'translateY(8px)' }
+                : undefined
+            }
           >
             <i className={'bi ' + (x.type === 'error' ? 'bi-exclamation-circle' : 'bi-check2-circle')}></i>
             <span>{x.message}</span>

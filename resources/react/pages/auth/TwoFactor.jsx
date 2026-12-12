@@ -14,15 +14,27 @@ export default function TwoFactor() {
   return (
     <>
       <title>{t('Two-step sign-in') + ' · ' + t('Salla')}</title>
-      <h1>{t('One more')} <span className="it">{t('step')}</span></h1>
+      <h1>
+        {t('One more')} <span className="it">{t('step')}</span>
+      </h1>
       <p className="sub">{t('Open your authenticator app and type the 6-digit code it shows for Salla.')}</p>
 
       <form className="auth-form" onSubmit={(e) => submit(e, { code: digits.join('') })} noValidate>
         <CodeBoxes digits={digits} setDigits={setDigits} invalid={!!errors.code} />
-        {errors.code && <p className="error" role="alert">{errors.code[0]}</p>}
-        <button className="btn btn-accent btn-block" type="submit" disabled={sending}>{t('Verify code')}</button>
+        {errors.code && (
+          <p className="error" role="alert">
+            {errors.code[0]}
+          </p>
+        )}
+        <button className="btn btn-accent btn-block" type="submit" disabled={sending}>
+          {t('Verify code')}
+        </button>
       </form>
-      <p className="switch"><Link className="link" to="/login">{t('Back to log in')}</Link></p>
+      <p className="switch">
+        <Link className="link" to="/login">
+          {t('Back to log in')}
+        </Link>
+      </p>
     </>
   );
 }

@@ -17,5 +17,12 @@ export default function CardArt({ design, message = '', sender = '', className }
     fitDrawings(ref.current);
   }, [svg]);
 
-  return <div className={className} style={className ? undefined : { display: 'contents' }} ref={ref} dangerouslySetInnerHTML={{ __html: svg }} />;
+  return (
+    <div
+      className={className}
+      style={className ? undefined : { display: 'contents' }}
+      ref={ref}
+      dangerouslySetInnerHTML={{ __html: svg }}
+    />
+  );
 }

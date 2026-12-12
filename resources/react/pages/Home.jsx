@@ -13,10 +13,12 @@ import useReveal from '../lib/useReveal.js';
 export default function Home() {
   usePageStyle('home');
   useBodyClass('home-page');
-  const [data, setData] = useState(null);   // GET /api/home: { ready_made, categories }
+  const [data, setData] = useState(null); // GET /api/home: { ready_made, categories }
 
   useEffect(() => {
-    api('GET', '/api/home').then(setData).catch(() => setData({ ready_made: [], categories: [] }));
+    api('GET', '/api/home')
+      .then(setData)
+      .catch(() => setData({ ready_made: [], categories: [] }));
   }, []);
 
   useReveal(data);

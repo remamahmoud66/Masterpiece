@@ -39,21 +39,36 @@ export default function ReadyMadeCard({ set, near = false }) {
     <article className={'item rm-card' + (near ? ' near' : '')} style={near ? { order: 2 } : undefined}>
       <Heart type="ready_made" id={set.id} name={set.name} />
       <Gallery images={set.images} alt={set.name} to={url}>
-        <span className="rm-peek">{t("See what's inside")} <i className="bi bi-arrow-right"></i></span>
+        <span className="rm-peek">
+          {t("See what's inside")} <i className="bi bi-arrow-right"></i>
+        </span>
       </Gallery>
       <div className="item-body">
         <span className="occasion">{set.occasion_label}</span>
-        <Link to={url} className="rm-name">{set.name}</Link>
+        <Link to={url} className="rm-name">
+          {set.name}
+        </Link>
         <p className="contents">
-          {tc(':count piece|:count pieces', set.pieces)} · {names.slice(0, 3).join(' · ')}{names.length > 3 ? ' …' : ''}
+          {tc(':count piece|:count pieces', set.pieces)} · {names.slice(0, 3).join(' · ')}
+          {names.length > 3 ? ' …' : ''}
         </p>
         <div className="item-row">
           <span className="price">
             <Money value={set.price} />
           </span>
-          {set.available
-            ? <button type="button" className="btn btn-sm" disabled={busy} onClick={() => order(set)} aria-label={t('Order it') + ' — ' + set.name}>{t('Order it')}</button>
-            : <span className="badge">{t('Sold out')}</span>}
+          {set.available ? (
+            <button
+              type="button"
+              className="btn btn-sm"
+              disabled={busy}
+              onClick={() => order(set)}
+              aria-label={t('Order it') + ' — ' + set.name}
+            >
+              {t('Order it')}
+            </button>
+          ) : (
+            <span className="badge">{t('Sold out')}</span>
+          )}
         </div>
       </div>
     </article>

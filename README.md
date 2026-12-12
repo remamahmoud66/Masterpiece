@@ -65,11 +65,11 @@ npm run lint       # oxlint
 
 **Code style**
 
-- PHP follows `pint.json` (run `vendor/bin/pint`); JavaScript follows `.oxlintrc.json` (run `npm run lint`).
+- PHP follows `pint.json` (run `vendor/bin/pint`). JavaScript is laid out by Prettier (`.prettierrc.json`: 2 spaces, single quotes, 120 characters a line — run `npm run format`, or `npm run format:check` to only check) and checked by oxlint (`npm run lint`). Format before you commit, so a diff shows only real changes.
 - Names say what a thing is, in plain English: `usePaged`, `refundDue()`, `CartService::setBasket()`.
 - Tests are named after the feature they guard (`tests/Feature/CardPaymentTest.php`, `OrderGuardsTest.php`) and each test name is a sentence about the behaviour (`test_a_hidden_card_design_cannot_be_ordered`).
 
-**Before you call a change done**: `php artisan config:clear && php artisan test`, `npm test`, `npm run lint`, `npm run build`, then look at the page in Arabic and English, light and dark, on a phone width.
+**Before you call a change done**: `php artisan config:clear && php artisan test`, `npm test`, `npm run format:check`, `npm run lint`, `npm run build`, then look at the page in Arabic and English, light and dark, on a phone width.
 
 ## The gift experience
 

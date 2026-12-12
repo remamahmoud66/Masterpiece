@@ -9,7 +9,9 @@ export function CartProvider({ children }) {
   const [cart, setCart] = useState(null);
 
   useEffect(() => {
-    api('GET', '/api/cart').then(setCart).catch(() => {});
+    api('GET', '/api/cart')
+      .then(setCart)
+      .catch(() => {});
   }, []);
 
   // change(): call the API, then keep the new gift it answers with

@@ -30,12 +30,17 @@ export default function Cards() {
   const [aiPrice, setAiPrice] = useState(0);
   const [category, setCategory] = useState('');
   const [cards, setCards] = useState(null);
-  const [dialog, setDialog] = useState(null);   // { type: 'studio', card } | { type: 'ai' } | { type: 'qr', mini } | { type: 'voice' }
+  const [dialog, setDialog] = useState(null); // { type: 'studio', card } | { type: 'ai' } | { type: 'qr', mini } | { type: 'voice' }
   const paged = usePaged(cards, category);
-  const draft = useRef({});                     // words typed and not saved yet, kept when another design is tried
+  const draft = useRef({}); // words typed and not saved yet, kept when another design is tried
 
   useEffect(() => {
-    api('GET', '/api/pages/cards').then((res) => { setCategories(res.categories); setAiPrice(res.ai_price); }).catch(() => {});
+    api('GET', '/api/pages/cards')
+      .then((res) => {
+        setCategories(res.categories);
+        setAiPrice(res.ai_price);
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -80,17 +85,30 @@ export default function Cards() {
       <div className="page-head">
         <div>
           <span className="eyebrow">{t('Step 3 of 4')}</span>
-          <h1 className="title">{t('Say it in')} <span className="it">{t('your own hand')}</span></h1>
-          <p>{t('Pick a card, write on it with your mouse or finger, and we print it as a QR code on the wrapping. They scan it and read your words.')}</p>
+          <h1 className="title">
+            {t('Say it in')} <span className="it">{t('your own hand')}</span>
+          </h1>
+          <p>
+            {t(
+              'Pick a card, write on it with your mouse or finger, and we print it as a QR code on the wrapping. They scan it and read your words.',
+            )}
+          </p>
         </div>
       </div>
 
       {/* the bespoke card: light, and impossible to miss */}
       <section className="bespoke" aria-labelledby="bespoke-title">
-        <div className="bespoke-paper" aria-hidden="true"><span></span><span><i>✦</i></span></div>
+        <div className="bespoke-paper" aria-hidden="true">
+          <span></span>
+          <span>
+            <i>✦</i>
+          </span>
+        </div>
         <div className="bespoke-copy">
           <span className="bespoke-eyebrow">{t('Designed for you')} · AI</span>
-          <h2 id="bespoke-title">{t('Can’t find the one?')} <em>{t('We’ll draw it.')}</em></h2>
+          <h2 id="bespoke-title">
+            {t('Can’t find the one?')} <em>{t('We’ll draw it.')}</em>
+          </h2>
           <p>{t('Describe the occasion, the mood and the colors — you get a card no one else has.')}</p>
         </div>
         <button type="button" className="bespoke-btn" onClick={() => !needsBasket() && setDialog({ type: 'ai' })}>
@@ -103,10 +121,19 @@ export default function Cards() {
           <div>
             <h2>{t('Occasion')}</h2>
             <div className="filter-list">
-              <button type="button" className={category === '' ? 'active' : undefined} onClick={() => setCategory('')}><i className="bi bi-grid"></i>{t('All')}</button>
+              <button type="button" className={category === '' ? 'active' : undefined} onClick={() => setCategory('')}>
+                <i className="bi bi-grid"></i>
+                {t('All')}
+              </button>
               {categories.map((c) => (
-                <button key={c.slug} type="button" className={category === c.slug ? 'active' : undefined} onClick={() => setCategory(c.slug)}>
-                  <i className={'bi ' + c.icon}></i>{c.name}
+                <button
+                  key={c.slug}
+                  type="button"
+                  className={category === c.slug ? 'active' : undefined}
+                  onClick={() => setCategory(c.slug)}
+                >
+                  <i className={'bi ' + c.icon}></i>
+                  {c.name}
                 </button>
               ))}
             </div>
@@ -120,13 +147,28 @@ export default function Cards() {
               const chosen = cart?.card?.name === c.name;
               return (
                 <article key={c.id} className={'item card-item' + (chosen ? ' selected' : '')}>
-                  {c.design ? <div className="gallery card-art"><CardArt design={c.design} /></div> : <Gallery images={c.images} alt={c.name} />}
+                  {c.design ? (
+                    <div className="gallery card-art">
+                      <CardArt design={c.design} />
+                    </div>
+                  ) : (
+                    <Gallery images={c.images} alt={c.name} />
+                  )}
                   <div className="item-body">
-                    <div className="item-meta"><span>{c.category}</span></div>
+                    <div className="item-meta">
+                      <span>{c.category}</span>
+                    </div>
                     <h3 className="item-name">{c.name}</h3>
                     <div className="item-row">
-                      <span className="price"><Money value={c.price} /></span>
-                      <button type="button" className={'btn btn-sm' + (chosen ? ' btn-accent' : '')} onClick={() => openStudio(c)} aria-label={(chosen ? t('Edit') : t('Add')) + ' — ' + c.name}>
+                      <span className="price">
+                        <Money value={c.price} />
+                      </span>
+                      <button
+                        type="button"
+                        className={'btn btn-sm' + (chosen ? ' btn-accent' : '')}
+                        onClick={() => openStudio(c)}
+                        aria-label={(chosen ? t('Edit') : t('Add')) + ' — ' + c.name}
+                      >
                         <i className="bi bi-pen"></i> {chosen ? t('Edit') : t('Add')}
                       </button>
                     </div>
@@ -141,7 +183,11 @@ export default function Cards() {
         <aside className="summary-col">
           <GiftSummary next="/checkout" nextLabel={t('Next: delivery')} requireValid>
             {/* skipping the card is allowed; once there is one, the voice is offered for it */}
-            {!cart?.card && <Link className="btn btn-ghost btn-block" to="/checkout">{t('Skip the card')}</Link>}
+            {!cart?.card && (
+              <Link className="btn btn-ghost btn-block" to="/checkout">
+                {t('Skip the card')}
+              </Link>
+            )}
             {cart?.card && !cart.card.voice && (
               <button type="button" className="btn btn-ghost btn-block" onClick={openVoice}>
                 <i className="bi bi-mic"></i> {t('Add your voice to it')} · {t('Free')}
@@ -155,8 +201,16 @@ export default function Cards() {
         <WritingStudio
           card={dialog.card}
           // the words come along: the ones on this card if it is the chosen one, else what was typed, else the saved card's
-          draft={cart?.card?.name === dialog.card.name ? cart.card : draft.current.message !== undefined ? draft.current : cart?.card || {}}
-          onDraft={(words) => { draft.current = words; }}
+          draft={
+            cart?.card?.name === dialog.card.name
+              ? cart.card
+              : draft.current.message !== undefined
+                ? draft.current
+                : cart?.card || {}
+          }
+          onDraft={(words) => {
+            draft.current = words;
+          }}
           onClose={close}
           onSaved={saved}
         />

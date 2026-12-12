@@ -18,9 +18,17 @@ function SmallCard({ product }) {
         <img src={product.images[0]} alt={product.name} className="on" loading="lazy" decoding="async" />
       </Link>
       <div className="item-body">
-        <div className="item-meta"><span>{product.category}</span></div>
-        <Link to={'/products/' + product.slug} className="item-name">{product.name}</Link>
-        <div className="item-row"><span className="price"><Money value={product.price} /></span></div>
+        <div className="item-meta">
+          <span>{product.category}</span>
+        </div>
+        <Link to={'/products/' + product.slug} className="item-name">
+          {product.name}
+        </Link>
+        <div className="item-row">
+          <span className="price">
+            <Money value={product.price} />
+          </span>
+        </div>
       </div>
     </article>
   );
@@ -35,10 +43,10 @@ export default function Product() {
   const [data, setData] = useState(null);
   const [missing, setMissing] = useState(false);
   const [photo, setPhoto] = useState(0);
-  const [zoom, setZoom] = useState(null);       // where the mouse points, in % of the photo
+  const [zoom, setZoom] = useState(null); // where the mouse points, in % of the photo
   const [qty, setQty] = useState(1);
   const [busy, setBusy] = useState(false);
-  const [added, setAdded] = useState(false);    // the button says "Added" for a moment
+  const [added, setAdded] = useState(false); // the button says "Added" for a moment
   const [askBasket, setAskBasket] = useState(false);
   const basketsRef = useRef(null);
 
@@ -64,7 +72,14 @@ export default function Product() {
   }, [added]);
 
   if (missing) return <NotFound />;
-  if (!data) return <div className="container"><div className="pdp"><Skeleton ratio="4 / 5" /></div></div>;
+  if (!data)
+    return (
+      <div className="container">
+        <div className="pdp">
+          <Skeleton ratio="4 / 5" />
+        </div>
+      </div>
+    );
 
   const p = data.product;
 
@@ -107,9 +122,12 @@ export default function Product() {
       <title>{p.name + ' · ' + t('Salla')}</title>
 
       <nav className="crumbs" aria-label={t('Breadcrumb')}>
-        <Link to="/">{t('Home')}</Link><span>/</span>
-        <Link to="/products">{t('Products')}</Link><span>/</span>
-        <Link to={'/products?category=' + p.category_slug}>{p.category}</Link><span>/</span>
+        <Link to="/">{t('Home')}</Link>
+        <span>/</span>
+        <Link to="/products">{t('Products')}</Link>
+        <span>/</span>
+        <Link to={'/products?category=' + p.category_slug}>{p.category}</Link>
+        <span>/</span>
         <b>{p.name}</b>
       </nav>
 
@@ -117,12 +135,22 @@ export default function Product() {
         <div className="pdp-media">
           <div className="pdp-thumbs" role="tablist">
             {p.thumbs.map((src, i) => (
-              <button key={src} type="button" className={i === photo ? 'on' : undefined} onClick={() => setPhoto(i)} aria-label={t('Photo :n', { n: i + 1 })}>
+              <button
+                key={src}
+                type="button"
+                className={i === photo ? 'on' : undefined}
+                onClick={() => setPhoto(i)}
+                aria-label={t('Photo :n', { n: i + 1 })}
+              >
                 <img src={src} alt="" />
               </button>
             ))}
           </div>
-          <div className={'pdp-stage' + (zoom ? ' zoom' : '')} onMouseMove={moveZoom} onMouseLeave={() => setZoom(null)}>
+          <div
+            className={'pdp-stage' + (zoom ? ' zoom' : '')}
+            onMouseMove={moveZoom}
+            onMouseLeave={() => setZoom(null)}
+          >
             {p.photos.map((src, i) => (
               <img
                 key={src}
@@ -141,24 +169,45 @@ export default function Product() {
         <div className="pdp-info">
           <span className="eyebrow">{p.category}</span>
           <h1 className="title">{p.name}</h1>
-          <div className="pdp-price">{jod(p.price)} <small>{t('JOD')}</small></div>
+          <div className="pdp-price">
+            {jod(p.price)} <small>{t('JOD')}</small>
+          </div>
 
           <p className={'pdp-stock' + (p.stock <= 5 ? ' low' : '')}>
             <i></i>
-            {p.stock <= 0 ? t('Sold out') : p.stock <= 5 ? t('Only :count left', { count: p.stock }) : t('In stock — packed fresh on your delivery day')}
+            {p.stock <= 0
+              ? t('Sold out')
+              : p.stock <= 5
+                ? t('Only :count left', { count: p.stock })
+                : t('In stock — packed fresh on your delivery day')}
           </p>
 
           <p className="pdp-desc">{p.description}</p>
 
           <div className="pdp-buy">
             <div className="qty qty-lg">
-              <button type="button" onClick={() => setQty(Math.max(1, qty - 1))} aria-label={t('Less')}><i className="bi bi-dash"></i></button>
+              <button type="button" onClick={() => setQty(Math.max(1, qty - 1))} aria-label={t('Less')}>
+                <i className="bi bi-dash"></i>
+              </button>
               <output>{qty}</output>
-              <button type="button" onClick={() => setQty(Math.min(p.stock || 1, qty + 1))} aria-label={t('More')}><i className="bi bi-plus"></i></button>
+              <button type="button" onClick={() => setQty(Math.min(p.stock || 1, qty + 1))} aria-label={t('More')}>
+                <i className="bi bi-plus"></i>
+              </button>
             </div>
             {/* the button answers: a ribbon sweeps across it and it says "Added" for a moment */}
-            <button type="button" className={'btn btn-block' + (added ? ' added' : '')} onClick={() => add()} disabled={busy || p.stock <= 0}>
-              {added ? <><i className="bi bi-check2"></i> {t('Added to your gift')}</> : t('Add to your gift')}
+            <button
+              type="button"
+              className={'btn btn-block' + (added ? ' added' : '')}
+              onClick={() => add()}
+              disabled={busy || p.stock <= 0}
+            >
+              {added ? (
+                <>
+                  <i className="bi bi-check2"></i> {t('Added to your gift')}
+                </>
+              ) : (
+                t('Add to your gift')
+              )}
             </button>
           </div>
 
@@ -169,18 +218,44 @@ export default function Product() {
                 {data.baskets.map((b) => (
                   <button key={b.id} type="button" onClick={() => chooseBasket(b.id)}>
                     <img src={b.image} alt="" />
-                    <span><b>{b.name}</b><small>{tc(':min–:max pieces', b.max_items, { min: b.min_items, max: b.max_items })} · {jod(b.price)} {t('JOD')}</small></span>
+                    <span>
+                      <b>{b.name}</b>
+                      <small>
+                        {tc(':min–:max pieces', b.max_items, { min: b.min_items, max: b.max_items })} · {jod(b.price)}{' '}
+                        {t('JOD')}
+                      </small>
+                    </span>
                   </button>
                 ))}
               </div>
-              <Link className="text-link" to="/baskets">{t('See all baskets')}</Link>
+              <Link className="text-link" to="/baskets">
+                {t('See all baskets')}
+              </Link>
             </div>
           )}
 
           <ul className="pdp-points">
-            <li><i className="bi bi-truck"></i><span><b>{t('2 JOD delivery, anywhere in Jordan')}</b>{t('Choose your date at checkout — from tomorrow.')}</span></li>
-            <li><i className="bi bi-qr-code"></i><span><b>{t('Add a handwritten QR card')}</b>{t('They scan it and read your words on their phone.')}</span></li>
-            <li><i className="bi bi-arrow-repeat"></i><span><b>{t('Cancel free')}</b>{t('Until we start preparing your gift.')}</span></li>
+            <li>
+              <i className="bi bi-truck"></i>
+              <span>
+                <b>{t('2 JOD delivery, anywhere in Jordan')}</b>
+                {t('Choose your date at checkout — from tomorrow.')}
+              </span>
+            </li>
+            <li>
+              <i className="bi bi-qr-code"></i>
+              <span>
+                <b>{t('Add a handwritten QR card')}</b>
+                {t('They scan it and read your words on their phone.')}
+              </span>
+            </li>
+            <li>
+              <i className="bi bi-arrow-repeat"></i>
+              <span>
+                <b>{t('Cancel free')}</b>
+                {t('Until we start preparing your gift.')}
+              </span>
+            </li>
           </ul>
         </div>
       </div>
@@ -188,20 +263,34 @@ export default function Product() {
       {data.also_added.length > 0 && (
         <section className="pdp-more">
           <div className="section-head-sm">
-            <h2 className="title">{t('Customers also')} <span className="it">{t('added')}</span></h2>
+            <h2 className="title">
+              {t('Customers also')} <span className="it">{t('added')}</span>
+            </h2>
             <p className="muted">{t('Based on real orders that included this product.')}</p>
           </div>
-          <div className="cards cards-4">{data.also_added.map((x) => <SmallCard key={x.id} product={x} />)}</div>
+          <div className="cards cards-4">
+            {data.also_added.map((x) => (
+              <SmallCard key={x.id} product={x} />
+            ))}
+          </div>
         </section>
       )}
 
       {data.more.length > 0 && (
         <section className="pdp-more">
           <div className="section-head-sm">
-            <h2 className="title">{t('More')} <span className="it">{p.category}</span></h2>
-            <Link className="text-link" to={'/products?category=' + p.category_slug}>{t('See all')}</Link>
+            <h2 className="title">
+              {t('More')} <span className="it">{p.category}</span>
+            </h2>
+            <Link className="text-link" to={'/products?category=' + p.category_slug}>
+              {t('See all')}
+            </Link>
           </div>
-          <div className="cards cards-4">{data.more.map((x) => <SmallCard key={x.id} product={x} />)}</div>
+          <div className="cards cards-4">
+            {data.more.map((x) => (
+              <SmallCard key={x.id} product={x} />
+            ))}
+          </div>
         </section>
       )}
     </div>

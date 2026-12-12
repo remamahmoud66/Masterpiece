@@ -1,7 +1,7 @@
 // One small helper for every call to the Laravel JSON API.
 // The browser sends the session cookie and the CSRF token, and Sanctum checks them.
 
-export const csrf = document.querySelector('meta[name="csrf-token"]')?.content ?? '';   // also for the log-out forms
+export const csrf = document.querySelector('meta[name="csrf-token"]')?.content ?? ''; // also for the log-out forms
 
 // Translate a sentence: Arabic comes from lang/ar.json (sent by Laravel in window.SALLA.i18n), English = the key itself.
 export function t(text, replace) {
@@ -22,19 +22,28 @@ export function tc(text, count, replace = {}) {
   const parts = (window.SALLA.i18n?.[text] || text).split('|');
   let chosen = null;
   for (const part of parts) {
-    const exact = part.match(/^\s*\{(\d+)\}\s*([\s\S]*)$/);           // {1} one exact number
-    const range = part.match(/^\s*\[(\d+|\*),\s*(\d+|\*)\]\s*([\s\S]*)$/);   // [2,10] or [11,*] a range
-    if (exact && Number(exact[1]) === count) { chosen = exact[2]; break; }
+    const exact = part.match(/^\s*\{(\d+)\}\s*([\s\S]*)$/); // {1} one exact number
+    const range = part.match(/^\s*\[(\d+|\*),\s*(\d+|\*)\]\s*([\s\S]*)$/); // [2,10] or [11,*] a range
+    if (exact && Number(exact[1]) === count) {
+      chosen = exact[2];
+      break;
+    }
     if (range) {
       const low = range[1] === '*' ? -Infinity : Number(range[1]);
       const high = range[2] === '*' ? Infinity : Number(range[2]);
-      if (count >= low && count <= high) { chosen = range[3]; break; }
+      if (count >= low && count <= high) {
+        chosen = range[3];
+        break;
+      }
     }
   }
   // no numbers written in it: the first form is for one, the second for more
-  if (chosen === null) chosen = parts[count === 1 || parts.length === 1 ? 0 : 1].replace(/^\s*(\{\d+\}|\[[^\]]*\])\s*/, '');
+  if (chosen === null)
+    chosen = parts[count === 1 || parts.length === 1 ? 0 : 1].replace(/^\s*(\{\d+\}|\[[^\]]*\])\s*/, '');
   let out = chosen.replace(':count', count);
-  Object.keys(replace).forEach((key) => { out = out.replace(':' + key, replace[key]); });
+  Object.keys(replace).forEach((key) => {
+    out = out.replace(':' + key, replace[key]);
+  });
   return out;
 }
 // Same format as PHP jod(): 21 · 2.50 · 2.25 · 1.125
@@ -59,7 +68,7 @@ export async function api(method, url, body) {
       Accept: 'application/json',
       'X-CSRF-TOKEN': csrf,
       'X-Requested-With': 'XMLHttpRequest',
-      'X-Locale': window.SALLA.locale,   // the API answers in the language of the page
+      'X-Locale': window.SALLA.locale, // the API answers in the language of the page
     },
   };
 
@@ -80,7 +89,9 @@ export async function api(method, url, body) {
 
   if (response.status === 401) {
     // a guest needs to log in; a page that already shows a signed-in user explains instead (no loop)
-    if (!window.SALLA.user) window.location.href = window.SALLA.loginUrl + '?back=' + encodeURIComponent(window.location.pathname + window.location.search);
+    if (!window.SALLA.user)
+      window.location.href =
+        window.SALLA.loginUrl + '?back=' + encodeURIComponent(window.location.pathname + window.location.search);
     const error = new Error(t('Your session ended. Please refresh the page or log in again.'));
     error.status = 401;
     throw error;

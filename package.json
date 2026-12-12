@@ -7,7 +7,9 @@
         "dev": "vite",
         "build": "vite build",
         "lint": "oxlint resources/react",
-        "test": "vitest run"
+        "test": "vitest run",
+        "format": "prettier --write resources/react",
+        "format:check": "prettier --check resources/react"
     },
     "dependencies": {
         "framer-motion": "^15.0.1",
@@ -21,6 +23,7 @@
         "jsdom": "^31.0.1",
         "laravel-vite-plugin": "^3.2.1",
         "oxlint": "^1.94.0",
+        "prettier": "3.10.2",
         "vite": "^8.4.0",
         "vitest": "^5.1.2"
     }

@@ -5,8 +5,12 @@ import Skeleton from '../components/Skeleton.jsx';
 
 // The order's steps, in the words the team uses
 export const STATUS_LABELS = {
-  pending: 'Received', confirmed: 'Confirmed', preparing: 'Being prepared',
-  out_for_delivery: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled',
+  pending: 'Received',
+  confirmed: 'Confirmed',
+  preparing: 'Being prepared',
+  out_for_delivery: 'Out for delivery',
+  delivered: 'Delivered',
+  cancelled: 'Cancelled',
 };
 
 // A coloured badge with the order's status (the colour comes from admin.css: .badge.pending …)
@@ -43,23 +47,39 @@ function Bell() {
   // a click anywhere else closes it
   useEffect(() => {
     if (!open) return;
-    const close = (e) => { if (!box.current?.contains(e.target)) setOpen(false); };
+    const close = (e) => {
+      if (!box.current?.contains(e.target)) setOpen(false);
+    };
     document.addEventListener('click', close);
     return () => document.removeEventListener('click', close);
   }, [open]);
 
   return (
     <div className={'dropdown bell' + (open ? ' open' : '')} ref={box}>
-      <button type="button" className="icon-btn" aria-label={t('Notifications')} aria-expanded={open} onClick={() => setOpen(!open)}>
-        <i className="bi bi-bell"></i>{notes.length > 0 && <span className="dot"></span>}
+      <button
+        type="button"
+        className="icon-btn"
+        aria-label={t('Notifications')}
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        <i className="bi bi-bell"></i>
+        {notes.length > 0 && <span className="dot"></span>}
       </button>
       <div className="dropdown-menu notes">
-        <div className="who"><strong>{t('Notifications')}</strong></div>
-        {notes.length ? notes.map((n, i) => (
-          <Link key={i} to={n.url.replace(window.location.origin, '')} onClick={() => setOpen(false)}>
-            <i className={'bi ' + ICONS[n.type]}></i>{t(n.text)}
-          </Link>
-        )) : <p className="muted bell-empty">{t('All caught up.')}</p>}
+        <div className="who">
+          <strong>{t('Notifications')}</strong>
+        </div>
+        {notes.length ? (
+          notes.map((n, i) => (
+            <Link key={i} to={n.url.replace(window.location.origin, '')} onClick={() => setOpen(false)}>
+              <i className={'bi ' + ICONS[n.type]}></i>
+              {t(n.text)}
+            </Link>
+          ))
+        ) : (
+          <p className="muted bell-empty">{t('All caught up.')}</p>
+        )}
       </div>
     </div>
   );
@@ -81,8 +101,13 @@ export function AdminPage({ title, actions, children }) {
         <div className="actions">
           {actions}
           <Bell />
-          <a className="lang-switch" href={'/language/' + (isArabic ? 'en' : 'ar')}>{isArabic ? 'EN' : 'ع'}</a>
-          <a href="/" className="btn btn-ghost btn-sm view-store" aria-label={t('View store')}><i className="bi bi-shop"></i><span>{t('View store')}</span></a>
+          <a className="lang-switch" href={'/language/' + (isArabic ? 'en' : 'ar')}>
+            {isArabic ? 'EN' : 'ع'}
+          </a>
+          <a href="/" className="btn btn-ghost btn-sm view-store" aria-label={t('View store')}>
+            <i className="bi bi-shop"></i>
+            <span>{t('View store')}</span>
+          </a>
         </div>
       </header>
       <main className="content">{children}</main>
@@ -92,10 +117,25 @@ export function AdminPage({ title, actions, children }) {
 
 // A "nothing here" row across the whole table
 export function EmptyRow({ colSpan, icon = 'bi-inbox', text = 'Nothing here yet' }) {
-  return <tr><td colSpan={colSpan}><div className="empty"><i className={'bi ' + icon}></i><h3>{t(text)}</h3></div></td></tr>;
+  return (
+    <tr>
+      <td colSpan={colSpan}>
+        <div className="empty">
+          <i className={'bi ' + icon}></i>
+          <h3>{t(text)}</h3>
+        </div>
+      </td>
+    </tr>
+  );
 }
 
 // A grey block across the table while the rows load
 export function LoadingRow({ colSpan }) {
-  return <tr><td colSpan={colSpan}><Skeleton minHeight={120} /></td></tr>;
+  return (
+    <tr>
+      <td colSpan={colSpan}>
+        <Skeleton minHeight={120} />
+      </td>
+    </tr>
+  );
 }

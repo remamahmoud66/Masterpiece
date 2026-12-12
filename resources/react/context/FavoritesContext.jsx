@@ -26,7 +26,9 @@ export function FavoritesProvider({ children }) {
     return res.favorited;
   }
 
-  return <FavoritesContext value={{ has: (type, id) => keys.has(type + ':' + id), toggle }}>{children}</FavoritesContext>;
+  return (
+    <FavoritesContext value={{ has: (type, id) => keys.has(type + ':' + id), toggle }}>{children}</FavoritesContext>
+  );
 }
 
 export function useFavorites() {

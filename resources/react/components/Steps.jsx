@@ -18,11 +18,22 @@ export default function Steps({ current }) {
           <span key={url} className="step-group">
             {number > 1 && <span className="sep"></span>}
             {number < current ? (
-              <Link to={url} className="done"><i><span className="bi bi-check"></span></i>{t(label)}</Link>
+              <Link to={url} className="done">
+                <i>
+                  <span className="bi bi-check"></span>
+                </i>
+                {t(label)}
+              </Link>
             ) : number === current ? (
-              <span className="current" aria-current="step"><i>{number}</i>{t(label)}</span>
+              <span className="current" aria-current="step">
+                <i>{number}</i>
+                {t(label)}
+              </span>
             ) : (
-              <span><i>{number}</i>{t(label)}</span>
+              <span>
+                <i>{number}</i>
+                {t(label)}
+              </span>
             )}
           </span>
         );

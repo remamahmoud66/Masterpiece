@@ -15,7 +15,7 @@ export default function Heart({ type, id, name }) {
   const favorites = useFavorites();
   const toast = useToast();
   const navigate = useNavigate();
-  const [popping, setPopping] = useState(false);   // the pop and the burst, only when something is saved
+  const [popping, setPopping] = useState(false); // the pop and the burst, only when something is saved
   const on = favorites.has(type, id);
 
   async function click(e) {
@@ -36,11 +36,19 @@ export default function Heart({ type, id, name }) {
   }
 
   return (
-    <button type="button" className={'heart' + (on ? ' on' : '') + (popping ? ' pop' : '')} onClick={click} aria-label={t('Add to favorites') + (name ? ' — ' + name : '')} aria-pressed={on}>
+    <button
+      type="button"
+      className={'heart' + (on ? ' on' : '') + (popping ? ' pop' : '')}
+      onClick={click}
+      aria-label={t('Add to favorites') + (name ? ' — ' + name : '')}
+      aria-pressed={on}
+    >
       <i className={'bi ' + (on ? 'bi-heart-fill' : 'bi-heart')}></i>
       {popping && (
         <span className="burst" onAnimationEnd={() => setPopping(false)}>
-          {BURST.map((style, i) => <i key={i} style={style}></i>)}
+          {BURST.map((style, i) => (
+            <i key={i} style={style}></i>
+          ))}
         </span>
       )}
     </button>

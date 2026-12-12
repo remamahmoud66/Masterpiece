@@ -83,11 +83,32 @@ export default function App() {
       </Route>
 
       {/* the recipient's pages, from the QR code and the private link: no navbar, no shop around them */}
-      <Route path="/card/:token" element={<Suspense fallback={null}><Fresh page={CardOpen} /></Suspense>} />
-      <Route path="/gift/:token" element={<Suspense fallback={null}><Fresh page={GiftRecipient} /></Suspense>} />
+      <Route
+        path="/card/:token"
+        element={
+          <Suspense fallback={null}>
+            <Fresh page={CardOpen} />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/gift/:token"
+        element={
+          <Suspense fallback={null}>
+            <Fresh page={GiftRecipient} />
+          </Suspense>
+        }
+      />
 
       {/* the admin dashboard (Laravel lets only admins in): its own layout with the side menu */}
-      <Route path="/admin" element={<Suspense fallback={null}><AdminLayout /></Suspense>}>
+      <Route
+        path="/admin"
+        element={
+          <Suspense fallback={null}>
+            <AdminLayout />
+          </Suspense>
+        }
+      >
         <Route index element={<Dashboard />} />
         <Route path="orders" element={<AdminOrders />} />
         <Route path="insights" element={<Insights />} />

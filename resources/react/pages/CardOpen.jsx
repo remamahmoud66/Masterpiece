@@ -11,7 +11,9 @@ import Skeleton from '../components/Skeleton.jsx';
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COLOURS = ['#9b4433', '#c9b9a6', '#1c1b1a', '#e4ddd3', '#b88a5a'];
-const BARS = [30, 55, 80, 45, 95, 60, 35, 70, 90, 50, 40, 75, 100, 65, 45, 85, 55, 30, 70, 95, 60, 40, 80, 50, 35, 65, 45, 25];
+const BARS = [
+  30, 55, 80, 45, 95, 60, 35, 70, 90, 50, 40, 75, 100, 65, 45, 85, 55, 30, 70, 95, 60, 40, 80, 50, 35, 65, 45, 25,
+];
 const CHIPS = ['Thank you so much', 'You made my morning', 'I love it', 'This means a lot'];
 
 // 26 pieces of confetti that fly out of the box, each in its own direction (made once)
@@ -31,29 +33,51 @@ const CONFETTI = Array.from({ length: 26 }, (_, i) => {
 // The voice message: a round play button, bars that fill as it plays, and the time.
 function Voice({ src, sender, playRef }) {
   const audio = useRef(null);
-  const [state, setState] = useState('paused');   // paused · playing · ended
+  const [state, setState] = useState('paused'); // paused · playing · ended
   const [time, setTime] = useState(0);
   const [progress, setProgress] = useState(0);
 
   // the page asks to play it once the card is out of the box (a browser may want a tap first: the button is there)
-  useEffect(() => { playRef.current = () => audio.current?.play().catch(() => {}); }, []);
+  useEffect(() => {
+    playRef.current = () => audio.current?.play().catch(() => {});
+  }, []);
 
   const icon = { paused: 'bi-play-fill', playing: 'bi-pause-fill', ended: 'bi-arrow-counterclockwise' }[state];
 
   return (
-    <div className={'ub-voice ub-after' + (state === 'playing' ? ' playing' : '')} style={{ '--progress': progress + '%' }}>
-      <button type="button" className="ub-play" aria-label={t('Play the voice message')}
-        onClick={() => (audio.current.paused ? audio.current.play() : audio.current.pause())}>
+    <div
+      className={'ub-voice ub-after' + (state === 'playing' ? ' playing' : '')}
+      style={{ '--progress': progress + '%' }}
+    >
+      <button
+        type="button"
+        className="ub-play"
+        aria-label={t('Play the voice message')}
+        onClick={() => (audio.current.paused ? audio.current.play() : audio.current.pause())}
+      >
         <i className={'bi ' + icon}></i>
       </button>
       <div className="ub-voice-text">
         <b>{sender ? t(':name recorded this for you', { name: sender }) : t('A voice message for you')}</b>
-        <div className="ub-bars" aria-hidden="true">{BARS.map((h, i) => <i key={i} style={{ '--h': h + '%', '--i': i }}></i>)}</div>
+        <div className="ub-bars" aria-hidden="true">
+          {BARS.map((h, i) => (
+            <i key={i} style={{ '--h': h + '%', '--i': i }}></i>
+          ))}
+        </div>
       </div>
       <span className="ub-time">{clock(time)}</span>
-      <audio ref={audio} src={src} preload="auto"
-        onPlay={() => setState('playing')} onPause={(e) => !e.target.ended && setState('paused')} onEnded={() => setState('ended')}
-        onTimeUpdate={(e) => { setTime(e.target.currentTime); setProgress(e.target.duration ? (e.target.currentTime / e.target.duration) * 100 : 0); }} />
+      <audio
+        ref={audio}
+        src={src}
+        preload="auto"
+        onPlay={() => setState('playing')}
+        onPause={(e) => !e.target.ended && setState('paused')}
+        onEnded={() => setState('ended')}
+        onTimeUpdate={(e) => {
+          setTime(e.target.currentTime);
+          setProgress(e.target.duration ? (e.target.currentTime / e.target.duration) * 100 : 0);
+        }}
+      />
     </div>
   );
 }
@@ -68,10 +92,26 @@ function Reply({ card }) {
   const textRef = useRef(null);
 
   if (card.reply) {
-    return <div className="ub-sent"><i className="bi bi-heart-fill"></i><div><b>{t('You already said thank you')}</b><p>“{card.reply}”</p></div></div>;
+    return (
+      <div className="ub-sent">
+        <i className="bi bi-heart-fill"></i>
+        <div>
+          <b>{t('You already said thank you')}</b>
+          <p>“{card.reply}”</p>
+        </div>
+      </div>
+    );
   }
   if (sent) {
-    return <div className="ub-sent"><i className="bi bi-heart-fill"></i><div><b>{t('Your thank-you is on its way.')}</b><p>{t('That will make their day.')}</p></div></div>;
+    return (
+      <div className="ub-sent">
+        <i className="bi bi-heart-fill"></i>
+        <div>
+          <b>{t('Your thank-you is on its way.')}</b>
+          <p>{t('That will make their day.')}</p>
+        </div>
+      </div>
+    );
   }
 
   async function send(e) {
@@ -80,7 +120,10 @@ function Reply({ card }) {
     if (message.trim().length < 2) return setError(t('Write a few words first.'));
     setSending(true);
     try {
-      await api('POST', '/api/card/' + card.token + '/thanks', { reply_message: message.trim(), reply_name: name.trim() });
+      await api('POST', '/api/card/' + card.token + '/thanks', {
+        reply_message: message.trim(),
+        reply_name: name.trim(),
+      });
       setSent(true);
     } catch (err) {
       setError(err.message || t('Something went wrong. Please try again.'));
@@ -91,20 +134,56 @@ function Reply({ card }) {
   return (
     <>
       <h2>{t('Say thank you')}</h2>
-      <p className="muted">{card.sender_name ? t(':name will get your words by email.', { name: card.sender_name }) : t('They will get your words by email.')}</p>
+      <p className="muted">
+        {card.sender_name
+          ? t(':name will get your words by email.', { name: card.sender_name })
+          : t('They will get your words by email.')}
+      </p>
       <div className="ub-chips">
         {CHIPS.map((chip) => (
-          <button key={chip} type="button" onClick={() => { setMessage(t(chip)); textRef.current.focus(); }}>{t(chip)}</button>
+          <button
+            key={chip}
+            type="button"
+            onClick={() => {
+              setMessage(t(chip));
+              textRef.current.focus();
+            }}
+          >
+            {t(chip)}
+          </button>
         ))}
       </div>
       <form onSubmit={send} noValidate>
-        <textarea ref={textRef} className="textarea" value={message} onChange={(e) => setMessage(e.target.value)} aria-label={t('Write a few words back…')}
-          maxLength={500} rows={3} placeholder={t('Write a few words back…')} required />
+        <textarea
+          ref={textRef}
+          className="textarea"
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          aria-label={t('Write a few words back…')}
+          maxLength={500}
+          rows={3}
+          placeholder={t('Write a few words back…')}
+          required
+        />
         <div className="ub-reply-row">
-          <input className="input" value={name} onChange={(e) => setName(e.target.value)} aria-label={t('Your name')} maxLength={80} placeholder={t('Your name')} autoComplete="given-name" />
-          <button className="btn btn-accent" type="submit" disabled={sending}><i className="bi bi-send"></i> {t('Send')}</button>
+          <input
+            className="input"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            aria-label={t('Your name')}
+            maxLength={80}
+            placeholder={t('Your name')}
+            autoComplete="given-name"
+          />
+          <button className="btn btn-accent" type="submit" disabled={sending}>
+            <i className="bi bi-send"></i> {t('Send')}
+          </button>
         </div>
-        {error && <p className="error" role="alert">{error}</p>}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
       </form>
     </>
   );
@@ -120,11 +199,13 @@ export default function CardOpen() {
   const { token } = useParams();
   const [card, setCard] = useState(null);
   const [missing, setMissing] = useState(false);
-  const [stage, setStage] = useState(0);   // 0 closed · 1 lid off · 2 card rising · 3 card in front, the rest shows
+  const [stage, setStage] = useState(0); // 0 closed · 1 lid off · 2 card rising · 3 card in front, the rest shows
   const playVoice = useRef(null);
 
   useEffect(() => {
-    api('GET', '/api/pages/card/' + encodeURIComponent(token)).then(setCard).catch(() => setMissing(true));
+    api('GET', '/api/pages/card/' + encodeURIComponent(token))
+      .then(setCard)
+      .catch(() => setMissing(true));
   }, [token]);
 
   function open() {
@@ -136,7 +217,12 @@ export default function CardOpen() {
   }
 
   if (missing) return <NotFound />;
-  if (!card) return <main className="unbox"><Skeleton height={420} /></main>;
+  if (!card)
+    return (
+      <main className="unbox">
+        <Skeleton height={420} />
+      </main>
+    );
 
   const classes = ['unbox', stage >= 1 && 's1', stage >= 2 && 's2', stage >= 3 && 's3'].filter(Boolean).join(' ');
 
@@ -147,12 +233,33 @@ export default function CardOpen() {
 
       <header className="ub-intro">
         <span className="eyebrow">{t('A gift for you')}</span>
-        <h1>{card.sender_name ? t('From :name, with love', { name: card.sender_name }) : t('Someone sent you a gift')}</h1>
-        <p>{t('Tap the box to open it')}{card.voice && <> · <i className="bi bi-volume-up"></i> {t('turn your sound on')}</>}</p>
+        <h1>
+          {card.sender_name ? t('From :name, with love', { name: card.sender_name }) : t('Someone sent you a gift')}
+        </h1>
+        <p>
+          {t('Tap the box to open it')}
+          {card.voice && (
+            <>
+              {' '}
+              · <i className="bi bi-volume-up"></i> {t('turn your sound on')}
+            </>
+          )}
+        </p>
       </header>
 
-      <div className="ub-scene" role="button" tabIndex={0} aria-label={t('Open the gift')} onClick={open}
-        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }}>
+      <div
+        className="ub-scene"
+        role="button"
+        tabIndex={0}
+        aria-label={t('Open the gift')}
+        onClick={open}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            open();
+          }
+        }}
+      >
         <div className="ub-glow"></div>
         <div className="ub-card">
           <div className="paper">
@@ -171,26 +278,50 @@ export default function CardOpen() {
           </div>
         </div>
         <div className="ub-box">
-          <div className="ub-body"><span className="ub-ribbon-v"></span><span className="ub-tag">{t('For you')}</span></div>
+          <div className="ub-body">
+            <span className="ub-ribbon-v"></span>
+            <span className="ub-tag">{t('For you')}</span>
+          </div>
           <div className="ub-lid">
             <span className="ub-ribbon-v"></span>
-            <svg className="ub-bow" viewBox="-86 -10 172 132" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M0 40 C -30 -12, -98 -8, -80 31 C -67 59, -26 51, 0 40 C 26 51, 67 59, 80 31 C 98 -8, 30 -12, 0 40 Z" fill="#f7f7f5" />
+            <svg
+              className="ub-bow"
+              viewBox="-86 -10 172 132"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M0 40 C -30 -12, -98 -8, -80 31 C -67 59, -26 51, 0 40 C 26 51, 67 59, 80 31 C 98 -8, 30 -12, 0 40 Z"
+                fill="#f7f7f5"
+              />
               <path d="M-2 44 C -10 72, -27 97, -46 118 M2 44 C 10 72, 27 97, 46 118" />
               <circle cx="0" cy="40" r="10" fill="currentColor" stroke="none" />
             </svg>
           </div>
         </div>
-        <div className="ub-confetti" aria-hidden="true">{CONFETTI.map((style, i) => <i key={i} style={style}></i>)}</div>
+        <div className="ub-confetti" aria-hidden="true">
+          {CONFETTI.map((style, i) => (
+            <i key={i} style={style}></i>
+          ))}
+        </div>
       </div>
 
       {card.voice && <Voice src={card.voice} sender={card.sender_name} playRef={playVoice} />}
 
-      <section className="ub-reply ub-after"><Reply card={card} /></section>
+      <section className="ub-reply ub-after">
+        <Reply card={card} />
+      </section>
 
       <footer className="ub-after ub-brand">
         <Logo />
-        <span>{t('Wrapped with care by Salla')}</span> · <Link className="link" to="/">{t('Send a gift back')}</Link>
+        <span>{t('Wrapped with care by Salla')}</span> ·{' '}
+        <Link className="link" to="/">
+          {t('Send a gift back')}
+        </Link>
       </footer>
     </main>
   );

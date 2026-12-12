@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { t } from '../lib/api.js';
 
-export const PER_PAGE = 20;   // every list, in the shop and in the admin, shows twenty at a time
+export const PER_PAGE = 20; // every list, in the shop and in the admin, shows twenty at a time
 
 /**
  * Splits a list into pages of `perPage`. The page goes back to the first whenever `resetKey` changes (a new search
@@ -14,19 +14,29 @@ export function usePaged(list, resetKey, perPage = PER_PAGE) {
   const total = list?.length ?? 0;
   const pages = Math.max(1, Math.ceil(total / perPage));
 
-  useEffect(() => { setPage(1); }, [resetKey]);
-  useEffect(() => { if (page > pages) setPage(pages); }, [pages, page]);
+  useEffect(() => {
+    setPage(1);
+  }, [resetKey]);
+  useEffect(() => {
+    if (page > pages) setPage(pages);
+  }, [pages, page]);
 
   function turn(to) {
     setPage(to);
     const el = anchorRef.current;
     if (el) {
       const top = el.getBoundingClientRect().top + window.scrollY - 140;
-      if (window.scrollY > top) window.scrollTo({ top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      if (window.scrollY > top)
+        window.scrollTo({
+          top,
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        });
     }
   }
 
-  const goTo = (index) => { if (index >= 0) setPage(Math.floor(index / perPage) + 1); };
+  const goTo = (index) => {
+    if (index >= 0) setPage(Math.floor(index / perPage) + 1);
+  };
   const from = (page - 1) * perPage;
   const items = list ? list.slice(from, from + perPage) : list;
   return { items, from, page, pages, total, turn, goTo, anchorRef };
@@ -51,19 +61,47 @@ export default function Pager({ page, pages, turn, total, summary = false }) {
   if (pages <= 1) return null;
   return (
     <nav className="pager" aria-label={t('Pages')}>
-      {summary && <span className="pager-summary">{t('Page :a of :b', { a: page, b: pages })}{total != null && <> · {total}</>}</span>}
+      {summary && (
+        <span className="pager-summary">
+          {t('Page :a of :b', { a: page, b: pages })}
+          {total != null && <> · {total}</>}
+        </span>
+      )}
       <div className="pager-pages">
-        <button type="button" className="pager-step" onClick={() => turn(page - 1)} disabled={page === 1} aria-label={t('Previous page')}>
+        <button
+          type="button"
+          className="pager-step"
+          onClick={() => turn(page - 1)}
+          disabled={page === 1}
+          aria-label={t('Previous page')}
+        >
           <i className="bi bi-arrow-left" aria-hidden="true"></i>
         </button>
-        {pageNumbers(page, pages).map((n, i) => (n === '…'
-          ? <span key={'gap' + i} className="pager-gap" aria-hidden="true">…</span>
-          : (
-            <button key={n} type="button" className={'pager-num' + (n === page ? ' on' : '')} aria-current={n === page ? 'page' : undefined} onClick={() => turn(n)} aria-label={t('Page :n', { n })}>
+        {pageNumbers(page, pages).map((n, i) =>
+          n === '…' ? (
+            <span key={'gap' + i} className="pager-gap" aria-hidden="true">
+              …
+            </span>
+          ) : (
+            <button
+              key={n}
+              type="button"
+              className={'pager-num' + (n === page ? ' on' : '')}
+              aria-current={n === page ? 'page' : undefined}
+              onClick={() => turn(n)}
+              aria-label={t('Page :n', { n })}
+            >
               {n}
             </button>
-          )))}
-        <button type="button" className="pager-step" onClick={() => turn(page + 1)} disabled={page === pages} aria-label={t('Next page')}>
+          ),
+        )}
+        <button
+          type="button"
+          className="pager-step"
+          onClick={() => turn(page + 1)}
+          disabled={page === pages}
+          aria-label={t('Next page')}
+        >
           <i className="bi bi-arrow-right" aria-hidden="true"></i>
         </button>
       </div>

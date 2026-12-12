@@ -61,7 +61,7 @@ export default function GiftPill() {
       const r = box.getBoundingClientRect();
       setSummaryShown(r.top < window.innerHeight && r.bottom > 0);
     }
-    const late = setTimeout(check, 1200);   // once the products and the summary are drawn
+    const late = setTimeout(check, 1200); // once the products and the summary are drawn
     window.addEventListener('scroll', check, { passive: true });
     window.addEventListener('resize', check);
     return () => {
@@ -72,12 +72,21 @@ export default function GiftPill() {
   }, [pathname]);
 
   if (!cart || (!cart.basket && !cart.ready_made)) return null;
-  const pieces = cart.ready_made ? 1 : cart.count;   // a ready-made package is one piece
+  const pieces = cart.ready_made ? 1 : cart.count; // a ready-made package is one piece
   if (HAS_SUMMARY.includes(pathname)) {
     if (summaryShown) return null;
     return (
-      <button type="button" className="gift-pill" onClick={() => document.querySelector('.summary-col')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
-        <i className="bi bi-basket2"></i><span>{t('Your gift')}</span><b>{pieces}</b><em><Money value={cart.total} /></em>
+      <button
+        type="button"
+        className="gift-pill"
+        onClick={() => document.querySelector('.summary-col')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+      >
+        <i className="bi bi-basket2"></i>
+        <span>{t('Your gift')}</span>
+        <b>{pieces}</b>
+        <em>
+          <Money value={cart.total} />
+        </em>
       </button>
     );
   }
@@ -86,14 +95,31 @@ export default function GiftPill() {
   return (
     <>
       <button type="button" className="gift-pill" ref={pillRef} onClick={() => setOpen(true)} aria-haspopup="dialog">
-        <i className="bi bi-basket2"></i><span>{t('Your gift')}</span><b>{pieces}</b><em><Money value={cart.total} /></em>
+        <i className="bi bi-basket2"></i>
+        <span>{t('Your gift')}</span>
+        <b>{pieces}</b>
+        <em>
+          <Money value={cart.total} />
+        </em>
       </button>
       {open && (
         <div className="side-drawer" role="dialog" aria-label={t('Your gift')}>
           <div className="modal-backdrop" onClick={() => setOpen(false)}></div>
           <aside className="side-drawer-box">
-            <button type="button" className="icon-btn modal-close" onClick={() => setOpen(false)} aria-label={t('Close')}><i className="bi bi-x-lg"></i></button>
-            <GiftSummary next={next} nextLabel={nextLabel} showErrors={false} style={{ position: 'static', border: 0, padding: 0 }} />
+            <button
+              type="button"
+              className="icon-btn modal-close"
+              onClick={() => setOpen(false)}
+              aria-label={t('Close')}
+            >
+              <i className="bi bi-x-lg"></i>
+            </button>
+            <GiftSummary
+              next={next}
+              nextLabel={nextLabel}
+              showErrors={false}
+              style={{ position: 'static', border: 0, padding: 0 }}
+            />
           </aside>
         </div>
       )}
