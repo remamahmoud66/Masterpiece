@@ -28,125 +28,137 @@ class OrderService
         $summary = $this->cart->summary();
 
         if (! empty($summary['errors'])) {
-            throw ValidationException::withMessages(['cart' => $summary['errors'][0]]);
+            $this->refuse($summary['errors'][0]);
         }
 
-        $order = DB::transaction(function () use ($user, $delivery, $paymentMethod, $cart, $summary) {
-            // A ready-made package is its own whole order: one piece from its own stock, nothing else.
-            if ($summary['ready_made']) {
-                return $this->placePackage($user, $delivery, $paymentMethod, $cart, $summary);
-            }
-
-            $basket = Basket::whereKey($cart['basket_id'])->lockForUpdate()->firstOrFail();
-            if (! $basket->is_active || $basket->stock < 1) {
-                throw ValidationException::withMessages(['cart' => __('The basket you chose just sold out.')]);
-            }
-
-            $products = Product::whereIn('id', array_keys($cart['items']))->lockForUpdate()->get()->keyBy('id');
-            foreach ($cart['items'] as $productId => $quantity) {
-                $product = $products->get($productId);
-                if (! $product || ! $product->is_active || $product->stock < $quantity) {
-                    throw ValidationException::withMessages([
-                        'cart' => __(':name is no longer available in this quantity.', ['name' => $product?->localized('name') ?? '#' . $productId]),
-                    ]);
-                }
-            }
-
-            // The prices shown to the customer were read before the rows were locked. If the team changed a price in
-            // between, stop here: the customer reviews the new total instead of being charged something they never saw.
-            $shown = collect($summary['items'])->keyBy('id');
-            $changed = (float) $basket->price !== (float) ($summary['basket']['price'] ?? $basket->price);
-            foreach ($products as $product) {
-                $changed = $changed || ! $shown->has($product->id) || (float) $product->price !== (float) $shown[$product->id]['price'];
-            }
-            // the card design is read again under the lock too: hidden meanwhile = refused, new price = review again
-            if (! empty($cart['card']['card_design_id'])) {
-                $design = CardDesign::whereKey($cart['card']['card_design_id'])->lockForUpdate()->first();
-                if (! $design || ! $design->is_active) {
-                    throw ValidationException::withMessages(['cart' => __('The card you chose is no longer available. Please choose another.')]);
-                }
-                $changed = $changed || (float) $design->price !== (float) $summary['card_price'];
-            }
-            if ($changed) {
-                throw ValidationException::withMessages(['cart' => __('A price in your basket has just changed. Please review the total and confirm again.')]);
-            }
-
-            $order = Order::create([
-                'reference' => $this->newReference(),
-                'user_id' => $user->id,
-                'basket_id' => $basket->id,
-                'basket_name' => $basket->name,
-                'basket_price' => $basket->price,
-                'products_total' => $summary['products_total'],
-                'card_price' => $summary['card_price'],
-                'delivery_fee' => $summary['delivery_fee'],
-                'total' => $summary['total'],
-            ] + $this->deliveryFields($delivery, $paymentMethod));
-
-            foreach ($cart['items'] as $productId => $quantity) {
-                $product = $products->get($productId);
-                $order->items()->create([
-                    'product_id' => $product->id,
-                    'product_name' => $product->name,
-                    'unit_price' => $product->price,
-                    'quantity' => $quantity,
-                    'line_total' => round($product->price * $quantity, 3),
-                ]);
-                $product->decrement('stock', $quantity);
-            }
-
-            $basket->decrement('stock');
-            $this->attachCard($order, $cart);
-
-            return $order;
-        });
+        $order = DB::transaction(fn () => $summary['ready_made']
+            ? $this->placePackage($user, $delivery, $paymentMethod, $cart, $summary)
+            : $this->placeBuiltBasket($user, $delivery, $paymentMethod, $cart, $summary));
 
         $this->cart->clear();
 
         return $order;
     }
 
-    /** A ready-made package: checked and counted under a lock, its contents kept on the order as they were. */
-    private function placePackage(User $user, array $delivery, string $paymentMethod, array $cart, array $summary): Order
+    /** A basket the customer filled: basket, products and card checked and counted under a lock. */
+    private function placeBuiltBasket(User $user, array $delivery, string $paymentMethod, array $cart, array $summary): Order
     {
-        $rm = ReadyMadeBasket::whereKey($summary['ready_made']['id'])->lockForUpdate()->first();
-        if (! $rm || ! $rm->is_active) {
-            throw ValidationException::withMessages(['cart' => __('This ready-made gift is no longer available.')]);
-        }
-        if ($rm->stock < 1) {
-            throw ValidationException::withMessages(['cart' => __('This gift is sold out at the moment.')]);
+        $basket = Basket::whereKey($cart['basket_id'])->lockForUpdate()->firstOrFail();
+        if (! $basket->is_active || $basket->stock < 1) {
+            $this->refuse(__('The basket you chose just sold out.'));
         }
 
-        $changed = (float) $rm->price !== (float) $summary['ready_made']['price'];
-        if (! empty($cart['card']['card_design_id'])) {
-            $design = CardDesign::whereKey($cart['card']['card_design_id'])->lockForUpdate()->first();
-            if (! $design || ! $design->is_active) {
-                throw ValidationException::withMessages(['cart' => __('The card you chose is no longer available. Please choose another.')]);
+        $products = Product::whereIn('id', array_keys($cart['items']))->lockForUpdate()->get()->keyBy('id');
+        foreach ($cart['items'] as $productId => $quantity) {
+            $product = $products->get($productId);
+            if (! $product || ! $product->is_active || $product->stock < $quantity) {
+                $this->refuse(__(':name is no longer available in this quantity.', [
+                    'name' => $product?->localized('name') ?? '#' . $productId,
+                ]));
             }
-            $changed = $changed || (float) $design->price !== (float) $summary['card_price'];
         }
+
+        // The prices shown to the customer were read before the rows were locked. If the team changed a price in
+        // between, stop here: the customer reviews the new total instead of being charged something they never saw.
+        $shown = collect($summary['items'])->keyBy('id');
+        $changed = (float) $basket->price !== (float) ($summary['basket']['price'] ?? $basket->price);
+        foreach ($products as $product) {
+            $changed = $changed || ! $shown->has($product->id) || (float) $product->price !== (float) $shown[$product->id]['price'];
+        }
+        $changed = $this->cardPriceChanged($cart, $summary) || $changed;
         if ($changed) {
-            throw ValidationException::withMessages(['cart' => __('A price in your basket has just changed. Please review the total and confirm again.')]);
+            $this->refuse(__('A price in your basket has just changed. Please review the total and confirm again.'));
+        }
+
+        $order = Order::create([
+            'reference' => $this->newReference(),
+            'user_id' => $user->id,
+            'basket_id' => $basket->id,
+            'basket_name' => $basket->name,
+            'basket_price' => $basket->price,
+            'products_total' => $summary['products_total'],
+            'card_price' => $summary['card_price'],
+            'delivery_fee' => $summary['delivery_fee'],
+            'total' => $summary['total'],
+        ] + $this->deliveryFields($delivery, $paymentMethod));
+
+        foreach ($cart['items'] as $productId => $quantity) {
+            $product = $products->get($productId);
+            $order->items()->create([
+                'product_id' => $product->id,
+                'product_name' => $product->name,
+                'unit_price' => $product->price,
+                'quantity' => $quantity,
+                'line_total' => round($product->price * $quantity, 3),
+            ]);
+            $product->decrement('stock', $quantity);
+        }
+
+        $basket->decrement('stock');
+        $this->attachCard($order, $cart);
+
+        return $order;
+    }
+
+    /** A ready-made package is its own whole order: one piece from its own stock, its contents kept as they were. */
+    private function placePackage(User $user, array $delivery, string $paymentMethod, array $cart, array $summary): Order
+    {
+        $readyMade = ReadyMadeBasket::whereKey($summary['ready_made']['id'])->lockForUpdate()->first();
+        if (! $readyMade || ! $readyMade->is_active) {
+            $this->refuse(__('This ready-made gift is no longer available.'));
+        }
+        if ($readyMade->stock < 1) {
+            $this->refuse(__('This gift is sold out at the moment.'));
+        }
+
+        $changed = (float) $readyMade->price !== (float) $summary['ready_made']['price'];
+        $changed = $this->cardPriceChanged($cart, $summary) || $changed;
+        if ($changed) {
+            $this->refuse(__('A price in your basket has just changed. Please review the total and confirm again.'));
         }
 
         $order = Order::create([
             'reference' => $this->newReference(),
             'user_id' => $user->id,
             'basket_id' => null,
-            'ready_made_basket_id' => $rm->id,
-            'ready_made_contents' => $rm->contents ?? [],
-            'basket_name' => $rm->name,
-            'basket_price' => $rm->price,
+            'ready_made_basket_id' => $readyMade->id,
+            'ready_made_contents' => $readyMade->contents ?? [],
+            'basket_name' => $readyMade->name,
+            'basket_price' => $readyMade->price,
             'products_total' => 0,
             'card_price' => $summary['card_price'],
             'delivery_fee' => $summary['delivery_fee'],
             'total' => $summary['total'],
         ] + $this->deliveryFields($delivery, $paymentMethod));
 
-        $rm->decrement('stock');
+        $readyMade->decrement('stock');
         $this->attachCard($order, $cart);
 
         return $order;
+    }
+
+    /**
+     * A template card is read again under the lock: hidden meanwhile = refused,
+     * a new price = true (the customer reviews the total again). A designed card has no row to check.
+     */
+    private function cardPriceChanged(array $cart, array $summary): bool
+    {
+        if (empty($cart['card']['card_design_id'])) {
+            return false;
+        }
+
+        $design = CardDesign::whereKey($cart['card']['card_design_id'])->lockForUpdate()->first();
+        if (! $design || ! $design->is_active) {
+            $this->refuse(__('The card you chose is no longer available. Please choose another.'));
+        }
+
+        return (float) $design->price !== (float) $summary['card_price'];
+    }
+
+    /** Stop the order with a message the checkout page shows above the button. */
+    private function refuse(string $message): never
+    {
+        throw ValidationException::withMessages(['cart' => $message]);
     }
 
     /** Where, when and how it is paid (the same for a built basket and a package). */

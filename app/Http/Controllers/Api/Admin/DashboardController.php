@@ -14,8 +14,10 @@ use App\Models\Product;
 use App\Models\ReadyMadeBasket;
 use App\Models\User;
 use App\Services\CardDesignerService;
+use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 /**
  * All dashboard numbers come from the real tables, with Eloquent + collections.
@@ -33,47 +35,23 @@ class DashboardController extends Controller
         $orders = Order::where('created_at', '>=', $from)->get();
         $previous = Order::whereBetween('created_at', [$prevFrom, $from])->get();
 
-        // a sale: not cancelled, and a card order only once its money arrived (an unpaid one may still be released)
-        $sale = fn ($o) => $o->status !== 'cancelled' && ($o->payment_method !== 'card' || $o->payment_status === 'paid');
-        $valid = $orders->filter($sale);
-        $prevValid = $previous->filter($sale);
+        $valid = $orders->filter(fn ($o) => $this->isSale($o));
+        $prevValid = $previous->filter(fn ($o) => $this->isSale($o));
 
         $revenue = (float) $valid->sum('total');
         $prevRevenue = (float) $prevValid->sum('total');
 
-        // Revenue per day, including days with no orders.
-        $byDay = $valid->groupBy(fn ($o) => $o->created_at->toDateString());
-        $trend = collect(CarbonPeriod::create($from, today()))->map(fn ($day) => [
-            'date' => $day->toDateString(),
-            'revenue' => round((float) ($byDay[$day->toDateString()] ?? collect())->sum('total'), 3),
-            'orders' => ($byDay[$day->toDateString()] ?? collect())->count(),
-        ])->values();
-
-        $itemRows = OrderItem::with('product')->whereIn('order_id', $valid->pluck('id'))->get();
-        $topProducts = $itemRows->groupBy('product_id')->map(fn ($rows) => [
-            'name' => $rows->first()->product?->localized('name') ?? $rows->first()->product_name,
-            'quantity' => (int) $rows->sum('quantity'),
-            'revenue' => round((float) $rows->sum('line_total'), 3),
-        ])->sortByDesc('quantity')->take(5)->values();
-
-        $valid->load('basket', 'readyMadeBasket');
-        // a built basket counts under its basket, a ready-made package under its own name
-        $topBaskets = $valid->groupBy(fn ($o) => $o->basket_id ? 'b' . $o->basket_id : 'r' . $o->ready_made_basket_id)->map(fn ($rows) => [
-            'name' => ($rows->first()->basket ?? $rows->first()->readyMadeBasket)?->localized('name') ?? $rows->first()->basket_name,
-            'orders' => $rows->count(),
-        ])->sortByDesc('orders')->take(5)->values();
-
-        $readyMadeShare = $valid->count() ? round($valid->whereNotNull('ready_made_basket_id')->count() / $valid->count() * 100) : 0;
-
-        $cardsWithDelivery = OrderCard::whereHas('order', fn ($q) => $q->where('status', 'delivered')->where('created_at', '>=', $from))->get();
-        $qrOpenRate = $cardsWithDelivery->count() ? round($cardsWithDelivery->whereNotNull('opened_at')->count() / $cardsWithDelivery->count() * 100) : 0;
+        $deliveredCards = OrderCard::whereHas('order', fn ($q) => $q->where('status', 'delivered')->where('created_at', '>=', $from))->get();
 
         return response()->json([
             'days' => $days,
             'kpis' => [
                 'revenue' => $this->kpi($revenue, $prevRevenue),
                 'orders' => $this->kpi($valid->count(), $prevValid->count()),
-                'average' => $this->kpi($valid->count() ? $revenue / $valid->count() : 0, $prevValid->count() ? $prevRevenue / $prevValid->count() : 0),
+                'average' => $this->kpi(
+                    $valid->count() ? $revenue / $valid->count() : 0,
+                    $prevValid->count() ? $prevRevenue / $prevValid->count() : 0
+                ),
                 'customers' => $this->kpi(
                     User::where('role', 'customer')->where('created_at', '>=', $from)->count(),
                     User::where('role', 'customer')->whereBetween('created_at', [$prevFrom, $from])->count()
@@ -83,26 +61,92 @@ class DashboardController extends Controller
                 'customers' => User::where('role', 'customer')->count(),
                 'products' => Product::where('is_active', true)->count(),
                 'baskets' => Basket::where('is_active', true)->count(),
-                'cancel_rate' => $orders->count() ? round($orders->where('status', 'cancelled')->count() / $orders->count() * 100) : 0,
-                'ready_made_share' => $readyMadeShare,
-                'qr_open_rate' => $qrOpenRate,
-                'card_payment_share' => $valid->count() ? round($valid->where('payment_method', 'card')->count() / $valid->count() * 100) : 0,
+                'cancel_rate' => $this->percent($orders->where('status', 'cancelled')->count(), $orders->count()),
+                'ready_made_share' => $this->percent($valid->whereNotNull('ready_made_basket_id')->count(), $valid->count()),
+                'qr_open_rate' => $this->percent($deliveredCards->whereNotNull('opened_at')->count(), $deliveredCards->count()),
+                'card_payment_share' => $this->percent($valid->where('payment_method', 'card')->count(), $valid->count()),
             ],
-            'trend' => $trend,
+            'trend' => $this->dailyTrend($valid, $from),
             'statuses' => collect(Order::STATUSES)->mapWithKeys(fn ($s) => [$s => $orders->where('status', $s)->count()]),
-            'top_products' => $topProducts,
-            'top_baskets' => $topBaskets,
+            'top_products' => $this->topProducts($valid),
+            'top_baskets' => $this->topBaskets($valid),
             'cities' => $valid->groupBy('city')->map->count()->sortDesc()->take(6),
-            'recent' => Order::with('user')->latest()->take(8)->get()->map(fn ($o) => [
-                'id' => $o->id,
-                'reference' => $o->reference,
-                'customer' => $o->user->name,
-                'total' => (float) $o->total,
-                'status' => $o->status,
-                'delivery_date' => $o->delivery_date?->toDateString(),
-                'created_at' => $o->created_at->diffForHumans(),
-            ]),
+            'recent' => $this->recentOrders(),
         ]);
+    }
+
+    /** A sale: not cancelled, and a card order only once its money arrived (an unpaid one may still be released). */
+    private function isSale(Order $order): bool
+    {
+        return $order->status !== 'cancelled' && ($order->payment_method !== 'card' || $order->payment_status === 'paid');
+    }
+
+    /** Revenue and order count per day, including days with no orders. */
+    private function dailyTrend(Collection $sales, Carbon $from): Collection
+    {
+        $byDay = $sales->groupBy(fn ($o) => $o->created_at->toDateString());
+
+        return collect(CarbonPeriod::create($from, today()))->map(function ($day) use ($byDay) {
+            $ofDay = $byDay[$day->toDateString()] ?? collect();
+
+            return [
+                'date' => $day->toDateString(),
+                'revenue' => round((float) $ofDay->sum('total'), 3),
+                'orders' => $ofDay->count(),
+            ];
+        })->values();
+    }
+
+    /** The five products sold most (by pieces). */
+    private function topProducts(Collection $sales): Collection
+    {
+        return OrderItem::with('product')
+            ->whereIn('order_id', $sales->pluck('id'))
+            ->get()
+            ->groupBy('product_id')
+            ->map(fn ($rows) => [
+                'name' => $rows->first()->product?->localized('name') ?? $rows->first()->product_name,
+                'quantity' => (int) $rows->sum('quantity'),
+                'revenue' => round((float) $rows->sum('line_total'), 3),
+            ])
+            ->sortByDesc('quantity')
+            ->take(5)
+            ->values();
+    }
+
+    /** The five most ordered gifts: a built basket counts under its basket, a ready-made package under its own name. */
+    private function topBaskets(Collection $sales): Collection
+    {
+        $sales->load('basket', 'readyMadeBasket');
+
+        return $sales
+            ->groupBy(fn ($o) => $o->basket_id ? 'b' . $o->basket_id : 'r' . $o->ready_made_basket_id)
+            ->map(fn ($rows) => [
+                'name' => ($rows->first()->basket ?? $rows->first()->readyMadeBasket)?->localized('name') ?? $rows->first()->basket_name,
+                'orders' => $rows->count(),
+            ])
+            ->sortByDesc('orders')
+            ->take(5)
+            ->values();
+    }
+
+    private function recentOrders(): Collection
+    {
+        return Order::with('user')->latest()->take(8)->get()->map(fn ($o) => [
+            'id' => $o->id,
+            'reference' => $o->reference,
+            'customer' => $o->user->name,
+            'total' => (float) $o->total,
+            'status' => $o->status,
+            'delivery_date' => $o->delivery_date?->toDateString(),
+            'created_at' => $o->created_at->diffForHumans(),
+        ]);
+    }
+
+    /** A whole-number percentage, 0 when there is nothing to divide by. */
+    private function percent(int $part, int $whole): float|int
+    {
+        return $whole ? round($part / $whole * 100) : 0;
     }
 
     /**

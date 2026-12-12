@@ -14,7 +14,8 @@ use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 /**
- * The fixes from the QA audit (documentation/QA-REPORT.md): each test proves one of them stays fixed.
+ * Guards around orders, sign-in and the admin: a double submit, a hidden card or gift in the cart,
+ * the price charged for a card, a suspended account, and the page security headers.
  */
 class OrderGuardsTest extends TestCase
 {
@@ -43,7 +44,7 @@ class OrderGuardsTest extends TestCase
         return Order::where('reference', $reference)->first();
     }
 
-    // QA-SEC-01: placing an order is locked per session, so a double submit cannot make two orders
+    // placing an order is locked per session, so a double submit cannot make two orders
     public function test_placing_an_order_runs_one_request_at_a_time_per_session(): void
     {
         $route = Route::getRoutes()->match(request()->create('/api/orders', 'POST'));
@@ -52,7 +53,7 @@ class OrderGuardsTest extends TestCase
         $this->assertSame(10, $route->waitsFor());
     }
 
-    // QA-SEC-01: the second submit of the same cart finds it empty and is refused
+    // the second submit of the same cart finds it empty and is refused
     public function test_the_same_cart_cannot_be_ordered_twice(): void
     {
         $this->placeCashOrder();
@@ -67,7 +68,7 @@ class OrderGuardsTest extends TestCase
         $this->assertSame($count, Order::count());
     }
 
-    // QA-BL-01: a cancelled cash order was never paid, it did not "fail"
+    // a cancelled cash order was never paid, it did not "fail"
     public function test_a_cancelled_cash_order_stays_unpaid(): void
     {
         $order = $this->placeCashOrder();
@@ -78,7 +79,7 @@ class OrderGuardsTest extends TestCase
         $this->assertSame('unpaid', $order->fresh()->payment_status);
     }
 
-    // QA-SEC-02: a wrong password gets the same answer, suspended or not
+    // a wrong password gets the same answer, suspended or not
     public function test_a_suspended_account_is_only_named_to_someone_with_the_password(): void
     {
         $this->customer()->update(['status' => 'suspended']);
@@ -101,7 +102,7 @@ class OrderGuardsTest extends TestCase
         $this->postJson('/login', ['email' => 'nobody@example.test', 'password' => 'whatever1'])->assertStatus(422);
     }
 
-    // QA-API-01: an admin cannot suspend another admin (the list shows no switch for admins)
+    // an admin cannot suspend another admin (the list shows no switch for admins)
     public function test_an_admin_cannot_suspend_another_admin(): void
     {
         $admin = User::where('email', 'admin@salla.jo')->first();
@@ -115,7 +116,7 @@ class OrderGuardsTest extends TestCase
         $this->assertSame('suspended', $this->customer()->fresh()->status);
     }
 
-    // QA-UX-01: a wrong upload names "photo", not "images.0"
+    // a wrong upload names "photo", not "images.0"
     public function test_a_wrong_upload_names_the_photo(): void
     {
         $admin = User::where('email', 'admin@salla.jo')->first();
@@ -153,7 +154,7 @@ class OrderGuardsTest extends TestCase
         return $this->postJson('/api/orders', self::DELIVERY + ['delivery_date' => today()->addDays(2)->toDateString()]);
     }
 
-    // QA-BL-02: a card hidden after it went into the cart is not ordered
+    // a card hidden after it went into the cart is not ordered
     public function test_a_hidden_card_design_cannot_be_ordered(): void
     {
         $design = $this->cartWithCard();
@@ -164,7 +165,7 @@ class OrderGuardsTest extends TestCase
         $this->assertSame($count, Order::count());
     }
 
-    // QA-BL-02: a deleted card is not quietly charged at the AI card price
+    // a deleted card is not quietly charged at the AI card price
     public function test_a_deleted_card_design_cannot_be_ordered(): void
     {
         $design = $this->cartWithCard();
@@ -174,7 +175,7 @@ class OrderGuardsTest extends TestCase
         $this->order()->assertStatus(422);
     }
 
-    // QA-BL-02: the card is charged the price it has when the order is placed
+    // the card is charged the price it has when the order is placed
     public function test_the_order_keeps_the_card_price_shown(): void
     {
         $design = $this->cartWithCard();
@@ -183,7 +184,7 @@ class OrderGuardsTest extends TestCase
         $this->assertEquals((float) $design->price, (float) Order::where('reference', $reference)->value('card_price'));
     }
 
-    // QA-BL-03: a ready-made gift hidden after it went into the cart is not ordered
+    // a ready-made gift hidden after it went into the cart is not ordered
     public function test_a_hidden_ready_made_gift_cannot_be_ordered(): void
     {
         $this->actingAs($this->customer());
@@ -196,7 +197,7 @@ class OrderGuardsTest extends TestCase
         $this->assertSame($count, Order::count());
     }
 
-    // QA-SEC-03: a Content-Security-Policy runs only Salla's own scripts and the inline ones with this page's nonce
+    // a Content-Security-Policy runs only Salla's own scripts and the inline ones with this page's nonce
     public function test_pages_send_a_content_security_policy_with_a_nonce(): void
     {
         $response = $this->get('/')->assertOk();

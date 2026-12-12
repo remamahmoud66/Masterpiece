@@ -23,9 +23,8 @@ use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
- * The medium findings of the QA review (round 6):
- * F) AI calls cannot tie up the server, G) one account cannot be guessed from many machines,
- * H) "we have your order" e-mail, sent after the answer, I) uploads cannot fill the disk, K) lighter pages.
+ * Limits and e-mails: AI calls cannot tie up the server, one account cannot be guessed from many machines,
+ * the "we have your order" e-mail is sent after the answer, uploads cannot fill the disk, and pages stay light.
  * Gemini is never called for real: Http::fake answers in its place.
  */
 class RateLimitsAndEmailsTest extends TestCase

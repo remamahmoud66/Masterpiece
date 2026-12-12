@@ -9,7 +9,7 @@ use Illuminate\Routing\Middleware\ThrottleRequests;
 use Tests\TestCase;
 
 /**
- * Two-step sign-in for the team (QA-SEC-04): the password alone no longer opens an admin account that turned it on.
+ * Two-step sign-in for the team: the password alone no longer opens an admin account that turned it on.
  */
 class TwoFactorTest extends TestCase
 {

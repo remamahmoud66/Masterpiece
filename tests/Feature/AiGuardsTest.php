@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 /**
- * Round 10, the AI review (every AI feature tried live first, then fixed):
+ * The AI features give useful, safe answers:
  * - the gift assistant reads the right budget, and repairs / tops up a nearly-right AI basket instead of throwing it away
  * - the card designer finds the drawing before an Arabic comma, and keeps the message readable
  * - the admin advice shows only real sentences and is not asked again for the same numbers

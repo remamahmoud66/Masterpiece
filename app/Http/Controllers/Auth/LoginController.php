@@ -42,7 +42,7 @@ class LoginController extends Controller
         ]);
 
         // Two locks, 15 minutes each (counted for every e-mail typed, even unknown ones, so nothing reveals which accounts exist):
-        // - this account from this address: 10 wrong tries. A stranger who types wrong passwords locks only himself,
+        // - this account from this address: 10 wrong tries. A stranger who types wrong passwords locks only themselves,
         //   the real owner on his own phone/computer still signs in.
         // - this account from everywhere: 50 wrong tries, so guessing from many machines still stops.
         $email = sha1(mb_strtolower($credentials['email']));

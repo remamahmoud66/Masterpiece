@@ -7,7 +7,7 @@ use Carbon\Carbon;
 use Tests\TestCase;
 
 /**
- * Round 9, reading every text of the site: the words must be right in both languages.
+ * Every text of the site must be right in both languages:
  * - numbers take the right form (Arabic: 1 / 2–10 / 11+, English: 1 / many)
  * - a new order does not tell the customer "received" (تم الاستلام reads as "delivered")
  * - Arabic text uses the Arabic comma and full day names

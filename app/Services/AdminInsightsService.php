@@ -48,7 +48,10 @@ class AdminInsightsService
             ->whereBetween('delivery_date', [$from->toDateString(), $to->toDateString()])
             ->get()
             ->groupBy(fn ($o) => $o->basket_id ? 'b' . $o->basket_id : 'r' . $o->ready_made_basket_id)
-            ->map(fn ($rows) => ['basket' => ($rows->first()->basket ?? $rows->first()->readyMadeBasket)?->localized('name') ?? $rows->first()->basket_name, 'quantity' => $rows->count()])
+            ->map(fn ($rows) => [
+                'basket' => ($rows->first()->basket ?? $rows->first()->readyMadeBasket)?->localized('name') ?? $rows->first()->basket_name,
+                'quantity' => $rows->count(),
+            ])
             ->values();
 
         // Sales speed of the last 30 days -> how many days the stock will last.
@@ -133,23 +136,8 @@ class AdminInsightsService
     public function basketIdeas(): array
     {
         $orders = Order::with('items')->where('status', '!=', 'cancelled')->get();
-        // product sets that already exist as ready-made gifts (on or draft): an idea must be new
-        // (a package lists its contents by name: matched back to the shop's products to compare)
-        $byName = Product::withTrashed()->pluck('id', 'name');
-        $existing = ReadyMadeBasket::all()->map(fn ($set) => collect($set->contents ?? [])->map(fn ($c) => $byName[$c['name'] ?? ''] ?? null)->filter()->unique()->sort()->values()->all());
-
-        // Count how often each pair of products is bought together.
-        $pairs = [];
-        foreach ($orders as $order) {
-            $ids = $order->items->pluck('product_id')->unique()->sort()->values()->all();
-            for ($i = 0; $i < count($ids); $i++) {
-                for ($j = $i + 1; $j < count($ids); $j++) {
-                    $key = $ids[$i] . '-' . $ids[$j];
-                    $pairs[$key] = ($pairs[$key] ?? 0) + 1;
-                }
-            }
-        }
-        arsort($pairs);
+        $existing = $this->readyMadeProductSets();
+        $pairs = $this->pairsBoughtTogether($orders);
 
         // only what a customer can buy today: products switched off or sold out never become an idea
         $products = Product::with('category')->where('is_active', true)->where('stock', '>', 0)->get()->keyBy('id');
@@ -202,32 +190,75 @@ class AdminInsightsService
         }
 
         if ($ideas) {
-            // both languages are asked for: a draft made from the idea fills the English AND the Arabic fields of the shop
-            $names = $this->narrate(
-                'You name morning gift baskets for a premium Jordanian gift shop. For each idea, in the same order, give: '
-                . 'an elegant English name (max 4 words), an Arabic name (max 4 words), a one-sentence English description '
-                . 'and the same sentence in warm, simple Arabic, each naming only the products in that idea. '
-                . 'Return JSON {"ideas": [{"name": "", "name_ar": "", "description": "", "description_ar": ""}]}. Ideas: ',
-                $ideas,
-                fn () => null,
-                'ideas'
-            );
-
-            $text = fn ($value, int $max) => is_string($value) && trim($value) !== '' ? mb_substr(trim(strip_tags($value)), 0, $max) : null;
-            foreach ($ideas as $index => &$idea) {
-                $named = is_array($names) && is_array($names[$index] ?? null) ? $names[$index] : [];
-                $first = $products[$idea['items'][0]['id']];
-                $why = fn () => trans_choice('Customers bought these together :count time — offer them as one gift.|Customers bought these together :count times — offer them as one gift.', $idea['times_bought_together']);
-                $idea['name'] = $text($named['name'] ?? null, 120) ?? "The {$first->name} Set";
-                $idea['name_ar'] = $text($named['name_ar'] ?? null, 120) ?? 'مجموعة ' . ($first->name_ar ?: $first->name);
-                $idea['description_en'] = $text($named['description'] ?? null, 1000) ?? $this->inLocale('en', $why);
-                $idea['description_ar'] = $text($named['description_ar'] ?? null, 1000) ?? $this->inLocale('ar', $why);
-                $idea['description'] = app()->getLocale() === 'ar' ? $idea['description_ar'] : $idea['description_en'];   // shown on the card
-            }
-            unset($idea);
+            $ideas = $this->nameIdeas($ideas, $products);
         }
 
         return ['ideas' => $ideas, 'orders_analysed' => $orders->count()];
+    }
+
+    /**
+     * Product sets that already exist as ready-made gifts (on or draft), so an idea is always new.
+     * A package lists its contents by name, so each name is matched back to the shop's product id.
+     */
+    private function readyMadeProductSets(): Collection
+    {
+        $idByName = Product::withTrashed()->pluck('id', 'name');
+
+        return ReadyMadeBasket::all()->map(fn ($set) => collect($set->contents ?? [])
+            ->map(fn ($content) => $idByName[$content['name'] ?? ''] ?? null)
+            ->filter()
+            ->unique()
+            ->sort()
+            ->values()
+            ->all());
+    }
+
+    /** How often each pair of products was bought in the same order: ['3-17' => 5, …], most frequent first. */
+    private function pairsBoughtTogether(Collection $orders): array
+    {
+        $pairs = [];
+        foreach ($orders as $order) {
+            $ids = $order->items->pluck('product_id')->unique()->sort()->values()->all();
+            for ($i = 0; $i < count($ids); $i++) {
+                for ($j = $i + 1; $j < count($ids); $j++) {
+                    $key = $ids[$i] . '-' . $ids[$j];
+                    $pairs[$key] = ($pairs[$key] ?? 0) + 1;
+                }
+            }
+        }
+        arsort($pairs);
+
+        return $pairs;
+    }
+
+    /** Give each idea an English and an Arabic name and description (from the AI, or plain words when it is off). */
+    private function nameIdeas(array $ideas, Collection $products): array
+    {
+        // both languages are asked for: a draft made from the idea fills the English AND the Arabic fields of the shop
+        $names = $this->narrate(
+            'You name morning gift baskets for a premium Jordanian gift shop. For each idea, in the same order, give: '
+            . 'an elegant English name (max 4 words), an Arabic name (max 4 words), a one-sentence English description '
+            . 'and the same sentence in warm, simple Arabic, each naming only the products in that idea. '
+            . 'Return JSON {"ideas": [{"name": "", "name_ar": "", "description": "", "description_ar": ""}]}. Ideas: ',
+            $ideas,
+            fn () => null,
+            'ideas'
+        );
+
+        $text = fn ($value, int $max) => is_string($value) && trim($value) !== '' ? mb_substr(trim(strip_tags($value)), 0, $max) : null;
+        foreach ($ideas as $index => &$idea) {
+            $named = is_array($names) && is_array($names[$index] ?? null) ? $names[$index] : [];
+            $first = $products[$idea['items'][0]['id']];
+            $why = fn () => trans_choice('Customers bought these together :count time — offer them as one gift.|Customers bought these together :count times — offer them as one gift.', $idea['times_bought_together']);
+            $idea['name'] = $text($named['name'] ?? null, 120) ?? "The {$first->name} Set";
+            $idea['name_ar'] = $text($named['name_ar'] ?? null, 120) ?? 'مجموعة ' . ($first->name_ar ?: $first->name);
+            $idea['description_en'] = $text($named['description'] ?? null, 1000) ?? $this->inLocale('en', $why);
+            $idea['description_ar'] = $text($named['description_ar'] ?? null, 1000) ?? $this->inLocale('ar', $why);
+            $idea['description'] = app()->getLocale() === 'ar' ? $idea['description_ar'] : $idea['description_en'];   // shown on the card
+        }
+        unset($idea);
+
+        return $ideas;
     }
 
     private function bestCompanion(array $ids, array $pairs, Collection $products): ?int

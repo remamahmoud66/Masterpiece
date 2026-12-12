@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Mail\PackedPhotoMail;
 use App\Models\Order;
+use App\Models\OrderCard;
 use App\Services\OrderService;
 use App\Services\StripeService;
 use App\Support\SendMail;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -22,22 +24,7 @@ class OrderController extends Controller
             'date' => 'nullable|date',
         ]);
 
-        $query = Order::with('user')->withSum('items as pieces', 'quantity');
-
-        if ($request->filled('status')) {
-            $query->where('status', $request->input('status'));
-        }
-        if ($request->filled('date')) {
-            $query->whereDate('delivery_date', $request->input('date'));
-        }
-        if ($request->filled('search')) {
-            $term = '%' . $request->input('search') . '%';
-            $query->where(fn ($q) => $q->where('reference', 'like', $term)
-                ->orWhere('recipient_name', 'like', $term)
-                ->orWhereHas('user', fn ($u) => $u->where('name', 'like', $term)->orWhere('email', 'like', $term)));
-        }
-
-        $orders = $query->latest()->paginate(20)->withQueryString();   // 20 a page, like every admin list
+        $orders = $this->filtered($request)->latest()->paginate(20)->withQueryString();   // 20 a page, like every admin list
 
         return response()->json([
             'data' => collect($orders->items())->map(fn (Order $o) => [
@@ -79,12 +66,21 @@ class OrderController extends Controller
             'status' => $order->status,
             'next' => Order::TRANSITIONS[$order->status],
             'created_at' => $order->created_at->format('Y-m-d H:i'),
-            'customer' => ['name' => $order->user->name, 'email' => $order->user->email, 'phone' => $order->user->phone],
+            'customer' => [
+                'name' => $order->user->name,
+                'email' => $order->user->email,
+                'phone' => $order->user->phone,
+            ],
             'basket' => $order->basket_name,
             'ready_made' => $order->readyMadeBasket?->name,
             'is_package' => (bool) $order->isPackage(),
             'contents' => $order->packageContents(),
-            'items' => $order->items->map(fn ($i) => ['name' => $i->product_name, 'quantity' => $i->quantity, 'unit_price' => (float) $i->unit_price, 'line_total' => (float) $i->line_total]),
+            'items' => $order->items->map(fn ($i) => [
+                'name' => $i->product_name,
+                'quantity' => $i->quantity,
+                'unit_price' => (float) $i->unit_price,
+                'line_total' => (float) $i->line_total,
+            ]),
             'basket_price' => (float) $order->basket_price,
             'products_total' => (float) $order->products_total,
             'card_price' => (float) $order->card_price,
@@ -108,16 +104,7 @@ class OrderController extends Controller
                 'latitude' => $order->latitude ? (float) $order->latitude : null,
                 'longitude' => $order->longitude ? (float) $order->longitude : null,
             ],
-            'card' => $order->card ? [
-                'name' => $order->card->cardDesign?->name ?? 'AI designed card',
-                'message' => $order->card->message,
-                'sender_name' => $order->card->sender_name,
-                'qr_url' => $order->card->publicUrl(),
-                'views' => $order->card->views,
-                'opened_at' => $order->card->opened_at?->format('Y-m-d H:i'),
-                'voice' => $order->card->voiceUrl(),
-                'reply' => $order->card->replied_at ? ['name' => $order->card->reply_name, 'message' => $order->card->reply_message, 'at' => $order->card->replied_at->format('Y-m-d H:i')] : null,
-            ] : null,
+            'card' => $order->card ? $this->cardDetails($order->card) : null,
             'packed_photo' => $order->packedPhotoUrl(),
             'packed_at' => $order->packed_at?->format('Y-m-d H:i'),
         ]]);
@@ -197,5 +184,44 @@ class OrderController extends Controller
         }
 
         return response()->json(['message' => __('Order updated.'), 'status' => $order->fresh()->status, 'next' => Order::TRANSITIONS[$order->fresh()->status]]);
+    }
+
+    /** The orders list with the admin's filters: status, delivery day, and a search over reference, recipient and customer. */
+    private function filtered(Request $request): Builder
+    {
+        $query = Order::with('user')->withSum('items as pieces', 'quantity');
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->input('status'));
+        }
+        if ($request->filled('date')) {
+            $query->whereDate('delivery_date', $request->input('date'));
+        }
+        if ($request->filled('search')) {
+            $term = '%' . $request->input('search') . '%';
+            $query->where(fn ($q) => $q->where('reference', 'like', $term)
+                ->orWhere('recipient_name', 'like', $term)
+                ->orWhereHas('user', fn ($u) => $u->where('name', 'like', $term)->orWhere('email', 'like', $term)));
+        }
+
+        return $query;
+    }
+
+    private function cardDetails(OrderCard $card): array
+    {
+        return [
+            'name' => $card->cardDesign?->name ?? 'AI designed card',
+            'message' => $card->message,
+            'sender_name' => $card->sender_name,
+            'qr_url' => $card->publicUrl(),
+            'views' => $card->views,
+            'opened_at' => $card->opened_at?->format('Y-m-d H:i'),
+            'voice' => $card->voiceUrl(),
+            'reply' => $card->replied_at ? [
+                'name' => $card->reply_name,
+                'message' => $card->reply_message,
+                'at' => $card->replied_at->format('Y-m-d H:i'),
+            ] : null,
+        ];
     }
 }

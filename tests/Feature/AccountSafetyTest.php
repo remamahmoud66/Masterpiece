@@ -11,9 +11,9 @@ use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 /**
- * Round 11, from the outside pre-launch review (each one tried, then fixed):
+ * Account safety:
  * 1. changing the e-mail in the profile no longer keeps it "proven" (the way around the Google pre-hijacking fix)
- * 2. a stranger typing wrong passwords locks only himself, not the real owner
+ * 2. a stranger typing wrong passwords locks only themselves, not the real owner
  * 3. the language switch never sends the visitor to another site
  * 4. dashboard revenue counts a card order only once it is paid
  */

@@ -211,38 +211,8 @@ class OrderController extends Controller
                     'quantity' => $item->quantity,
                     'line_total' => (float) $item->line_total,
                 ]),
-                'card' => $order->card ? [
-                    'name' => $order->card->cardDesign?->localized('name') ?? __('AI designed card'),
-                    'image' => $order->card->cardDesign?->coverUrl(),
-                    'source' => $order->card->source,
-                    'message' => $order->card->message,
-                    'sender_name' => $order->card->sender_name,
-                    'design' => $order->card->design ?? $order->card->cardDesign?->design,
-                    'drawing' => $order->card->drawingUrl(),
-                    'qr_url' => $order->card->publicUrl(),
-                    'views' => $order->card->views,
-                    'opened_at' => $order->card->opened_at?->translatedFormat(__('j M, H:i')),
-                    'voice' => $order->card->voiceUrl(),
-                    'reply' => $order->card->replied_at ? [
-                        'name' => $order->card->reply_name ?: $order->recipient_name,
-                        'message' => $order->card->reply_message,
-                        'at' => $order->card->replied_at->translatedFormat(__('j M, H:i')),
-                    ] : null,
-                ] : null,
-                'delivery' => [
-                    'mode' => $order->delivery_mode,
-                    'awaiting_recipient' => $order->awaitingRecipient(),
-                    'recipient_url' => $order->recipientUrl(),
-                    'whatsapp_url' => $order->recipientUrl()
-                        ? 'https://wa.me/962' . substr($order->recipient_phone, 1) . '?text=' . rawurlencode(__(':sender sent you a gift 🎁 Choose where and when you would like it: :url', ['sender' => strtok($order->user->name, ' '), 'url' => $order->recipientUrl()]))
-                        : null,
-                    'recipient_name' => $order->recipient_name,
-                    'recipient_phone' => $order->recipient_phone,
-                    'address' => $order->fullAddress(),
-                    'notes' => $order->address_notes,
-                    'latitude' => $order->latitude ? (float) $order->latitude : null,
-                    'longitude' => $order->longitude ? (float) $order->longitude : null,
-                ],
+                'card' => $order->card ? $this->presentCard($order) : null,
+                'delivery' => $this->presentDelivery($order),
                 'packed_photo' => $order->packedPhotoUrl(),
                 'packed_at' => $order->packed_at?->translatedFormat(__('j M, H:i')),
                 // the gift's journey on the order page: when each stage happened
@@ -254,5 +224,64 @@ class OrderController extends Controller
         }
 
         return $data;
+    }
+
+    private function presentCard(Order $order): array
+    {
+        $card = $order->card;
+
+        return [
+            'name' => $card->cardDesign?->localized('name') ?? __('AI designed card'),
+            'image' => $card->cardDesign?->coverUrl(),
+            'source' => $card->source,
+            'message' => $card->message,
+            'sender_name' => $card->sender_name,
+            'design' => $card->design ?? $card->cardDesign?->design,
+            'drawing' => $card->drawingUrl(),
+            'qr_url' => $card->publicUrl(),
+            'views' => $card->views,
+            'opened_at' => $card->opened_at?->translatedFormat(__('j M, H:i')),
+            'voice' => $card->voiceUrl(),
+            'reply' => $card->replied_at ? [
+                'name' => $card->reply_name ?: $order->recipient_name,
+                'message' => $card->reply_message,
+                'at' => $card->replied_at->translatedFormat(__('j M, H:i')),
+            ] : null,
+        ];
+    }
+
+    private function presentDelivery(Order $order): array
+    {
+        return [
+            'mode' => $order->delivery_mode,
+            'awaiting_recipient' => $order->awaitingRecipient(),
+            'recipient_url' => $order->recipientUrl(),
+            'whatsapp_url' => $this->recipientWhatsappLink($order),
+            'recipient_name' => $order->recipient_name,
+            'recipient_phone' => $order->recipient_phone,
+            'address' => $order->fullAddress(),
+            'notes' => $order->address_notes,
+            'latitude' => $order->latitude ? (float) $order->latitude : null,
+            'longitude' => $order->longitude ? (float) $order->longitude : null,
+        ];
+    }
+
+    /**
+     * "Let them choose": a WhatsApp message the sender can forward to the recipient with their private link.
+     * The phone is stored as 07XXXXXXXX; WhatsApp wants 9627XXXXXXXX.
+     */
+    private function recipientWhatsappLink(Order $order): ?string
+    {
+        $link = $order->recipientUrl();
+        if (! $link) {
+            return null;
+        }
+
+        $message = __(':sender sent you a gift 🎁 Choose where and when you would like it: :url', [
+            'sender' => strtok($order->user->name, ' '),
+            'url' => $link,
+        ]);
+
+        return 'https://wa.me/962' . substr($order->recipient_phone, 1) . '?text=' . rawurlencode($message);
     }
 }

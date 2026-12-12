@@ -17,9 +17,8 @@ use Laravel\Socialite\Two\User as GoogleUser;
 use Tests\TestCase;
 
 /**
- * The launch blockers found by the QA review (round 5):
- * A) taking over an account through Google, B/E) paying a cancelled order, unpaid card orders moving on,
- * C) a ready-made gift with a deleted product, D) the demo admin on a server that is not a developer's machine.
+ * Card payments and the risks around them: taking over an account through Google, paying a cancelled order,
+ * unpaid card orders moving on, a ready-made gift with a deleted product, and the demo admin on a live server.
  * Stripe is never called for real: Http::fake answers in its place.
  */
 class CardPaymentTest extends TestCase
