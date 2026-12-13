@@ -105,7 +105,7 @@ After editing `.env` run `php artisan config:clear`.
 
 ## Scanning the QR from a phone during the demo
 
-The QR opens `APP_URL/card/{token}`. Put the laptop and phone on the same Wi-Fi, set `APP_URL=http://<laptop-IP>:8000` and run `php artisan serve --host=0.0.0.0`.
+The QR opens `PUBLIC_URL/card/{token}` (`APP_URL` when `PUBLIC_URL` is empty). Put the laptop and phone on the same Wi-Fi, find the laptop's address with `ipconfig`, set `PUBLIC_URL=http://<laptop-IP>:8000`, run `php artisan config:clear` and `php artisan serve --host=0.0.0.0 --port=8000`, and allow PHP through the Windows firewall the first time. The address changes with every network; if the room's Wi-Fi keeps devices apart, use the phone's hotspot.
 
 ## Stripe webhook (required on the live site)
 
