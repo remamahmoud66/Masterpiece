@@ -4,7 +4,7 @@
 
 ## Result in one line
 
-All checks pass: **208 PHP tests (1,370 assertions), 15 React tests, lint, code format, production build, `npm audit` 0**. The audit found **4 security issues and 8 smaller ones**. All are fixed, each with a test or a live check, and logged in `QA-REPORT.md` rows 141–146.
+All checks pass: **212 PHP tests (1,419 assertions), 15 React tests, 18 browser tests (Playwright, desktop and phone), lint, code format, production build, `npm audit` 0**. Lighthouse on the list pages (desktop): performance 96–98, accessibility, best practices and SEO 100. The audit found **4 security issues and 8 smaller ones**. All are fixed, each with a test or a live check, and logged in `QA-REPORT.md` rows 141–146.
 
 ## What was found and fixed
 
