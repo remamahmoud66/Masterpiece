@@ -3,11 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Shop\CartCardRequest;
+use App\Http\Requests\Shop\LoadCartRequest;
 use App\Models\Basket;
 use App\Models\CardDesign;
 use App\Models\Product;
 use App\Models\ReadyMadeBasket;
-use App\Services\CardDesignerService;
 use App\Services\CartService;
 use App\Support\SvgDrawing;
 use Illuminate\Http\Request;
@@ -62,14 +63,9 @@ class CartController extends Controller
     }
 
     // Load a basket suggested by the AI assistant: {basket_id, items: [{id, quantity}]}
-    public function load(Request $request)
+    public function load(LoadCartRequest $request)
     {
-        $data = $request->validate([
-            'basket_id' => 'required|integer|exists:baskets,id',
-            'items' => 'required|array|max:20',
-            'items.*.id' => 'required|integer|exists:products,id',
-            'items.*.quantity' => 'required|integer|min:1|max:10',
-        ]);
+        $data = $request->validated();
 
         $card = $this->cart->get()['card'];
         $this->cart->clear();
@@ -90,26 +86,9 @@ class CartController extends Controller
      * Template card: card_design_id + message + optional handwriting (PNG data URL).
      * AI card: source=ai + design (from /api/cards/ai-design).
      */
-    public function card(Request $request)
+    public function card(CartCardRequest $request)
     {
-        $data = $request->validate([
-            'source' => 'required|in:template,ai',
-            'card_design_id' => 'required_if:source,template|nullable|integer|exists:card_designs,id',
-            'sender_name' => 'nullable|string|max:80',
-            'message' => 'nullable|string|max:400',
-            'drawing' => 'nullable|string|max:3000000',
-            'design' => 'required_if:source,ai|nullable|array',
-            'design.paper' => ['nullable', 'string', 'regex:/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/'],   // a real colour only: it is written into the SVG
-            'design.ink' => ['nullable', 'string', 'regex:/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/'],   // a real colour only: it is written into the SVG
-            'design.accent' => ['nullable', 'string', 'regex:/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/'],   // a real colour only: it is written into the SVG
-            'design.motif' => 'nullable|in:custom,' . implode(',', CardDesignerService::MOTIFS),
-            'design.drawing' => 'nullable|string|max:40000',
-            'design.border' => 'nullable|in:' . implode(',', CardDesignerService::BORDERS),
-            'design.layout' => 'nullable|in:' . implode(',', CardDesignerService::LAYOUTS),
-            'design.pattern' => 'nullable|in:' . implode(',', CardDesignerService::PATTERNS),
-            'design.font' => 'nullable|in:' . implode(',', CardDesignerService::FONTS),
-            'design.headline' => 'nullable|string|max:40',
-        ]);
+        $data = $request->validated();
 
         if (empty($data['message']) && empty($data['drawing'])) {
             return response()->json(['message' => __('Write a message or draw on the card first.'),

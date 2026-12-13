@@ -140,7 +140,26 @@ class CardDesignerService
         $voice = $arabic ? 'Arabic: warm, simple spoken Jordanian Arabic (not formal Arabic), written by the sender to one person'
                          : 'English: warm and simple, written by the sender to one person';
 
-        $prompt = "You are the art director and illustrator of a premium gift shop. Design an animated greeting card.\n"
+        $prompt = $this->prompt($description, $message, $voice);
+
+        $started = microtime(true);
+        $answer = $this->gemini->json($prompt, 0.7, config('services.gemini.drawing_models', []), 15);
+        if (! $answer) {
+            return null;
+        }
+        $answer = $this->redrawIfBroken($answer, $description, $started);
+
+        $design = $this->clean($answer);
+        if ($design['headline'] === '') {   // a card always has its short wish on top
+            $design['headline'] = self::HEADLINES[$design['motif']][$arabic ? 1 : 0] ?? ($arabic ? 'إلك' : 'For You');
+        }
+
+        return $design;
+    }
+
+    private function prompt(string $description, ?string $message, string $voice): string
+    {
+        return "You are the art director and illustrator of a premium gift shop. Design an animated greeting card.\n"
             . "Customer description (may be Arabic or English): \"{$description}\"\n"
             . ($message ? "Message the customer wants on the card: \"{$message}\"\n" : "Write a short warm message (max 22 words) in {$voice}.\n")
             . "Headline and message language: {$voice}.\n"
@@ -164,15 +183,12 @@ class CardDesignerService
             . ', "headline": "max 3 words, same language as the customer", "message": "the card message"}. '
             . 'Follow the colours and occasion the customer asked for; keep the paper light and calm unless they asked for a dark card, so the drawing stands out. '
             . 'Never write the name of the object as the headline instead of drawing it: the drawing shows it, the headline is a short warm wish.';
+    }
 
-        $started = microtime(true);
-        $answer = $this->gemini->json($prompt, 0.7, config('services.gemini.drawing_models', []), 15);
-        if (! $answer) {
-            return null;
-        }
-
-        // The AI chose to draw the subject but the drawing was unusable: ask once more, for the drawing alone —
-        // only when the first answer came quickly, so the customer never waits much more than ~25 seconds in all.
+    // The AI chose to draw the subject but the drawing was unusable: ask once more, for the drawing alone —
+    // only when the first answer came quickly, so the customer never waits much more than ~25 seconds in all.
+    private function redrawIfBroken(array $answer, string $description, float $started): array
+    {
         if (($answer['motif'] ?? '') === 'custom' && ! SvgDrawing::clean($answer['drawing'] ?? null)
             && microtime(true) - $started < 10) {
             $subject = is_string($answer['subject'] ?? null) ? $answer['subject'] : $description;
@@ -188,12 +204,7 @@ class CardDesignerService
             $answer['drawing'] = $retry['drawing'] ?? null;
         }
 
-        $design = $this->clean($answer);
-        if ($design['headline'] === '') {   // a card always has its short wish on top
-            $design['headline'] = self::HEADLINES[$design['motif']][$arabic ? 1 : 0] ?? ($arabic ? 'إلك' : 'For You');
-        }
-
-        return $design;
+        return $answer;
     }
 
     private function byRules(string $description): array

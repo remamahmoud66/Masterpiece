@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers\Api\Admin\Concerns;
 
+use App\Http\Requests\Admin\CatalogueRequest;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 
 // Saves uploaded photos (field "images[]") for any model that uses HasImages.
 trait SavesImages
 {
-    protected const IMAGE_RULES = 'image|mimes:jpg,jpeg,png,webp|max:4096';
+    protected const IMAGE_RULES = CatalogueRequest::IMAGE_RULES;
 
     protected function saveImages(Model $model, Request $request, string $folder): void
     {

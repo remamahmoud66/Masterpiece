@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Api\Admin\Concerns\SavesImages;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\BasketRequest;
 use App\Models\Basket;
 use App\Support\Search;
 use Illuminate\Http\Request;
@@ -32,9 +33,9 @@ class BasketController extends Controller
         return response()->json(['data' => $this->present($basket->load('images', 'type'))]);
     }
 
-    public function store(Request $request)
+    public function store(BasketRequest $request)
     {
-        $data = $this->validated($request);
+        $data = $request->toSave();
         $data['slug'] = Str::slug($data['name']) . '-' . Str::lower(Str::random(4));
 
         $basket = Basket::create($data);
@@ -43,9 +44,9 @@ class BasketController extends Controller
         return response()->json(['data' => $this->present($basket->load('images', 'type')), 'message' => __('Basket added.')], 201);
     }
 
-    public function update(Request $request, Basket $basket)
+    public function update(BasketRequest $request, Basket $basket)
     {
-        $basket->update($this->validated($request));
+        $basket->update($request->toSave());
         $this->saveImages($basket, $request, 'baskets');
 
         return response()->json(['data' => $this->present($basket->load('images', 'type')), 'message' => __('Basket saved.')]);
@@ -57,30 +58,6 @@ class BasketController extends Controller
         $basket->delete();
 
         return response()->json(['message' => __('Basket deleted.')]);
-    }
-
-    private function validated(Request $request): array
-    {
-        $data = $request->validate([
-            'basket_type_id' => 'required|exists:basket_types,id',
-            'name' => 'required|string|max:120',
-            'name_ar' => 'required|string|max:120',
-            'description' => 'nullable|string|max:1000',
-            'description_ar' => 'nullable|string|max:1000',
-            'size' => 'required|in:small,medium,large',
-            'color' => 'required|string|max:40',
-            'min_items' => 'required|integer|min:1|max:50',
-            'max_items' => 'required|integer|gte:min_items|max:50',
-            'price' => 'required|numeric|min:0|max:999',
-            'stock' => 'required|integer|min:0|max:10000',
-            'is_active' => 'nullable|boolean',
-            'images' => 'nullable|array|max:8',
-            'images.*' => self::IMAGE_RULES,
-        ]);
-        unset($data['images']);
-        $data['is_active'] = $request->boolean('is_active');
-
-        return $data;
     }
 
     private function present(Basket $basket): array

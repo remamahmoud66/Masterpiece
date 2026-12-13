@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Shop\PlaceOrderRequest;
 use App\Mail\OrderPlacedMail;
 use App\Models\Order;
 use App\Models\Product;
@@ -11,7 +12,6 @@ use App\Services\OrderService;
 use App\Services\StripeService;
 use App\Support\SendMail;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class OrderController extends Controller
 {
@@ -39,28 +39,9 @@ class OrderController extends Controller
     }
 
     // POST /api/orders  -> creates the order from the session cart
-    public function store(Request $request, StripeService $stripe)
+    public function store(PlaceOrderRequest $request, StripeService $stripe)
     {
-        $data = $request->validate([
-            'recipient_name' => 'required|string|max:120',
-            'recipient_phone' => ['required', 'regex:/^07[789]\d{7}$/'],
-            'delivery_mode' => 'nullable|in:address,recipient',
-            // "Let them choose": the recipient fills the address and the day from a private link.
-            'city' => 'required_unless:delivery_mode,recipient|nullable|in:' . implode(',', config('salla.cities')),
-            'area' => 'required_unless:delivery_mode,recipient|nullable|string|max:100',
-            // the street is needed only when the place is not pinned on the map (the pin tells the driver more than a street name)
-            'street' => [Rule::requiredIf(fn () => $request->input('delivery_mode') !== 'recipient' && ! $request->filled('latitude')), 'nullable', 'string', 'max:120'],
-            'building' => 'required_unless:delivery_mode,recipient|nullable|string|max:30',
-            'floor' => 'nullable|string|max:20',
-            'address_notes' => 'nullable|string|max:500',
-            'latitude' => 'nullable|numeric|between:29,33.5',   // inside Jordan
-            'longitude' => 'nullable|numeric|between:34.8,39.5',
-            'delivery_date' => 'required_unless:delivery_mode,recipient|nullable|date|after_or_equal:' . today()->addDays(config('salla.min_delivery_days'))->toDateString()
-                . '|before_or_equal:' . today()->addDays(config('salla.max_delivery_days'))->toDateString(),
-            'payment_method' => 'required|in:cash,card',
-        ], [
-            'recipient_phone.regex' => __('Enter a Jordanian mobile number like 0791234567.'),
-        ]);
+        $data = $request->validated();
 
         if ($data['payment_method'] === 'card' && ! $stripe->isEnabled()) {
             return response()->json(['message' => __('Online payment is not available right now.')], 422);

@@ -3,9 +3,8 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Shop\RegisterRequest;
 use App\Models\User;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rules\Password;
 
 class RegisterController extends Controller
 {
@@ -15,16 +14,9 @@ class RegisterController extends Controller
         return view('spa');
     }
 
-    public function register(Request $request)
+    public function register(RegisterRequest $request)
     {
-        $data = $request->validate([
-            'name' => 'required|string|max:80',
-            'email' => 'required|email|max:120|unique:users,email',
-            'phone' => ['required', 'regex:/^07[789]\d{7}$/'],
-            'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
-        ], [
-            'phone.regex' => __('Enter a Jordanian mobile number like 0791234567.'),
-        ]);
+        $data = $request->validated();
 
         // role is NOT taken from the form: every new account is a customer.
         $user = User::create([

@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Api\Admin\Concerns\SavesImages;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ProductRequest;
 use App\Models\Product;
 use App\Support\Search;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
 {
@@ -43,9 +43,9 @@ class ProductController extends Controller
         return response()->json(['data' => $this->present($product)]);
     }
 
-    public function store(Request $request)
+    public function store(ProductRequest $request)
     {
-        $data = $this->validated($request);
+        $data = $request->toSave();
         $data['slug'] = $this->uniqueSlug($data['name']);
 
         $product = Product::create($data);
@@ -54,9 +54,9 @@ class ProductController extends Controller
         return response()->json(['data' => $this->present($product->load('images', 'category')), 'message' => __('Product added.')], 201);
     }
 
-    public function update(Request $request, Product $product)
+    public function update(ProductRequest $request, Product $product)
     {
-        $data = $this->validated($request, $product);
+        $data = $request->toSave();
         $product->update($data);
         $this->saveImages($product, $request, 'products');
 
@@ -70,28 +70,6 @@ class ProductController extends Controller
         $product->delete();
 
         return response()->json(['message' => __('Product deleted.')]);
-    }
-
-    private function validated(Request $request, ?Product $product = null): array
-    {
-        $data = $request->validate([
-            'category_id' => 'required|exists:categories,id',
-            'name' => ['required', 'string', 'max:120', Rule::unique('products', 'name')->ignore($product?->id)],
-            'name_ar' => 'required|string|max:120',
-            'description' => 'nullable|string|max:1000',
-            'description_ar' => 'nullable|string|max:1000',
-            'price' => 'required|numeric|min:0.1|max:999',
-            'stock' => 'required|integer|min:0|max:10000',
-            'sort_order' => 'nullable|integer|min:0|max:999',
-            'is_active' => 'nullable|boolean',
-            'images' => 'nullable|array|max:8',
-            'images.*' => self::IMAGE_RULES,
-        ]);
-        unset($data['images']);
-        $data['is_active'] = $request->boolean('is_active');
-        $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
-
-        return $data;
     }
 
     private function uniqueSlug(string $name): string

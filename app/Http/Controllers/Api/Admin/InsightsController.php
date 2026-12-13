@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\IdeaBasketRequest;
 use App\Models\Product;
 use App\Models\ReadyMadeBasket;
 use App\Services\AdminInsightsService;
@@ -32,17 +33,9 @@ class InsightsController extends Controller
     }
 
     // One click: turn an idea into a ready-made basket (saved OFF so the admin can review it).
-    public function createFromIdea(Request $request)
+    public function createFromIdea(IdeaBasketRequest $request)
     {
-        $data = $request->validate([
-            'name' => 'required|string|max:120',
-            'name_ar' => 'required|string|max:120',
-            'description' => 'nullable|string|max:1000',
-            'description_ar' => 'nullable|string|max:1000',
-            'price' => 'required|numeric|min:0.5|max:999',
-            'product_ids' => 'required|array|min:1|max:10',
-            'product_ids.*' => 'integer|exists:products,id',
-        ]);
+        $data = $request->validated();
 
         // the idea's products, written out as the package's contents (a package is not linked to the shop's products)
         $products = Product::whereIn('id', $data['product_ids'])->get();

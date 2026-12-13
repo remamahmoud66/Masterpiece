@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ReadyMadeBasket;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
@@ -33,53 +34,10 @@ class AdminInsightsService
         $from = today()->addDay();
         $to = today()->addDays($days);
 
-        // Pieces needed for orders that will be delivered in the next days.
-        $upcoming = OrderItem::with('product')
-            ->whereHas('order', fn ($q) => $q->whereIn('status', self::ACTIVE)
-                ->whereBetween('delivery_date', [$from->toDateString(), $to->toDateString()]))
-            ->get();
-
-        $prep = $upcoming->groupBy('product_id')->map(fn (Collection $rows) => [
-            'product' => $rows->first()->product?->localized('name') ?? $rows->first()->product_name,
-            'quantity' => (int) $rows->sum('quantity'),
-        ])->sortByDesc('quantity')->values();
-
-        $basketsNeeded = Order::with('basket', 'readyMadeBasket')->whereIn('status', self::ACTIVE)
-            ->whereBetween('delivery_date', [$from->toDateString(), $to->toDateString()])
-            ->get()
-            ->groupBy(fn ($o) => $o->basket_id ? 'b' . $o->basket_id : 'r' . $o->ready_made_basket_id)
-            ->map(fn ($rows) => [
-                'basket' => ($rows->first()->basket ?? $rows->first()->readyMadeBasket)?->localized('name') ?? $rows->first()->basket_name,
-                'quantity' => $rows->count(),
-            ])
-            ->values();
-
-        // Sales speed of the last 30 days -> how many days the stock will last.
-        $sold = OrderItem::whereHas('order', fn ($q) => $q->where('status', '!=', 'cancelled')
-            ->where('created_at', '>=', now()->subDays(30)))
-            ->get()
-            ->groupBy('product_id')
-            ->map(fn ($rows) => (int) $rows->sum('quantity'));
-
-        $restock = Product::where('is_active', true)->get()->map(function (Product $product) use ($sold) {
-            $perDay = ($sold[$product->id] ?? 0) / 30;
-            $daysLeft = $perDay > 0 ? (int) floor($product->stock / $perDay) : null;
-
-            return [
-                'id' => $product->id,
-                'product' => $product->localized('name'),
-                'stock' => $product->stock,
-                'sold_30_days' => $sold[$product->id] ?? 0,
-                'days_left' => $daysLeft,
-                // Order enough for the next 14 days.
-                'suggested_order' => $perDay > 0 ? max(0, (int) ceil($perDay * 14) - $product->stock) : 0,
-            ];
-        })->filter(fn ($row) => $row['stock'] <= 5 || ($row['days_left'] !== null && $row['days_left'] <= 10))
-            ->sortBy(fn ($row) => $row['days_left'] ?? 999)
-            ->values();
-
-        $lowBaskets = Basket::where('is_active', true)->where('stock', '<=', 3)->get()
-            ->map(fn ($b) => ['id' => $b->id, 'name' => $b->localized('name'), 'stock' => $b->stock]);
+        $prep = $this->piecesToPrepare($from, $to);
+        $basketsNeeded = $this->basketsToPrepare($from, $to);
+        $restock = $this->runningLow();
+        $lowBaskets = $this->basketsRunningLow();
 
         $data = [
             'period' => $from->isSameDay($to)   // "6 Dec 2026" or "6 Dec – 8 Dec 2026" in the admin's language (an arrow points the wrong way in Arabic)
@@ -103,6 +61,66 @@ class AdminInsightsService
         );
 
         return $data;
+    }
+
+    // Pieces needed for orders that will be delivered in the next days.
+    private function piecesToPrepare(Carbon $from, Carbon $to): Collection
+    {
+        $upcoming = OrderItem::with('product')
+            ->whereHas('order', fn ($q) => $q->whereIn('status', self::ACTIVE)
+                ->whereBetween('delivery_date', [$from->toDateString(), $to->toDateString()]))
+            ->get();
+
+        return $upcoming->groupBy('product_id')->map(fn (Collection $rows) => [
+            'product' => $rows->first()->product?->localized('name') ?? $rows->first()->product_name,
+            'quantity' => (int) $rows->sum('quantity'),
+        ])->sortByDesc('quantity')->values();
+    }
+
+    private function basketsToPrepare(Carbon $from, Carbon $to): Collection
+    {
+        return Order::with('basket', 'readyMadeBasket')->whereIn('status', self::ACTIVE)
+            ->whereBetween('delivery_date', [$from->toDateString(), $to->toDateString()])
+            ->get()
+            ->groupBy(fn ($o) => $o->basket_id ? 'b' . $o->basket_id : 'r' . $o->ready_made_basket_id)
+            ->map(fn ($rows) => [
+                'basket' => ($rows->first()->basket ?? $rows->first()->readyMadeBasket)?->localized('name') ?? $rows->first()->basket_name,
+                'quantity' => $rows->count(),
+            ])
+            ->values();
+    }
+
+    // Sales speed of the last 30 days -> how many days the stock will last.
+    private function runningLow(): Collection
+    {
+        $sold = OrderItem::whereHas('order', fn ($q) => $q->where('status', '!=', 'cancelled')
+            ->where('created_at', '>=', now()->subDays(30)))
+            ->get()
+            ->groupBy('product_id')
+            ->map(fn ($rows) => (int) $rows->sum('quantity'));
+
+        return Product::where('is_active', true)->get()->map(function (Product $product) use ($sold) {
+            $perDay = ($sold[$product->id] ?? 0) / 30;
+            $daysLeft = $perDay > 0 ? (int) floor($product->stock / $perDay) : null;
+
+            return [
+                'id' => $product->id,
+                'product' => $product->localized('name'),
+                'stock' => $product->stock,
+                'sold_30_days' => $sold[$product->id] ?? 0,
+                'days_left' => $daysLeft,
+                // Order enough for the next 14 days.
+                'suggested_order' => $perDay > 0 ? max(0, (int) ceil($perDay * 14) - $product->stock) : 0,
+            ];
+        })->filter(fn ($row) => $row['stock'] <= 5 || ($row['days_left'] !== null && $row['days_left'] <= 10))
+            ->sortBy(fn ($row) => $row['days_left'] ?? 999)
+            ->values();
+    }
+
+    private function basketsRunningLow(): Collection
+    {
+        return Basket::where('is_active', true)->where('stock', '<=', 3)->get()
+            ->map(fn ($b) => ['id' => $b->id, 'name' => $b->localized('name'), 'stock' => $b->stock]);
     }
 
     private function prepFallback(array $data): array
@@ -161,25 +179,11 @@ class AdminInsightsService
                 continue;   // a ready-made gift already holds all of these
             }
 
-            $items = collect($ids)->map(fn ($id) => [
-                'id' => $id,
-                'name' => $products[$id]->localized('name'),
-                'price' => (float) $products[$id]->price,
-            ]);
-            $basket = Basket::where('is_active', true)->where('stock', '>', 0)
-                ->where('min_items', '<=', count($ids))->where('max_items', '>=', count($ids))->orderBy('price')->first();
-            if (! $basket) {
-                continue;   // no basket can hold it today: the "create" button would have nothing to put it in
+            $idea = $this->idea($ids, $times, $products);
+            if (! $idea) {
+                continue;
             }
-            $separate = $items->sum('price') + (float) $basket->price;
-
-            $ideas[] = [
-                'times_bought_together' => $times,
-                'items' => $items->all(),
-                'basket' => ['id' => $basket->id, 'name' => $basket->localized('name')],
-                'separate_price' => round($separate, 3),
-                'suggested_price' => round(floor($separate * 0.92 * 2) / 2, 3), // ~8% off, rounded to 0.5
-            ];
+            $ideas[] = $idea;
 
             foreach ($ids as $id) {
                 $used[$id] = true;
@@ -194,6 +198,30 @@ class AdminInsightsService
         }
 
         return ['ideas' => $ideas, 'orders_analysed' => $orders->count()];
+    }
+
+    // The pieces in the cheapest basket that holds them, priced about 8% under buying them one by one; null when no basket can hold them.
+    private function idea(array $ids, int $times, Collection $products): ?array
+    {
+        $items = collect($ids)->map(fn ($id) => [
+            'id' => $id,
+            'name' => $products[$id]->localized('name'),
+            'price' => (float) $products[$id]->price,
+        ]);
+        $basket = Basket::where('is_active', true)->where('stock', '>', 0)
+            ->where('min_items', '<=', count($ids))->where('max_items', '>=', count($ids))->orderBy('price')->first();
+        if (! $basket) {
+            return null;   // no basket can hold it today: the "create" button would have nothing to put it in
+        }
+        $separate = $items->sum('price') + (float) $basket->price;
+
+        return [
+            'times_bought_together' => $times,
+            'items' => $items->all(),
+            'basket' => ['id' => $basket->id, 'name' => $basket->localized('name')],
+            'separate_price' => round($separate, 3),
+            'suggested_price' => round(floor($separate * 0.92 * 2) / 2, 3), // ~8% off, rounded to 0.5
+        ];
     }
 
     /**

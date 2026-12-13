@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Mail\RecipientChoseMail;
 use App\Models\Order;
+use App\Support\JordanRules;
 use App\Support\SendMail;
 use Illuminate\Http\Request;
 
@@ -30,8 +31,7 @@ class GiftRecipientController extends Controller
             'address_notes' => 'nullable|string|max:500',
             'latitude' => 'nullable|numeric|between:29,33.5',
             'longitude' => 'nullable|numeric|between:34.8,39.5',
-            'delivery_date' => 'required|date|after_or_equal:' . today()->addDays(config('salla.min_delivery_days'))->toDateString()
-                . '|before_or_equal:' . today()->addDays(config('salla.max_delivery_days'))->toDateString(),
+            'delivery_date' => 'required|' . JordanRules::deliveryWindow(),
         ]);
 
         $first = ! $order->recipient_confirmed_at;

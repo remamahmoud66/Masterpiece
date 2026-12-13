@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Shop\ProfileRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 class ProfileController extends Controller
@@ -16,21 +16,13 @@ class ProfileController extends Controller
         return response()->json(['data' => $this->present($request->user())]);
     }
 
-    public function update(Request $request)
+    public function update(ProfileRequest $request)
     {
         $user = $request->user();
 
-        $data = $request->validate([
-            'name' => 'required|string|max:80',
-            // Google accounts keep the Google email.
-            'email' => ['required', 'email', 'max:120', Rule::unique('users', 'email')->ignore($user->id)],
-            'phone' => ['nullable', 'regex:/^07[789]\d{7}$/'],
-            'city' => 'nullable|in:' . implode(',', config('salla.cities')),
-            'address' => 'nullable|string|max:255',
-        ], [
-            'phone.regex' => __('Enter a Jordanian mobile number like 0791234567.'),
-        ]);
+        $data = $request->validated();
 
+        // Google accounts keep the Google email.
         if ($user->google_id) {
             $data['email'] = $user->email;
         }

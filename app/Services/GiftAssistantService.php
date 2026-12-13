@@ -88,6 +88,27 @@ class GiftAssistantService
             return null;
         }
 
+        $answer = $this->gemini->json($this->prompt($message, $budget, $baskets, $products));
+        $chosen = $this->readAnswer($answer, $baskets, $products);
+        if (! $chosen) {
+            return null;
+        }
+        [$basket, $items] = $chosen;
+
+        $repaired = $this->fitStockAndBudget($items, $basket, $products, $budget);
+        if (array_sum($items) < max(1, $basket->min_items)) {
+            return null;
+        }
+        $this->topUp($items, $basket, $products, $budget);
+
+        // the AI's words describe its own choice: after a repair (or with no usable words) the plain sentence is used
+        $reply = is_string($answer['reply'] ?? null) ? trim(strip_tags($answer['reply'])) : '';
+
+        return ['basket_id' => $basket->id, 'items' => $items, 'reply' => $repaired || $reply === '' ? $this->plainReply() : mb_substr($reply, 0, 400)];
+    }
+
+    private function prompt(string $message, float $budget, Collection $baskets, Collection $products): string
+    {
         // names in the visitor's language, so the reply names the pieces the way the page shows them
         $catalog = [
             'baskets' => $baskets->map(fn ($b) => [
@@ -104,7 +125,7 @@ class GiftAssistantService
             ? 'Jordanian Arabic (spoken, warm, simple; talk to the customer in the masculine like the rest of the shop; no English words)'
             : 'English (warm and simple)';
 
-        $prompt = "You are the gift assistant of Salla, a Jordanian shop for morning gift baskets (breakfast, coffee, get-well).\n"
+        return "You are the gift assistant of Salla, a Jordanian shop for morning gift baskets (breakfast, coffee, get-well).\n"
             . "Customer message: \"{$message}\"\n"
             . "Budget for the gift (basket + products): {$budget} JOD. Delivery (2 JOD) is NOT part of the budget.\n"
             . "Use ONLY these items:\n" . json_encode($catalog, JSON_UNESCAPED_UNICODE) . "\n"
@@ -113,8 +134,11 @@ class GiftAssistantService
             . "Match the customer's taste, the person and the occasion; vary the pieces (repeat a product only when it makes sense). "
             . "The reply: 2 short sentences in {$language}, it may name only pieces you chose, and it never states prices, totals or delivery. "
             . 'Return JSON: {"basket_id": int, "items": [{"product_id": int, "quantity": int}], "reply": "..."}';
+    }
 
-        $answer = $this->gemini->json($prompt);
+    // The basket and the pieces the AI chose ([product id => quantity]), or null when it named something not in the shop.
+    private function readAnswer(?array $answer, Collection $baskets, Collection $products): ?array
+    {
         if (! $answer || empty($answer['basket_id']) || empty($answer['items']) || ! is_array($answer['items'])) {
             return null;
         }
@@ -133,8 +157,13 @@ class GiftAssistantService
             $items[$product->id] = ($items[$product->id] ?? 0) + max(1, (int) ($row['quantity'] ?? 1));
         }
 
-        // A nearly-right answer is repaired instead of thrown away: never more than the stock,
-        // then the most expensive pieces come out one by one until it fits the budget and the basket.
+        return [$basket, $items];
+    }
+
+    // A nearly-right answer is repaired instead of thrown away: never more than the stock,
+    // then the most expensive pieces come out one by one until it fits the budget and the basket. True when anything changed.
+    private function fitStockAndBudget(array &$items, Basket $basket, Collection $products, float $budget): bool
+    {
         $repaired = false;
         foreach ($items as $id => $quantity) {
             $stock = (int) $products->firstWhere('id', $id)->stock;
@@ -144,29 +173,24 @@ class GiftAssistantService
             }
         }
         $items = array_filter($items);
-        $total = function () use (&$items, $basket, $products) {
-            $sum = (float) $basket->price;
-            foreach ($items as $id => $quantity) {
-                $sum += (float) $products->firstWhere('id', $id)->price * $quantity;
-            }
 
-            return $sum;
-        };
-        while ($items && ($total() > $budget + 0.001 || array_sum($items) > $basket->max_items)) {
+        while ($items && ($this->total($items, $basket, $products) > $budget + 0.001 || array_sum($items) > $basket->max_items)) {
             $priciest = collect($items)->keys()->sortByDesc(fn ($id) => (float) $products->firstWhere('id', $id)->price)->first();
             $items[$priciest]--;
             $items = array_filter($items);
             $repaired = true;
         }
-        if (array_sum($items) < max(1, $basket->min_items)) {
-            return null;
-        }
 
-        // The AI often spends too little ("20 JOD" → 12.50): top up with new pieces of the same kinds it chose
-        // (coffee stays coffee; biggest that still fits first) until 80% of the budget, the basket is full, or nothing fits.
+        return $repaired;
+    }
+
+    // The AI often spends too little ("20 JOD" → 12.50): top up with new pieces of the same kinds it chose
+    // (coffee stays coffee; biggest that still fits first) until 80% of the budget, the basket is full, or nothing fits.
+    private function topUp(array &$items, Basket $basket, Collection $products, float $budget): void
+    {
         $kinds = collect(array_keys($items))->map(fn ($id) => $products->firstWhere('id', $id)->category_id)->unique()->all();
-        while ($total() < $budget * 0.8 && array_sum($items) < $basket->max_items) {
-            $room = $budget - $total();
+        while ($this->total($items, $basket, $products) < $budget * 0.8 && array_sum($items) < $basket->max_items) {
+            $room = $budget - $this->total($items, $basket, $products);
             $extra = $products->filter(fn ($p) => ! isset($items[$p->id]) && in_array($p->category_id, $kinds, true)
                     && $p->stock > 0 && (float) $p->price <= $room + 0.001)
                 ->sortByDesc(fn ($p) => (float) $p->price)
@@ -176,11 +200,16 @@ class GiftAssistantService
             }
             $items[$extra->id] = 1;
         }
+    }
 
-        // the AI's words describe its own choice: after a repair (or with no usable words) the plain sentence is used
-        $reply = is_string($answer['reply'] ?? null) ? trim(strip_tags($answer['reply'])) : '';
+    private function total(array $items, Basket $basket, Collection $products): float
+    {
+        $sum = (float) $basket->price;
+        foreach ($items as $id => $quantity) {
+            $sum += (float) $products->firstWhere('id', $id)->price * $quantity;
+        }
 
-        return ['basket_id' => $basket->id, 'items' => $items, 'reply' => $repaired || $reply === '' ? $this->plainReply() : mb_substr($reply, 0, 400)];
+        return $sum;
     }
 
     private function plainReply(): string
