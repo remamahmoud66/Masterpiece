@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import Steps from '../components/Steps.jsx';
 import GiftSummary from '../components/GiftSummary.jsx';
 import Heart from '../components/Heart.jsx';
@@ -24,6 +24,13 @@ export default function Products() {
   const [typed, setTyped] = useState('');
   const [search, setSearch] = useState('');
   const focused = useRef(false);
+  const searchBox = useRef(null);
+  const { state } = useLocation();
+
+  // the search icon in the phone bar lands here with the box ready to type in
+  useEffect(() => {
+    if (state?.search) searchBox.current?.focus();
+  }, [state]);
   const paged = usePaged(products, category + '|' + search);
 
   useEffect(() => {
@@ -128,6 +135,7 @@ export default function Products() {
           <div className="filter-search">
             <i className="bi bi-search" aria-hidden="true"></i>
             <input
+              ref={searchBox}
               type="search"
               className="input"
               value={typed}

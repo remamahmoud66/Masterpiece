@@ -828,3 +828,25 @@ small { font-size: max(11px, .83em); }                       /* "JOD" after a pr
 
 /* ---------- Not-found page ---------- */
 .btn.not-found-action { margin-top: 18px; }
+
+/* ---------- Phones and small tablets: the maison bar — the menu and the search before the name, the name in the middle,
+   the account and the bag after it; the theme and the language move inside the menu ---------- */
+.nav .nav-start, .nav .nav-phone, .nav .in-menu, .nav .nav-menu-extras { display: none; }
+@media (max-width: 900px) {
+    .nav > .container { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); column-gap: 8px; }
+    .nav .nav-start { display: flex; align-items: center; grid-column: 1; grid-row: 1; justify-self: start; }
+    .nav .brand { grid-column: 2; grid-row: 1; justify-self: center; }
+    .nav .nav-actions { grid-column: 3; grid-row: 1; justify-self: end; gap: 0; }
+    .nav .nav-toggle { margin: 0; font-size: 22px; background: none; border-radius: 0; color: var(--ink); }
+    .nav .nav-toggle:hover { color: var(--accent); }
+    .nav .nav-icon { width: 44px; height: 44px; font-size: 19px; color: var(--ink); }
+    .nav .nav-icon:hover { color: var(--accent); }
+    .nav .nav-icon b { top: 4px; inset-inline-end: 2px; }
+    .nav .nav-phone { display: inline-grid; }
+    .nav .nav-actions .in-bar { display: none; }
+    .nav .nav-menu-extras { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .nav .nav-menu-extras .in-menu { display: inline-flex; align-items: center; justify-content: flex-start; width: auto; min-width: 44px; min-height: 44px; padding: 0; color: var(--ink); font-size: 17px; }
+    .nav .nav-menu-extras .lang-switch::after { display: none; }
+    .nav.nav-over:not(.scrolled) .nav-icon { color: #fff; }
+    body:has(.cover-light) .nav.nav-over:not(.scrolled) .nav-icon { color: var(--ink); }
+}

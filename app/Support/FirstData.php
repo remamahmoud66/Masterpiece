@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Http\Controllers\Api\CatalogController;
 use App\Http\Controllers\Api\PageController;
 use Illuminate\Http\Request;
+use Illuminate\Support\HtmlString;
 
 /**
  * The first public data a list page asks for, written into the page itself (window.SALLA.preload).
@@ -56,6 +57,29 @@ class FirstData
         }
 
         return null;
+    }
+
+    // <link rel="preload"> for the list's first photo, offering the browser the same two sizes as Gallery.jsx
+    public static function preloadFirstPhoto(array $preload): HtmlString
+    {
+        $photo = self::firstPhoto($preload);
+        if (! $photo) {
+            return new HtmlString('');
+        }
+        $phone = self::phoneTwin($photo);
+        $sizes = $phone ? ' imagesrcset="' . e($phone) . ' 360w, ' . e($photo) . ' 600w" imagesizes="(max-width: 760px) 45vw, 360px"' : '';
+
+        return new HtmlString('<link rel="preload" as="image" href="' . e($photo) . '"' . $sizes . ' fetchpriority="high">');
+    }
+
+    // The 360px phone twin of a catalogue grid photo, if it exists (Gallery.jsx offers the same pair to the browser).
+    public static function phoneTwin(string $url): ?string
+    {
+        if (! preg_match('#^(.*/(images/photos/[^?]+))-sm\.webp(\?.*)?$#', $url, $m) || ! file_exists(public_path($m[2] . '-xs.webp'))) {
+            return null;
+        }
+
+        return $m[1] . '-xs.webp' . ($m[3] ?? '');
     }
 
     private static function ask(string $path, array $query): Request

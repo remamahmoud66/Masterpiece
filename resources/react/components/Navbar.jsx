@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import Logo from './Logo.jsx';
+import { useCart } from '../context/CartContext.jsx';
 import { csrf, isArabic, t } from '../lib/api.js';
 
 export default function Navbar() {
   const user = window.SALLA.user;
+  const { cart } = useCart();
+  const count = cart?.count ?? 0; // pieces in the gift being built (shown on the bag, phones)
   const { pathname } = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false); // the menu on phones
@@ -39,6 +42,14 @@ export default function Navbar() {
     setAccountOpen(false);
   }, [pathname]);
 
+  // Escape closes the phone menu
+  useEffect(() => {
+    if (!open) return;
+    const close = (e) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('keydown', close);
+    return () => document.removeEventListener('keydown', close);
+  }, [open]);
+
   // a click anywhere else closes the account menu
   useEffect(() => {
     if (!accountOpen) return;
@@ -51,8 +62,33 @@ export default function Navbar() {
 
   const classes = ['nav'];
   if (pathname === '/') classes.push('nav-over');
-  if (scrolled) classes.push('scrolled');
+  if (scrolled || open) classes.push('scrolled'); // an open menu needs the solid bar: over the cover its words are white
   if (open) classes.push('open');
+
+  const themeAndLanguage = (where) => (
+    <>
+      <button
+        type="button"
+        className={'theme-switch ' + where}
+        onClick={toggleTheme}
+        aria-pressed={dark}
+        aria-label={dark ? t('Light mode') : t('Dark mode')}
+        title={dark ? t('Light mode') : t('Dark mode')}
+      >
+        <i className={'bi ' + (dark ? 'bi-sun' : 'bi-moon')} aria-hidden="true"></i>
+      </button>
+      {/* the language is kept in the Laravel session, so this one is a real page load */}
+      <a
+        className={'lang-switch ' + where}
+        href={'/language/' + (isArabic ? 'en' : 'ar')}
+        lang={isArabic ? 'en' : 'ar'}
+        aria-label={isArabic ? 'English' : 'العربية'}
+        title={t('Language')}
+      >
+        {isArabic ? 'EN' : 'عربي'}
+      </a>
+    </>
+  );
 
   return (
     <header className={classes.join(' ')} id="nav">
@@ -62,15 +98,21 @@ export default function Navbar() {
           <span className="wordmark">{isArabic ? 'سلة' : 'Salla'}</span>
         </Link>
 
-        <button
-          className="icon-btn nav-toggle"
-          type="button"
-          onClick={() => setOpen(!open)}
-          aria-label={t('Menu')}
-          aria-expanded={open}
-        >
-          <i className="bi bi-list"></i>
-        </button>
+        {/* phones: the menu and the search before the name, the account and the bag after it */}
+        <div className="nav-start">
+          <button
+            className="icon-btn nav-toggle"
+            type="button"
+            onClick={() => setOpen(!open)}
+            aria-label={open ? t('Close') : t('Menu')}
+            aria-expanded={open}
+          >
+            <i className={'bi ' + (open ? 'bi-x-lg' : 'bi-list')} aria-hidden="true"></i>
+          </button>
+          <Link to="/products" state={{ search: true }} className="nav-icon" aria-label={t('Search…')}>
+            <i className="bi bi-search" aria-hidden="true"></i>
+          </Link>
+        </div>
 
         <nav className="nav-links">
           <NavLink to="/baskets">{t('Baskets')}</NavLink>
@@ -78,29 +120,11 @@ export default function Navbar() {
           <NavLink to="/ready-made">{t('Ready-made gifts')}</NavLink>
           <NavLink to="/cards">{t('Cards')}</NavLink>
           <NavLink to="/favorites">{t('Favorites')}</NavLink>
+          <div className="nav-menu-extras">{themeAndLanguage('in-menu')}</div>
         </nav>
 
         <div className="nav-actions">
-          <button
-            type="button"
-            className="theme-switch"
-            onClick={toggleTheme}
-            aria-pressed={dark}
-            aria-label={dark ? t('Light mode') : t('Dark mode')}
-            title={dark ? t('Light mode') : t('Dark mode')}
-          >
-            <i className={'bi ' + (dark ? 'bi-sun' : 'bi-moon')} aria-hidden="true"></i>
-          </button>
-          {/* the language is kept in the Laravel session, so this one is a real page load */}
-          <a
-            className="lang-switch"
-            href={'/language/' + (isArabic ? 'en' : 'ar')}
-            lang={isArabic ? 'en' : 'ar'}
-            aria-label={isArabic ? 'English' : 'العربية'}
-            title={t('Language')}
-          >
-            {isArabic ? 'EN' : 'عربي'}
-          </a>
+          {themeAndLanguage('in-bar')}
 
           {user ? (
             <div className={'dropdown' + (accountOpen ? ' open' : '')} ref={accountRef}>
@@ -147,14 +171,25 @@ export default function Navbar() {
             </div>
           ) : (
             <>
-              <Link to="/login" className="nav-text">
+              <Link to="/login" className="nav-text nav-hide-sm">
                 {t('Login')}
+              </Link>
+              <Link to="/login" className="nav-icon nav-phone" aria-label={t('Login')}>
+                <i className="bi bi-person" aria-hidden="true"></i>
               </Link>
               <Link to="/register" className="btn btn-sm nav-hide-sm">
                 {t('Sign up')}
               </Link>
             </>
           )}
+          <Link
+            to="/checkout"
+            className="nav-icon nav-phone nav-bag"
+            aria-label={t('Your gift') + (count ? ' (' + count + ')' : '')}
+          >
+            <i className="bi bi-bag" aria-hidden="true"></i>
+            {count > 0 && <b aria-hidden="true">{count}</b>}
+          </Link>
         </div>
       </div>
     </header>

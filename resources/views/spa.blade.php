@@ -12,10 +12,8 @@
 <html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     @include('partials.head')
-    @if ($photo = \App\Support\FirstData::firstPhoto($preload ?? []))
-        {{-- the list's first photo is the largest thing on the screen: start it with the page, not after React --}}
-        <link rel="preload" as="image" href="{{ $photo }}" fetchpriority="high">
-    @endif
+    {{-- the list's first photo is the largest thing on the screen: start it with the page, not after React --}}
+    {{ \App\Support\FirstData::preloadFirstPhoto($preload ?? []) }}
     {{-- data-seo: these describe the FIRST page only; Layout.jsx removes them when React moves to another page --}}
     <title data-seo>{{ $seo['title'] }}</title>
     <meta data-seo name="description" content="{{ $seo['description'] }}">

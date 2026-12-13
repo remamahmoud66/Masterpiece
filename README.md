@@ -89,7 +89,7 @@ npm run e2e        # Playwright: the real site in a browser (desktop + phone), o
 - **Card drawings** — 21 animated drawings (plane, car, graduation, baby, rings, music, new home, football, cake, flowers…). If the customer names something we can draw, that drawing is always used.
 ## Photos
 
-Product, basket and ready-made photos are free photos from [Unsplash](https://unsplash.com/license) (two per item), listed in `database/seeders/photos.php` and stored in `public/images/photos` as light WebP files in two sizes (`-sm.webp` for grids). To download them again: `php database/download-photos.php`. Greeting cards are original SVG designs. Admins can replace any photo from the dashboard.
+Product, basket and ready-made photos are free photos from [Unsplash](https://unsplash.com/license) (two per item), listed in `database/seeders/photos.php` and stored in `public/images/photos` as light WebP files in three sizes (`-sm.webp` 600px for grids, `-xs.webp` 360px that phones pick through `srcset`). To download them again: `php database/download-photos.php`. Greeting cards are original SVG designs. Admins can replace any photo from the dashboard.
 
 ## Optional keys (`.env`) — the site works without them
 
