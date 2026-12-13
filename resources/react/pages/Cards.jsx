@@ -143,7 +143,7 @@ export default function Cards() {
         <section ref={paged.anchorRef}>
           <div className="cards" id="cards">
             {cards === null && Array.from({ length: 6 }, (_, i) => <Skeleton key={i} minHeight={260} />)}
-            {paged.items?.map((c) => {
+            {paged.items?.map((c, i) => {
               const chosen = cart?.card?.name === c.name;
               return (
                 <article key={c.id} className={'item card-item' + (chosen ? ' selected' : '')}>
@@ -152,13 +152,13 @@ export default function Cards() {
                       <CardArt design={c.design} />
                     </div>
                   ) : (
-                    <Gallery images={c.images} alt={c.name} />
+                    <Gallery images={c.images} alt={c.name} first={i < 4} />
                   )}
                   <div className="item-body">
                     <div className="item-meta">
                       <span>{c.category}</span>
                     </div>
-                    <h3 className="item-name">{c.name}</h3>
+                    <h2 className="item-name">{c.name}</h2>
                     <div className="item-row">
                       <span className="price">
                         <Money value={c.price} />

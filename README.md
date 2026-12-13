@@ -25,7 +25,12 @@ Open http://127.0.0.1:8000. While changing the React code, `npm run dev` rebuild
 php artisan test   # Laravel: API, orders, security (in-memory database, e-mails never sent)
 npm test           # React: helpers, card rendering, components (Vitest + jsdom)
 npm run lint       # oxlint
+npm run e2e        # Playwright: the real site in a browser (desktop + phone), on its own database salla_e2e
 ```
+
+`npm run e2e` starts its own server on port 8040 and reseeds the `salla_e2e` database each run (it refuses any other database name); e-mail goes to the `array` mailer, so nothing is sent. The first time: `npx playwright install chromium` and create an empty `salla_e2e` database. `.github/workflows/ci.yml` runs every check above (plus Pint, Prettier, `composer audit`, `npm audit`) on each push once the project is on GitHub.
+
+**Form rules** live in `app/Http/Requests/` (`Admin/…`, `Shop/…`): a form with more than two fields gets its own FormRequest; one- or two-field checks stay inline in the controller.
 
 **Putting it on a live server?** Follow `documentation/HANDOVER.md`: on production the seed adds the catalogue only (no demo accounts), and the owner creates their own admin with `php artisan salla:make-admin`.
 

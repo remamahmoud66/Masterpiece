@@ -48,6 +48,14 @@ class SeoTest extends TestCase
         }
     }
 
+    public function test_the_plain_address_names_itself_as_the_page(): void
+    {
+        // the plain address is the x-default; pointing it at ?lang=en would send search engines to another hreflang page
+        $page = $this->get('/ready-made')->assertOk()->getContent();
+
+        $this->assertStringContainsString('rel="canonical" href="' . url('/ready-made') . '"', $page);
+    }
+
     public function test_the_api_answers_in_the_language_of_the_page(): void
     {
         $product = Product::where('is_active', true)->whereNotNull('name_ar')->first();

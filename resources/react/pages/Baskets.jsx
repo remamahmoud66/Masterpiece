@@ -6,7 +6,7 @@ import Heart from '../components/Heart.jsx';
 import Gallery from '../components/Gallery.jsx';
 import Money from '../components/Money.jsx';
 import Pager, { usePaged } from '../components/Pager.jsx';
-import { api, t, tc } from '../lib/api.js';
+import { api, firstData, t, tc } from '../lib/api.js';
 import { useCart } from '../context/CartContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 
@@ -26,8 +26,8 @@ export default function Baskets() {
   const { cart, change } = useCart();
   const toast = useToast();
   const [params] = useSearchParams();
-  const [types, setTypes] = useState([]);
-  const [baskets, setBaskets] = useState(null); // null = still loading
+  const [types, setTypes] = useState(() => firstData('/api/pages/baskets')?.types ?? []);
+  const [baskets, setBaskets] = useState(() => firstData('/api/baskets?sort=price')?.data ?? null); // null = still loading
   const [type, setType] = useState('');
   const [size, setSize] = useState('');
   const [sort, setSort] = useState('price');
@@ -149,23 +149,23 @@ export default function Baskets() {
                 <i className="bi bi-basket"></i>
                 {baskets.length || type ? (
                   <>
-                    <h3>{t('No basket fits that')}</h3>
+                    <h2>{t('No basket fits that')}</h2>
                     <p>{t('Try another size or type.')}</p>
                   </>
                 ) : (
                   <>
-                    <h3>{t('New baskets are on their way')}</h3>
+                    <h2>{t('New baskets are on their way')}</h2>
                     <p>{t('We are preparing them now. Come back soon.')}</p>
                   </>
                 )}
               </div>
             )}
-            {paged.items?.map((b) => {
+            {paged.items?.map((b, i) => {
               const selected = cart?.basket?.id === b.id;
               return (
                 <article key={b.id} className={'item' + (selected ? ' selected' : '')} data-slug={b.slug}>
                   <Heart type="basket" id={b.id} name={b.name} />
-                  <Gallery images={b.images} alt={b.name} />
+                  <Gallery images={b.images} alt={b.name} first={i < 4} />
                   <div className="item-body">
                     <div className="item-meta">
                       <span>{b.type}</span>
@@ -174,7 +174,7 @@ export default function Baskets() {
                       <span>·</span>
                       <span>{t(b.color)}</span>
                     </div>
-                    <h3 className="item-name">{b.name}</h3>
+                    <h2 className="item-name">{b.name}</h2>
                     <span className="capacity">
                       <i className="bi bi-boxes"></i>
                       {tc(':min–:max pieces', b.max_items, { min: b.min_items, max: b.max_items })}

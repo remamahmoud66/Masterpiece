@@ -55,12 +55,24 @@ export function jod(value) {
 
 export const isArabic = window.SALLA.locale === 'ar';
 
+// A list page's first data comes inside the page (App\Support\FirstData): read it to draw the page complete at once.
+export function firstData(url) {
+  return window.SALLA.preload?.[url];
+}
+
 /**
  * api('PUT', '/api/cart/basket', { basket_id: 3 })
  * body: a plain object (sent as JSON) or a FormData (for files).
  * On an error it throws an Error with .status and .errors (Laravel validation messages).
  */
 export async function api(method, url, body) {
+  // the first ask for that data is answered from the page; later ones (the list changed) go to the server
+  if (method === 'GET' && window.SALLA.preload && url in window.SALLA.preload) {
+    const data = window.SALLA.preload[url];
+    delete window.SALLA.preload[url];
+    return data;
+  }
+
   const options = {
     method,
     credentials: 'same-origin',

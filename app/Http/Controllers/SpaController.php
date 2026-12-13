@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ReadyMadeBasket;
+use App\Support\FirstData;
 use App\Support\Seo;
 use Illuminate\Http\Request;
 
@@ -19,10 +20,10 @@ use Illuminate\Http\Request;
  */
 class SpaController extends Controller
 {
-    // Most pages: nothing to check.
-    public function __invoke()
+    // Most pages: nothing to check. The list pages also carry their first data (App\Support\FirstData).
+    public function __invoke(Request $request)
     {
-        return view('spa');
+        return view('spa', ['preload' => FirstData::for($request)]);
     }
 
     // /products/{slug}: only a product that is in the shop

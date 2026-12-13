@@ -6,7 +6,7 @@ import Heart from '../components/Heart.jsx';
 import Gallery from '../components/Gallery.jsx';
 import Money from '../components/Money.jsx';
 import Pager, { usePaged } from '../components/Pager.jsx';
-import { api, t } from '../lib/api.js';
+import { api, firstData, t } from '../lib/api.js';
 import { useCart } from '../context/CartContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 
@@ -17,8 +17,10 @@ export default function Products() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const category = params.get('category') || ''; // kept in the address, so the link can be shared or bookmarked
-  const [categories, setCategories] = useState([]);
-  const [products, setProducts] = useState(null);
+  const [categories, setCategories] = useState(() => firstData('/api/pages/products')?.categories ?? []);
+  const [products, setProducts] = useState(
+    () => firstData('/api/products?' + new URLSearchParams(category ? { category } : {}))?.data ?? null,
+  );
   const [typed, setTyped] = useState('');
   const [search, setSearch] = useState('');
   const focused = useRef(false);
@@ -160,13 +162,13 @@ export default function Products() {
                 )}
               </div>
             )}
-            {paged.items?.map((p) => {
+            {paged.items?.map((p, i) => {
               const qty = quantityOf(p.id);
               return (
                 <article key={p.id} className={'item' + (qty ? ' selected' : '')} data-slug={p.slug}>
                   <Heart type="product" id={p.id} name={p.name} />
                   <Link to={'/products/' + p.slug} className="pdp-link" aria-label={p.name}>
-                    <Gallery images={p.images} alt={p.name} />
+                    <Gallery images={p.images} alt={p.name} first={i < 4} />
                   </Link>
                   <div className="item-body">
                     <div className="item-meta">

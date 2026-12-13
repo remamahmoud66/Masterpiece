@@ -86,7 +86,7 @@ export default function Favorites() {
         {favorites && !list.length && (
           <div className="empty span-all">
             <i className="bi bi-heart"></i>
-            <h3>{t('Nothing saved yet')}</h3>
+            <h2>{t('Nothing saved yet')}</h2>
             <p>{t('Tap the heart on any product or basket to keep it here.')}</p>
             <Link className="btn btn-accent" to="/products">
               {t('Browse products')}
@@ -112,7 +112,7 @@ export default function Favorites() {
             </Link>
             <div className="item-body">
               <span className="fav-type">{t(TYPES[f.type])}</span>
-              <h3 className="item-name">{f.name}</h3>
+              <h2 className="item-name">{f.name}</h2>
               <div className="item-row">
                 <span className="price">
                   <Money value={f.price} />

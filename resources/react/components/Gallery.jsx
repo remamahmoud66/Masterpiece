@@ -8,8 +8,9 @@ import { t } from '../lib/api.js';
  * Pointing at the card with a mouse turns it to its second photo (a soft cross-fade) and back when the mouse leaves;
  * on touch screens the arrows do it.
  * to: the photos open a page when clicked · children: anything laid on the photo (a "Save 3 JOD" tag).
+ * first: one of the first cards on the page, seen without scrolling: its photo loads at once and first, not lazily.
  */
-export default function Gallery({ images, alt, awake = false, to, children }) {
+export default function Gallery({ images, alt, awake = false, to, first = false, children }) {
   const list = images?.length ? images : ['/images/placeholder.svg'];
   const [index, setIndex] = useState(0);
   const [woken, setWoken] = useState(false);
@@ -45,7 +46,8 @@ export default function Gallery({ images, alt, awake = false, to, children }) {
           key={src + i}
           src={i === 0 || loadAll ? src : undefined}
           alt={alt}
-          loading="lazy"
+          loading={first && i === 0 ? 'eager' : 'lazy'}
+          fetchPriority={first && i === 0 ? 'high' : undefined}
           className={i === shown ? 'on' : undefined}
           onLoad={i === 1 ? () => setSecond(true) : undefined}
         />

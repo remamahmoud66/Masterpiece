@@ -70,3 +70,11 @@ test('a visitor is asked to sign in before checkout, with the way back kept', as
   await page.goto('/checkout');
   await expect(page).toHaveURL(/\/login\?back=%2Fcheckout/);
 });
+
+test('security researchers can find how to report a problem (security.txt)', async ({ request }) => {
+  const response = await request.get('/.well-known/security.txt');
+  expect(response.status()).toBe(200);
+  const text = await response.text();
+  expect(text).toMatch(/^Contact: mailto:/m);
+  expect(new Date(text.match(/^Expires: (.+)$/m)[1]).getTime()).toBeGreaterThan(Date.now());
+});

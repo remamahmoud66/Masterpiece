@@ -1,0 +1,5 @@
+# How to report a security problem in Salla (RFC 9116).
+# Please write to us before telling anyone else, and give us time to fix it. Thank you.
+Contact: mailto:hello@salla.jo
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: en, ar

@@ -30,7 +30,7 @@ export function useOrderAsIs() {
 }
 
 /** A ready-made package in a grid: photos, the occasion, what is inside, the price and "Order it". */
-export default function ReadyMadeCard({ set, near = false }) {
+export default function ReadyMadeCard({ set, near = false, first = false }) {
   const { order, busy } = useOrderAsIs();
   const url = '/ready-made/' + set.slug;
   const names = set.items.map((i) => i.name);
@@ -38,7 +38,7 @@ export default function ReadyMadeCard({ set, near = false }) {
   return (
     <article className={'item rm-card' + (near ? ' near' : '')} style={near ? { order: 2 } : undefined}>
       <Heart type="ready_made" id={set.id} name={set.name} />
-      <Gallery images={set.images} alt={set.name} to={url}>
+      <Gallery images={set.images} alt={set.name} to={url} first={first}>
         <span className="rm-peek">
           {t("See what's inside")} <i className="bi bi-arrow-right"></i>
         </span>

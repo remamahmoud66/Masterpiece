@@ -106,7 +106,8 @@ class Seo
         // one address per language (the other query values, like filters, are not part of the page's address)
         if ($seo['index']) {
             $here = self::address($request->url());
-            $seo['canonical'] = $here . '?lang=' . app()->getLocale();
+            // each address names itself: the plain one is the x-default, ?lang=en / ?lang=ar are the two languages
+            $seo['canonical'] = $request->filled('lang') ? $here . '?lang=' . app()->getLocale() : $here;
             $seo['alternates'] = ['en' => $here . '?lang=en', 'ar' => $here . '?lang=ar', 'x-default' => $here];
         }
 

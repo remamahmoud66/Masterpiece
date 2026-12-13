@@ -12,6 +12,10 @@
 <html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     @include('partials.head')
+    @if ($photo = \App\Support\FirstData::firstPhoto($preload ?? []))
+        {{-- the list's first photo is the largest thing on the screen: start it with the page, not after React --}}
+        <link rel="preload" as="image" href="{{ $photo }}" fetchpriority="high">
+    @endif
     {{-- data-seo: these describe the FIRST page only; Layout.jsx removes them when React moves to another page --}}
     <title data-seo>{{ $seo['title'] }}</title>
     <meta data-seo name="description" content="{{ $seo['description'] }}">
@@ -46,6 +50,7 @@
         // who is signed in, and the addresses React needs (the rest of window.SALLA is in partials/head)
         window.SALLA.user = @json($user ? ['name' => $user->name, 'email' => $user->email, 'is_admin' => $user->isAdmin()] : null);
         window.SALLA.contact = @json(config('salla.contact'));
+        window.SALLA.preload = @json($preload ?? new stdClass());   // a list page's first data, so it draws complete at once
         // each stylesheet's version, so a page always gets the latest one after a change
         window.SALLA.css = @json(collect(glob(public_path('css/*.css')))->mapWithKeys(fn ($f) => [basename($f, '.css') => filemtime($f)]));
     </script>

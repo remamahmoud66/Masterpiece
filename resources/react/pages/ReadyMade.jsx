@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import ReadyMadeCard from '../components/ReadyMadeCard.jsx';
 import Pager, { usePaged } from '../components/Pager.jsx';
-import { api, t, tc } from '../lib/api.js';
+import { api, firstData, t, tc } from '../lib/api.js';
 import usePageStyle from '../lib/usePageStyle.js';
 import { useToast } from '../context/ToastContext.jsx';
 import Skeleton from '../components/Skeleton.jsx';
@@ -21,7 +21,7 @@ const MIN = 4; // never show fewer than four gifts: top up with the closest ones
 export default function ReadyMade() {
   usePageStyle('ready-made');
   const toast = useToast();
-  const [data, setData] = useState(null);
+  const [data, setData] = useState(() => firstData('/api/pages/ready-made') ?? null);
   const [params, setParams] = useSearchParams();
   const choice = { occasion: params.get('occasion') || '', budget: params.get('budget') || '' };
 
@@ -137,8 +137,8 @@ export default function ReadyMade() {
 
       <div className="rm-grid" ref={paged.anchorRef}>
         {!data && [1, 2, 3, 4].map((i) => <Skeleton key={i} ratio="4 / 6" />)}
-        {paged.items?.map((set) => (
-          <ReadyMadeCard key={set.id} set={set} />
+        {paged.items?.map((set, i) => (
+          <ReadyMadeCard key={set.id} set={set} first={i < 4} />
         ))}
         {near.length > 0 && <p className="rm-near-line">{t('Close to your choice')}</p>}
         {near.map((set) => (
