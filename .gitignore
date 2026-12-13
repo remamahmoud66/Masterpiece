@@ -30,3 +30,9 @@ Thumbs.db
 /storage/framework/cache/data/*
 /storage/framework/sessions/*
 /storage/framework/views/*
+
+# browser tests
+/test-results
+/playwright-report
+/blob-report
+/e2e/.auth
