@@ -398,3 +398,24 @@ body.admin .voice-player { width: 100%; margin-top: 4px; }
 body.admin .small-note.sent-at { margin: 6px 0; }
 body.admin .delivery-day { margin-top: 6px; }
 body.admin .btn.map-link { margin-top: 10px; }
+
+/* ---------- Status tags (QA row 157): the word starts where the line starts (it was centred in a fixed 154px box,
+   which left an empty gap before short words), and on laptop screens the tags and the action buttons size to their
+   words, so the table is narrower and the pinned action column no longer covers "Being prepared" / "Out for delivery". */
+body.admin .badge { justify-content: flex-start; }
+@media (max-width: 1500px) {
+    body.admin .badge { min-width: 0; letter-spacing: .08em; }
+    .row-actions .btn-sm, .row-done { min-width: 128px; padding-inline: 12px; letter-spacing: .08em; }
+}
+.pieces-inline { display: none; }
+/* Orders on a laptop: the row number goes (the reference names the order), Pieces folds under the reference, names
+   may take two lines, so every column, Status and Total included, shows without sliding under the pinned buttons */
+@media (max-width: 1440px) {
+    .orders-table .col-num, .orders-table .col-pieces { display: none; }
+    .pieces-inline { display: block; }
+    .orders-table td:is(:nth-child(3), :nth-child(4), :nth-child(5), :nth-child(7)) { white-space: normal; min-width: 92px; }
+    .orders-table .badge-wait { white-space: normal; }
+    .orders-table th, .orders-table td { padding-inline: 8px; }
+    .orders-table .badge { letter-spacing: .06em; }
+    .orders-table .row-actions .btn-sm, .orders-table .row-done { min-width: 0; }
+}

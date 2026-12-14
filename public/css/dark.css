@@ -119,3 +119,16 @@ html[data-theme="dark"] :is(.bubble.me, .avatar, .toast, .s-more, .gift-pill, .s
     .rm-filter button.on, .guide-small .guide-options button.on) { color: var(--paper); }
 html[data-theme="dark"] .rm-filter button.on small { color: rgba(22, 20, 19, .7); }
 html[data-theme="dark"] ::selection { background: var(--accent); color: #1a1210; }
+
+/* ---------- Clear in the dark (QA row 156): the turning cards on the home page and the filters on every page write
+   in white, not the grey --muted (grey on the espresso ground was too faint to read comfortably).
+   The chosen filter keeps its rose line, so "which one is on" never depends on colour alone. ---------- */
+html[data-theme="dark"] :is(.flip-occ, .flip-price, .flip-hint, .flip-list li, .flip-list li.more, .flip-sum, .flip-more, .flip-name) { color: #fff; }
+html[data-theme="dark"] .flip-hint .bi { color: #fff; }
+html[data-theme="dark"] :is(.filters h2, .filters .hint, .filter-list button, .filter-pick > span, .filter-search .bi,
+    .rm-filter button, .rm-filter button small, .tabs button, .tabs a, .chips button) { color: #fff; }
+html[data-theme="dark"] :is(.filter-list button:hover, .tabs button:hover, .tabs a:hover) { opacity: .85; }
+html[data-theme="dark"] .filter-list button.active { color: #fff; border-bottom-color: var(--accent); }
+html[data-theme="dark"] :is(.filters .select, .filter-search .input) { color: #fff; border-bottom-color: rgba(255, 255, 255, .45); }
+html[data-theme="dark"] .filter-search .input::placeholder { color: rgba(255, 255, 255, .7); }
+html[data-theme="dark"] .rm-filter button.on, html[data-theme="dark"] .rm-filter button.on small { color: var(--paper); }

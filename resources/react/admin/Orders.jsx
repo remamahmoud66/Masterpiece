@@ -439,15 +439,15 @@ export default function Orders() {
       </div>
 
       <div className="table-wrap">
-        <table className="t">
+        <table className="t orders-table">
           <thead>
             <tr>
-              <th className="num">#</th>
+              <th className="num col-num">#</th>
               <th>{t('Order')}</th>
               <th>{t('Customer')}</th>
               <th>{t('Recipient')}</th>
               <th>{t('Delivery')}</th>
-              <th>{t('Pieces')}</th>
+              <th className="col-pieces">{t('Pieces')}</th>
               <th>{t('Payment')}</th>
               <th>{t('Status')}</th>
               <th>{t('Total')}</th>
@@ -459,10 +459,14 @@ export default function Orders() {
             {result?.data.length === 0 && <EmptyRow colSpan={10} text="No orders match" />}
             {result?.data.map((o, i) => (
               <tr key={o.id} className="clickable" onClick={() => setOpen(o.id)}>
-                <td className="num">{(meta.from || 1) + i}</td>
+                <td className="num col-num">{(meta.from || 1) + i}</td>
                 <td>
                   <b>{o.reference}</b>
-                  <div className="muted cell-sub">{o.created_at}</div>
+                  <div className="muted cell-sub">
+                    {o.created_at}
+                    {/* on laptop screens the Pieces column folds in here (admin.css), so the table fits */}
+                    <span className="pieces-inline">{tc(':count piece|:count pieces', o.pieces)}</span>
+                  </div>
                 </td>
                 <td>{o.customer}</td>
                 <td>
@@ -484,7 +488,7 @@ export default function Orders() {
                     </>
                   )}
                 </td>
-                <td>{o.pieces}</td>
+                <td className="col-pieces">{o.pieces}</td>
                 <td>
                   <i className={'bi ' + (o.payment_method === 'card' ? 'bi-credit-card' : 'bi-cash')}></i>{' '}
                   <span className="muted">{t(o.payment_status)}</span>
