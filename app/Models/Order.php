@@ -50,9 +50,32 @@ class Order extends Model
     }
 
     // The link the sender shares with the recipient (WhatsApp / SMS).
+    // The recipient opens this on their phone, so it uses the address a phone can reach (PUBLIC_URL, see
+    // config/salla.php), the same rule as the card QR code; 127.0.0.1 would point at the phone itself.
     public function recipientUrl(): ?string
     {
-        return $this->recipient_token ? route('gift.recipient', $this->recipient_token) : null;
+        return $this->recipient_token
+            ? config('salla.public_url') . route('gift.recipient', $this->recipient_token, false)
+            : null;
+    }
+
+    /**
+     * "Let them choose": the WhatsApp message the sender forwards to the recipient with their private link.
+     * The phone is stored as 07XXXXXXXX; WhatsApp wants 9627XXXXXXXX. No emoji in the text: WhatsApp breaks
+     * 4-byte emoji that arrive through a wa.me link and shows "�".
+     */
+    public function recipientWhatsappUrl(): ?string
+    {
+        if (! $this->recipient_token || ! $this->recipient_phone) {
+            return null;
+        }
+
+        $message = __(':sender sent you a gift. Choose where and when you would like it: :url', [
+            'sender' => strtok((string) $this->user?->name, ' ') ?: 'Salla',
+            'url' => $this->recipientUrl(),
+        ]);
+
+        return 'https://wa.me/962' . substr($this->recipient_phone, 1) . '?text=' . rawurlencode($message);
     }
 
     public function packedPhotoUrl(): ?string

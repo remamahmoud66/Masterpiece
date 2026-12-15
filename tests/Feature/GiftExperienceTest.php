@@ -175,6 +175,28 @@ class GiftExperienceTest extends TestCase
         Mail::assertSent(RecipientChoseMail::class);
     }
 
+    public function test_the_recipient_link_opens_on_a_phone_and_the_whatsapp_text_has_no_broken_emoji(): void
+    {
+        Mail::fake();
+        config(['salla.public_url' => 'http://10.0.0.5:8000']);
+        $this->buildGift();
+
+        $reference = $this->postJson('/api/orders', [
+            'delivery_mode' => 'recipient', 'recipient_name' => 'Huda', 'recipient_phone' => '0795551234', 'payment_method' => 'cash',
+        ])->assertCreated()->json('data.reference');
+        $order = Order::where('reference', $reference)->first();
+
+        // the link uses the address a phone can reach, never 127.0.0.1
+        $this->assertSame('http://10.0.0.5:8000/gift/' . $order->recipient_token, $order->recipientUrl());
+
+        // the WhatsApp message goes to 9627..., carries that link, and has no 4-byte emoji (WhatsApp shows them as "?")
+        $wa = $order->recipientWhatsappUrl();
+        $this->assertStringStartsWith('https://wa.me/962795551234?text=', $wa);
+        $text = rawurldecode(substr($wa, strpos($wa, '=') + 1));
+        $this->assertStringContainsString($order->recipientUrl(), $text);
+        $this->assertDoesNotMatchRegularExpression('/[\x{10000}-\x{10FFFF}]/u', $text);
+    }
+
     public function test_the_normal_address_is_still_required_when_the_sender_writes_it(): void
     {
         $this->buildGift();

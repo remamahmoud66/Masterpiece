@@ -152,11 +152,7 @@ class PageController extends Controller
         abort_unless($order->user_id === $request->user()->id, 404);
         $order->load('items.product.images', 'card', 'basket.images', 'readyMadeBasket.images', 'user');
 
-        $whatsapp = $order->awaitingRecipient()
-            ? 'https://wa.me/962' . substr($order->recipient_phone, 1) . '?text=' . rawurlencode(__(':sender sent you a gift 🎁 Choose where and when you would like it: :url', [
-                'sender' => strtok($order->user->name, ' '), 'url' => $order->recipientUrl(),
-            ]))
-            : null;
+        $whatsapp = $order->awaitingRecipient() ? $order->recipientWhatsappUrl() : null;
 
         return response()->json([
             'reference' => $order->reference,

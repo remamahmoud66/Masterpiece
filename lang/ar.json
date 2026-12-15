@@ -602,7 +602,7 @@
     ":name sent you a gift": ":name بعتلك هدية",
     ":name will get your words by email.": "رح توصل كلماتك على إيميل :name.",
     ":name's :type is on :date": ":type :name يوم :date",
-    ":sender sent you a gift 🎁 Choose where and when you would like it: :url": ":sender بعتلك هدية 🎁 اختر وين ومتى بدك ياها توصلك: :url",
+    ":sender sent you a gift. Choose where and when you would like it: :url": ":sender بعتلك هدية. اختر وين ومتى بدك ياها توصلك: :url",
     "A gift for you": "هدية إلك",
     "A gift is coming to you": "في هدية جاية إلك",
     "A little reminder": "تذكير صغير",

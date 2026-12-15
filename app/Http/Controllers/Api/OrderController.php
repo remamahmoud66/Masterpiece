@@ -237,7 +237,7 @@ class OrderController extends Controller
             'mode' => $order->delivery_mode,
             'awaiting_recipient' => $order->awaitingRecipient(),
             'recipient_url' => $order->recipientUrl(),
-            'whatsapp_url' => $this->recipientWhatsappLink($order),
+            'whatsapp_url' => $order->recipientWhatsappUrl(),
             'recipient_name' => $order->recipient_name,
             'recipient_phone' => $order->recipient_phone,
             'address' => $order->fullAddress(),
@@ -245,24 +245,5 @@ class OrderController extends Controller
             'latitude' => $order->latitude ? (float) $order->latitude : null,
             'longitude' => $order->longitude ? (float) $order->longitude : null,
         ];
-    }
-
-    /**
-     * "Let them choose": a WhatsApp message the sender can forward to the recipient with their private link.
-     * The phone is stored as 07XXXXXXXX; WhatsApp wants 9627XXXXXXXX.
-     */
-    private function recipientWhatsappLink(Order $order): ?string
-    {
-        $link = $order->recipientUrl();
-        if (! $link) {
-            return null;
-        }
-
-        $message = __(':sender sent you a gift 🎁 Choose where and when you would like it: :url', [
-            'sender' => strtok($order->user->name, ' '),
-            'url' => $link,
-        ]);
-
-        return 'https://wa.me/962' . substr($order->recipient_phone, 1) . '?text=' . rawurlencode($message);
     }
 }
