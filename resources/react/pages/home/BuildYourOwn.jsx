@@ -77,13 +77,28 @@ export default function BuildYourOwn({ categories }) {
       });
       setArrows({ width: box.width, height: box.height, paths });
     }
+    // The lines follow whatever moves the "+" signs or the photo after the first drawing: the category font arriving
+    // late, the photo loading, the columns reflowing. Measuring only once left them pointing at empty space on
+    // some refreshes. One redraw per frame at most.
+    let frame = 0;
+    const redraw = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(draw);
+    };
     draw();
-    window.addEventListener('resize', draw);
-    window.addEventListener('load', draw);
-    document.fonts?.ready.then(draw);
+    const watch = new ResizeObserver(redraw);
+    [buildRef.current, photoRef.current, ...anchors.current].forEach((el) => el && watch.observe(el));
+    buildRef.current?.querySelectorAll('.hotspot, .hotspot-btn, .hotspot-btn .name').forEach((el) => watch.observe(el));
+    window.addEventListener('resize', redraw);
+    window.addEventListener('load', redraw);
+    document.fonts?.ready.then(redraw);
+    document.fonts?.addEventListener('loadingdone', redraw);
     return () => {
-      window.removeEventListener('resize', draw);
-      window.removeEventListener('load', draw);
+      cancelAnimationFrame(frame);
+      watch.disconnect();
+      window.removeEventListener('resize', redraw);
+      window.removeEventListener('load', redraw);
+      document.fonts?.removeEventListener('loadingdone', redraw);
     };
   }, [categories]);
 
