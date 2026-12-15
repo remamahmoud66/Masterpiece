@@ -425,3 +425,26 @@ body.admin .badge { justify-content: flex-start; }
 .contents-cell { display: block; white-space: normal; min-width: 200px; max-width: 300px; line-height: 1.5; }
 /* …and so may a long gift name ("Fresh Morning Croissant and Juice"), so the table fits a laptop screen */
 .t:has(.contents-cell) .cell-main > div { white-space: normal; max-width: 220px; }
+
+/* ---------- Admin on a phone (QA row 165) ---------- */
+@media (max-width: 560px) {
+    /* the dashboard's 7 / 30 / 90 days take a full row of their own under the title; the shop icon no longer sits
+       alone on a third line */
+    .topbar .actions > .period { order: 9; flex: 1 0 100%; display: flex; }
+    .topbar .actions > .period button { flex: 1; }
+    /* a card title and its own buttons ("Prep & restock" · Tomorrow / 3 days / 7 days) may wrap, so the card stays
+       inside the screen (it ran 4px past it) */
+    .a-card h2, .a-card h3 { flex-wrap: wrap; row-gap: 10px; }
+    /* the search and filters of a list take the full width, one under the other */
+    .toolbar-a > .search, .toolbar-a > .input, .toolbar-a > .select, .toolbar-a .search .input { flex: 1 1 100%; min-width: 0; width: 100%; }
+}
+.grid-dash > *, .grid-dash-3 > * { min-width: 0; }
+@media (max-width: 560px) { .mini-stats { grid-template-columns: 1fr; } }   /* the ring cards had one word per line */
+/* An empty list's message ("Nothing to prepare") is a sentence, not a numbered row: it no longer sits in the 22px number column */
+.rank li.muted { display: block; }
+@media (max-width: 560px) {
+    /* the "Written by Gemini AI" badge goes under the assistant's text instead of squeezing to four lines beside it */
+    .ai-head { flex-wrap: wrap; }
+    .ai-head > div { flex: 1 1 calc(100% - 42px); min-width: 0; }
+    .ai-head .badge { white-space: nowrap; margin-inline-start: 42px; }
+}

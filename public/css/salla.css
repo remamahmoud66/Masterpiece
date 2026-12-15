@@ -483,3 +483,11 @@ html[lang="ar"] .range-filter label { letter-spacing: 0; font-size: 12.5px; }
 .button-row { display: flex; gap: 10px; }
 .span-all { grid-column: 1 / -1; }   /* a message across the whole grid ("nothing here") */
 .page-wait { min-height: 100vh; }    /* the empty page while the next page's code arrives */
+
+/* Phones (QA row 165): the four gift steps fit on one line ("4 Delivery" used to drop to a line of its own) */
+@media (max-width: 420px) {
+    .steps { font-size: 11px; letter-spacing: .06em; }
+    .steps a, .steps span { gap: 5px; }
+    .steps .sep { width: 10px; }
+    html[lang="ar"] .steps { font-size: 12.5px; }
+}

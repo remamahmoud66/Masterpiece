@@ -737,3 +737,14 @@ html[lang="ar"] .spin-voice-text { letter-spacing: 0; font-size: 12.5px; }
     .build:has(.gingham) .build-col { gap: clamp(40px, 9svh, 88px); }
     .build-arrows path { stroke-linecap: round; }
 }
+
+/* ---------- Phones and tablets (QA row 165): the product list that opens from a hotspot stays on the screen.
+   The right column's lists opened leftwards from its edge; once the columns stack they ran 11px off the screen. ---------- */
+@media (max-width: 1000px) {
+    .hotspot-pop { width: min(290px, calc(100vw - 32px)); }
+    .build-col .hotspot:nth-child(odd) .hotspot-pop { inset-inline-start: 0; inset-inline-end: auto; }
+    .build-col .hotspot:nth-child(even) .hotspot-pop { inset-inline-start: auto; inset-inline-end: 0; }
+}
+@media (max-width: 560px) {
+    .build-col .hotspot:nth-child(n) .hotspot-pop { inset-inline-start: 0; inset-inline-end: auto; }
+}

@@ -850,3 +850,9 @@ small { font-size: max(11px, .83em); }                       /* "JOD" after a pr
     .nav.nav-over:not(.scrolled) .nav-icon { color: #fff; }
     body:has(.cover-light) .nav.nav-over:not(.scrolled) .nav-icon { color: var(--ink); }
 }
+
+/* Phones (QA row 165): a basket card's line "Gift boxes · Large · Kraft" was cut to "GIFT BOXES·LARGE·K…", hiding the
+   size and colour that decide the choice. On a phone it may take two lines. */
+@media (max-width: 600px) {
+    .item .item-meta { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 0; white-space: normal; text-overflow: clip; letter-spacing: .14em; line-height: 1.6; }
+}
