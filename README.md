@@ -105,7 +105,7 @@ After editing `.env` run `php artisan config:clear`.
 
 ## Scanning the QR from a phone during the demo
 
-The QR opens `PUBLIC_URL/card/{token}` (`APP_URL` when `PUBLIC_URL` is empty). Put the laptop and phone on the same Wi-Fi, find the laptop's address with `ipconfig`, set `PUBLIC_URL=http://<laptop-IP>:8000`, run `php artisan config:clear` and `php artisan serve --host=0.0.0.0 --port=8000`, and allow PHP through the Windows firewall the first time. The address changes with every network; if the room's Wi-Fi keeps devices apart, use the phone's hotspot.
+The QR opens `PUBLIC_URL/card/{token}` and the "let them choose" WhatsApp message carries `PUBLIC_URL/gift/{token}`. With `PUBLIC_URL=auto` (the default in `.env.example`) the site finds the laptop's Wi-Fi address by itself each time it starts, so nothing changes when the network does (`App\Support\PublicUrl`; with no network it falls back to `APP_URL`). You can also write an address (`PUBLIC_URL=http://<laptop-IP>:8000`) or leave it empty on the live server to use `APP_URL`. Put the laptop and phone on the same Wi-Fi, run `php artisan serve` with `SERVER_HOST=0.0.0.0` (it prints the phone address), and allow PHP through the Windows firewall the first time. If the room's Wi-Fi keeps devices apart, use the phone's hotspot. Do not run `php artisan config:cache` locally: it would freeze the detected address.
 
 ## Stripe webhook (required on the live site)
 

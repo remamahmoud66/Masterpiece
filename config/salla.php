@@ -1,14 +1,17 @@
 <?php
 
+use App\Support\PublicUrl;
+
 // Business settings for Salla, kept in one place so they are easy to change.
 return [
 
     // Flat delivery fee (JOD) added to every order, anywhere in Jordan.
     'delivery_fee' => 2.000,
 
-    // The address printed inside QR codes. A phone scanning the code must be able to reach it,
-    // so in local testing this is the laptop's Wi-Fi address (e.g. http://192.168.1.20:8000), not 127.0.0.1.
-    'public_url' => rtrim(env('PUBLIC_URL', env('APP_URL', 'http://localhost')), '/'),
+    // The address printed inside QR codes and the gift link. A phone must be able to reach it, so in local
+    // testing this is the laptop's Wi-Fi address, not 127.0.0.1. PUBLIC_URL=auto finds that address by itself
+    // each time the site starts (it changes with every network); empty means APP_URL. See App\Support\PublicUrl.
+    'public_url' => PublicUrl::resolve(env('PUBLIC_URL'), env('APP_URL', 'http://localhost')),
 
     // Orders can be delivered starting from tomorrow (fresh bakery items).
     'min_delivery_days' => 1,
