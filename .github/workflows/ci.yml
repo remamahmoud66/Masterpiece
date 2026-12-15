@@ -59,14 +59,15 @@ jobs:
           composer audit --no-dev   # what reaches the server; the dev-only Pint advisory needs PHP 8.3 (see FINAL-AUDIT.md)
           npm audit --audit-level=high
 
+      # The pages under test load the built front end (public/build), so the build comes first
+      - name: Production build
+        run: npm run build
+
       - name: PHP tests
         run: php artisan test
 
       - name: React tests
         run: npm test
-
-      - name: Production build
-        run: npm run build
 
       - name: Browser tests
         run: |
