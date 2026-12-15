@@ -132,3 +132,11 @@ html[data-theme="dark"] .filter-list button.active { color: #fff; border-bottom-
 html[data-theme="dark"] :is(.filters .select, .filter-search .input) { color: #fff; border-bottom-color: rgba(255, 255, 255, .45); }
 html[data-theme="dark"] .filter-search .input::placeholder { color: rgba(255, 255, 255, .7); }
 html[data-theme="dark"] .rm-filter button.on, html[data-theme="dark"] .rm-filter button.on small { color: var(--paper); }
+
+/* ---------- (QA row 158) Two more boxes painted a fixed light grey: the voice offer under the card ("Add your voice" and
+   its Record button) and the "are you sure" line in the gift summary. Their words took the light ink and vanished;
+   in dark they sit on the dark cream like the other panels. ---------- */
+html[data-theme="dark"] :is(.voice-offer, .s-confirm) { background: var(--cream); border-color: var(--line-strong); color: var(--ink); }
+html[data-theme="dark"] .voice-offer span { color: var(--ink-2); }
+html[data-theme="dark"] .voice-offer-btn { color: #fff; border-bottom-color: #fff; }
+html[data-theme="dark"] .voice-offer-btn:hover { color: var(--accent); border-bottom-color: var(--accent); }
