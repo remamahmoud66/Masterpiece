@@ -419,3 +419,9 @@ body.admin .badge { justify-content: flex-start; }
     .orders-table .badge { letter-spacing: .06em; }
     .orders-table .row-actions .btn-sm, .orders-table .row-done { min-width: 0; }
 }
+
+/* Ready-made list: what is inside wraps over a few lines (QA row 164). It was one line of every piece, which made the
+   table 2545px wide on a 1280px screen. */
+.contents-cell { display: block; white-space: normal; min-width: 200px; max-width: 300px; line-height: 1.5; }
+/* …and so may a long gift name ("Fresh Morning Croissant and Juice"), so the table fits a laptop screen */
+.t:has(.contents-cell) .cell-main > div { white-space: normal; max-width: 220px; }

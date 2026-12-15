@@ -148,3 +148,17 @@ export function nameIn(row) {
 export function otherName(row) {
   return isArabic ? row.name : row.name_ar;
 }
+
+// The few codes whose English name is not the code itself
+const CODE_NAMES = { idea: 'New idea', 'get-well': 'Get well soon', ramadan: 'Ramadan & Eid' };
+
+/**
+ * A stored code shown as a word: Arabic from lang/ar.json ("large" → "كبيرة"), English with a capital and spaces
+ * ("large" → "Large", "out_for_delivery" → "Out for delivery", "get-well" → "Get well soon"), never the raw code.
+ */
+export function codeLabel(code) {
+  if (!code) return '';
+  if (isArabic) return t(code);
+  const word = CODE_NAMES[code] ?? String(code).replace(/[-_]+/g, ' ');
+  return word.charAt(0).toUpperCase() + word.slice(1);
+}

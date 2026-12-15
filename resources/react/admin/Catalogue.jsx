@@ -1,6 +1,6 @@
 import { useOutletContext } from 'react-router';
 import Crud from './Crud.jsx';
-import { AdminPage, SwitchPill, nameIn, otherName } from './parts.jsx';
+import { AdminPage, SwitchPill, codeLabel, nameIn, otherName } from './parts.jsx';
 import Money from '../components/Money.jsx';
 import { renderCard } from '../cards/renderCard.js';
 import { t } from '../lib/api.js';
@@ -86,7 +86,7 @@ export function Products() {
 
 export function Baskets() {
   const { options } = useOutletContext();
-  const sizes = ['small', 'medium', 'large'].map((s) => ({ value: s, label: t(s) }));
+  const sizes = ['small', 'medium', 'large'].map((s) => ({ value: s, label: codeLabel(s) }));
   return (
     <AdminPage title={t('Baskets')}>
       <Crud
@@ -97,7 +97,7 @@ export function Baskets() {
           {
             label: t('Basket'),
             render: (r) => (
-              <Main image={r.image} title={nameIn(r)} sub={r.type + ' · ' + t(r.size) + ' · ' + t(r.color)} />
+              <Main image={r.image} title={nameIn(r)} sub={r.type + ' · ' + codeLabel(r.size) + ' · ' + t(r.color)} />
             ),
           },
           {
@@ -144,7 +144,7 @@ export function Baskets() {
 export function ReadyMadeAdmin() {
   const occasions = ['breakfast', 'coffee', 'get-well', 'love', 'ramadan', 'birthday', 'idea'].map((o) => ({
     value: o,
-    label: t(o),
+    label: codeLabel(o),
   }));
   return (
     <AdminPage title={t('Ready-made')}>
@@ -152,11 +152,11 @@ export function ReadyMadeAdmin() {
         endpoint="/api/admin/ready-made"
         newLabel={t('New ready-made basket')}
         columns={[
-          { label: t('Gift'), render: (r) => <Main image={r.image} title={nameIn(r)} sub={t(r.occasion)} /> },
+          { label: t('Gift'), render: (r) => <Main image={r.image} title={nameIn(r)} sub={codeLabel(r.occasion)} /> },
           {
             label: t('Contents'),
             render: (r) => (
-              <span className="muted small-note">
+              <span className="muted small-note contents-cell">
                 {r.contents.map((i) => (i.quantity > 1 ? i.quantity + '× ' : '') + nameIn(i)).join(t(', '))}
               </span>
             ),
@@ -196,7 +196,7 @@ export function CardsAdmin() {
   // "motif.balloons" → its translation, or the plain word when there is none
   const motifs = options.motifs.map((m) => ({
     value: m,
-    label: t('motif.' + m) === 'motif.' + m ? m : t('motif.' + m),
+    label: t('motif.' + m) === 'motif.' + m ? codeLabel(m) : t('motif.' + m),
   }));
   const layouts = options.layouts.map((l) => ({ value: l, label: t('layout.' + l) }));
   const fonts = [

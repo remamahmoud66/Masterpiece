@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useOutletContext } from 'react-router';
-import { AdminPage, EmptyRow, LoadingRow, StatusBadge, STATUS_LABELS, useDebounced } from './parts.jsx';
+import { AdminPage, EmptyRow, LoadingRow, StatusBadge, STATUS_LABELS, codeLabel, useDebounced } from './parts.jsx';
 import Pager from '../components/Pager.jsx';
 import Money from '../components/Money.jsx';
 import { api, jod, t, tc } from '../lib/api.js';
@@ -209,7 +209,7 @@ function Drawer({ id, onClose, onMove, onChanged }) {
                 <div>
                   <span>{t('Payment')}</span>
                   <span>
-                    {t(o.payment_method === 'card' ? 'Card' : 'Cash on delivery')} · {t(o.payment_status)}
+                    {t(o.payment_method === 'card' ? 'Card' : 'Cash on delivery')} · {codeLabel(o.payment_status)}
                   </span>
                 </div>
               </div>
@@ -491,7 +491,7 @@ export default function Orders() {
                 <td className="col-pieces">{o.pieces}</td>
                 <td>
                   <i className={'bi ' + (o.payment_method === 'card' ? 'bi-credit-card' : 'bi-cash')}></i>{' '}
-                  <span className="muted">{t(o.payment_status)}</span>
+                  <span className="muted">{codeLabel(o.payment_status)}</span>
                   {o.refund_due && (
                     <>
                       {' '}

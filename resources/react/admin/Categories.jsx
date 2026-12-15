@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import Modal from '../components/Modal.jsx';
 import Field, { inputClass, withoutError } from '../components/Field.jsx';
-import { AdminPage, LoadingRow } from './parts.jsx';
+import { AdminPage, LoadingRow, nameIn } from './parts.jsx';
 import Pager, { usePaged } from '../components/Pager.jsx';
 import { api, t } from '../lib/api.js';
 import { useToast } from '../context/ToastContext.jsx';
@@ -44,7 +44,7 @@ function CategoryForm({ group, row, onClose, onSaved }) {
   return (
     <Modal onClose={onClose} size="sm" labelledBy="category-title">
       <h2 id="category-title" className="form-title">
-        {row ? t('Edit :name', { name: row.name }) : t('Add')}
+        {row ? t('Edit :name', { name: nameIn(row) }) : t('Add')}
       </h2>
       <form className="form-grid-a" onSubmit={save} noValidate>
         <Field name="name" label={t('Name (English)')} errors={errors}>
@@ -180,7 +180,7 @@ export default function Categories() {
                     <button
                       type="button"
                       className="icon-btn"
-                      aria-label={t('Edit') + ' — ' + r.name}
+                      aria-label={t('Edit') + ' — ' + nameIn(r)}
                       title={t('Edit')}
                       onClick={() => setEditing(r)}
                     >
@@ -189,7 +189,7 @@ export default function Categories() {
                     <button
                       type="button"
                       className="icon-btn"
-                      aria-label={t('Delete') + ' — ' + r.name}
+                      aria-label={t('Delete') + ' — ' + nameIn(r)}
                       title={t('Delete')}
                       onClick={() => remove(r)}
                     >
