@@ -118,6 +118,10 @@ class AccountSafetyTest extends TestCase
         $this->get('/language/ar', ['Referer' => 'https://evil.example/phish'])->assertRedirect('/');
 
         $this->get('/language/en', ['Referer' => url('/catalog?lang=ar&page=2')])->assertRedirect(url('/catalog?page=2'));
+        // never back to a data address: the visitor would see raw JSON
+        $this->get('/language/ar', ['Referer' => url('/api/cart')])->assertRedirect('/');
+        // and never back to itself: with no Referer the last page in the session is the switch, which used to loop forever
+        $this->get('/language/en', ['Referer' => url('/language/ar')])->assertRedirect('/');
     }
 
     public function test_dashboard_revenue_skips_unpaid_card_orders(): void

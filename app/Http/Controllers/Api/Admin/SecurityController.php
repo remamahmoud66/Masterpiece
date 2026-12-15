@@ -25,7 +25,7 @@ class SecurityController extends Controller
     public function start(Request $request)
     {
         if ($request->user()->hasTwoFactor()) {   // never replace the key of a phone already in use
-            throw ValidationException::withMessages(['code' => __('Two-step sign-in is on.')]);
+            throw ValidationException::withMessages(['code' => __('Two-step sign-in is already on.')]);
         }
         $secret = TwoFactor::newSecret();
         $request->user()->forceFill(['two_factor_secret' => $secret, 'two_factor_confirmed_at' => null])->save();

@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Session\TokenMismatchException;
 use Illuminate\Support\Facades\Route;
 use RuntimeException;
@@ -14,6 +16,8 @@ use Tests\TestCase;
  */
 class FriendlyErrorsTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -58,5 +62,17 @@ class FriendlyErrorsTest extends TestCase
     public function test_pages_still_get_the_friendly_error_page_not_json(): void
     {
         $this->post('/api/test-errors/token')->assertStatus(419)->assertSee('Your session', false);
+    }
+
+    public function test_arabic_form_errors_name_every_field_in_arabic(): void
+    {
+        // the occasions form used to say "حقل person name مطلوب" (an English field name inside Arabic), and the summary
+        // "(and 3 more errors)" stayed English
+        $this->actingAs(User::factory()->create(['status' => 'active']));
+        $response = $this->postJson('/api/occasions', [], ['X-Locale' => 'ar'])->assertStatus(422);
+
+        $all = implode(' ', array_merge([$response->json('message')], ...array_values($response->json('errors'))));
+        $this->assertStringContainsString('اسم الشخص', $all);
+        $this->assertDoesNotMatchRegularExpression('/[A-Za-z]{3,}/', $all);
     }
 }

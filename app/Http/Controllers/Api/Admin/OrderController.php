@@ -160,7 +160,10 @@ class OrderController extends Controller
         $data = $request->validate(['status' => 'required|in:' . implode(',', Order::STATUSES)]);
 
         if (! in_array($data['status'], Order::TRANSITIONS[$order->status], true)) {
-            return response()->json(['message' => __('An order cannot move from :from to :to.', ['from' => $order->status, 'to' => $data['status']])], 422);
+            return response()->json(['message' => __('An order cannot move from :from to :to.', [
+                // the names the admin reads ("Out for delivery"), not the stored codes ("out_for_delivery")
+                'from' => __('order_status.' . $order->status), 'to' => __('order_status.' . $data['status']),
+            ])], 422);
         }
 
         // "Let them choose": we cannot prepare a gift that has no address yet.

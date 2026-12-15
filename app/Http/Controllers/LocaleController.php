@@ -14,7 +14,10 @@ class LocaleController extends Controller
         // url()->previous() trusts the browser's Referer header, which can be another site: only our own pages
         $back = url()->previous();
         $parts = parse_url($back);
-        if (($parts['host'] ?? null) !== $request->getHost()) {
+        // and never a data address (/api/…, /sanctum/…: raw JSON) or the switch itself (/language/…: it would loop forever
+        // when the browser sends no Referer and the last page kept in the session is this very switch)
+        $path = $parts['path'] ?? '/';
+        if (($parts['host'] ?? null) !== $request->getHost() || preg_match('#^/(api|sanctum|language)(/|$)#', $path)) {
             return redirect('/');
         }
         parse_str($parts['query'] ?? '', $query);
