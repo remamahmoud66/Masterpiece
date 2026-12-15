@@ -55,7 +55,7 @@ class AdminInsightsService
             . '1) what to prepare: the total pieces and the top 3 items only (not the whole list); '
             . '2) what to reorder first, from "restock" (stock = pieces left, days_left = days of sales left, null = no recent sales, suggested_order = pieces to order for 14 days; when it is 0 say to keep an eye on that low stock, not to reorder); '
             . '3) one real risk taken from the numbers, or say clearly that stock is fine. Never invent numbers, never report a zero as a risk. '
-            . $this->gemini->languageHint() . ' Return JSON {"bullets": ["...", "...", "..."]}. Numbers: ',
+            . $this->gemini->languageHint() . ' ' . $this->reportTone() . ' Return JSON {"bullets": ["...", "...", "..."]}. Numbers: ',
             $data,
             fn () => $this->prepFallback($data)
         );
@@ -304,6 +304,23 @@ class AdminInsightsService
         arsort($scores);
 
         return array_key_first($scores);
+    }
+
+    /**
+     * A report for the manager, not a chat: no greetings or pet names ("يا هلا", "يا غالي"), product names exactly as
+     * given, and a piece is a piece ("قطعة"), never renamed to a biscuit or a box (QA row 166).
+     */
+    private function reportTone(): string
+    {
+        $tone = 'Tone: a clear, calm work note for the shop manager. No greetings, no exclamations, no pet names or slang, no emojis. '
+            . 'Use each product name exactly as written in the numbers and never translate or rename it. '
+            . 'When a point has nothing in it (0 pieces to prepare, nothing to reorder), say so in one plain sentence instead of filling a template with 0 or "none". '
+            . 'Check the spelling of every word. ';
+
+        return app()->getLocale() === 'ar'
+            ? $tone . 'Write in clear Modern Standard Arabic (not dialect). Call a piece "قطعة" (plural "قطع"); never call it a biscuit, a box or anything else. '
+                . 'Examples of the style: "جهّزوا 12 قطعة، أكثرها طلباً: فطور الريف." / "لا توجد طلبات للتجهيز في هذه الفترة." / "لا يحتاج أي صنف لإعادة الطلب حالياً."'
+            : $tone . 'Examples of the style: "Prepare 12 pieces; the most ordered is Country Breakfast." / "No orders to prepare in this period." / "Nothing needs reordering right now."';
     }
 
     /** The same sentence in another language (the fallback text of an idea, for both fields of the draft). */
