@@ -3,6 +3,13 @@
 
 export const csrf = document.querySelector('meta[name="csrf-token"]')?.content ?? ''; // also for the log-out forms
 
+// Laravel renews the XSRF-TOKEN cookie on every answer, so reading it each time keeps the token current even when
+// the session changed in another tab (a log-in there). The token written in the page is only the first fallback.
+function xsrfCookie() {
+  const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
 // Translate a sentence: Arabic comes from lang/ar.json (sent by Laravel in window.SALLA.i18n), English = the key itself.
 export function t(text, replace) {
   let out = window.SALLA.i18n?.[text] || text;
@@ -65,7 +72,7 @@ export function firstData(url) {
  * body: a plain object (sent as JSON) or a FormData (for files).
  * On an error it throws an Error with .status and .errors (Laravel validation messages).
  */
-export async function api(method, url, body) {
+export async function api(method, url, body, retried = false) {
   // the first ask for that data is answered from the page; later ones (the list changed) go to the server
   if (method === 'GET' && window.SALLA.preload && url in window.SALLA.preload) {
     const data = window.SALLA.preload[url];
@@ -78,11 +85,14 @@ export async function api(method, url, body) {
     credentials: 'same-origin',
     headers: {
       Accept: 'application/json',
-      'X-CSRF-TOKEN': csrf,
       'X-Requested-With': 'XMLHttpRequest',
       'X-Locale': window.SALLA.locale, // the API answers in the language of the page
     },
   };
+
+  const cookie = xsrfCookie();
+  if (cookie) options.headers['X-XSRF-TOKEN'] = cookie;
+  else options.headers['X-CSRF-TOKEN'] = csrf;
 
   if (body instanceof FormData) {
     options.body = body;
@@ -91,12 +101,32 @@ export async function api(method, url, body) {
     options.body = JSON.stringify(body);
   }
 
-  const response = await fetch(url, options);
+  // no answer at all (the Wi-Fi dropped, the server is off): the browser's "Failed to fetch" is never shown
+  let response;
+  try {
+    response = await fetch(url, options);
+  } catch {
+    const error = new Error(t("We couldn't reach Salla. Check your connection and try again."));
+    error.status = 0;
+    throw error;
+  }
   let data = {};
   try {
     data = await response.json();
   } catch {
     // an empty body is fine
+  }
+
+  // 419: the page stayed open until the session ended. Ask for a fresh token and send the same request once more,
+  // so the visitor never sees it; only if that fails too do they get a calm sentence ("CSRF token mismatch" never).
+  if (response.status === 419) {
+    if (!retried) {
+      await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' }).catch(() => {});
+      return api(method, url, body, true);
+    }
+    const error = new Error(t('This page was open for a while. Please try again.'));
+    error.status = 419;
+    throw error;
   }
 
   if (response.status === 401) {
@@ -117,7 +147,9 @@ export async function api(method, url, body) {
   }
 
   if (!response.ok) {
-    const error = new Error(data.message || t('Something went wrong. Please try again.'));
+    // a crash is never described to the visitor (the server already says it plainly; this is the second guard)
+    const plain = response.status >= 500 ? null : data.message;
+    const error = new Error(plain || t('Something went wrong. Please try again.'));
     error.status = response.status;
     error.errors = data.errors || {};
     throw error;

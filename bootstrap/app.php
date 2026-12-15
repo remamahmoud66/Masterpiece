@@ -5,6 +5,7 @@ use App\Http\Middleware\EnsureActiveUser;
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -13,7 +14,8 @@ use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Facades\Route;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -59,11 +61,29 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn () => route('home'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        // A missing record answers in plain words. Laravel's own message names the internal class and id
-        // ("No query results for model [App\Models\Product] 99"), and it would be shown even with debug off.
-        $exceptions->render(function (NotFoundHttpException $e, Request $request) {
-            if ($request->expectsJson() && $e->getPrevious() instanceof ModelNotFoundException) {
-                return response()->json(['message' => __('We could not find what you were looking for.')], 404);
+        // The JSON API never shows a customer a framework sentence ("CSRF token mismatch.", "This action is
+        // unauthorized.", "No query results for model [App\Models\Product] 99", or, with APP_DEBUG on, the text of a
+        // crash). Each of those becomes a plain sentence in the visitor's language; the real error is still logged.
+        // Our own messages (validation, "This card order is not paid yet." …) pass through unchanged.
+        $exceptions->render(function (Throwable $e, Request $request) {
+            if (! $request->expectsJson() || $e instanceof ValidationException || $e instanceof AuthenticationException) {
+                return null;
             }
+            if (! $e instanceof HttpExceptionInterface) {
+                return response()->json(['message' => __('Something went wrong. Please try again.')], 500);
+            }
+
+            $status = $e->getStatusCode();
+            $raw = $e->getMessage();
+            $friendly = match (true) {
+                $status === 419 => __('This page was open for a while. Please try again.'),
+                $status === 429 => __('Too many tries in a short time. Wait a minute, then try again.'),
+                $status === 404 && ($raw === '' || str_starts_with($raw, 'The route') || $e->getPrevious() instanceof ModelNotFoundException) => __('We could not find what you were looking for.'),
+                $status === 403 && in_array($raw, ['', 'This action is unauthorized.', 'Forbidden', 'Invalid signature.'], true) => __('You do not have access to this.'),
+                $status === 405 || $status >= 500 => __('Something went wrong. Please try again.'),
+                default => null,
+            };
+
+            return $friendly ? response()->json(['message' => $friendly], $status, $e->getHeaders()) : null;
         });
     })->create();
