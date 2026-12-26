@@ -259,4 +259,22 @@ class GiftExperienceTest extends TestCase
         Mail::assertSent(OccasionReminderMail::class, 1);
         $this->assertNotNull($occasion->fresh()->last_reminded_on);
     }
+
+    /** A January date reminded in December is one reminder, not one a day until the new year; next year it comes again. */
+    public function test_a_reminder_across_the_new_year_is_sent_once_and_again_next_year(): void
+    {
+        Mail::fake();
+        Occasion::query()->delete();
+        $this->customer()->occasions()->create(['person_name' => 'Mama', 'type' => 'birthday', 'month' => 1, 'day' => 2, 'remind_days' => 7]);
+
+        foreach (['2026-12-26', '2026-12-27', '2027-01-01', '2027-01-02', '2027-01-03'] as $day) {
+            $this->travelTo($day . ' 08:00');
+            $this->artisan('salla:remind-occasions')->assertSuccessful();
+        }
+        Mail::assertSent(OccasionReminderMail::class, 1);
+
+        $this->travelTo('2027-12-26 08:00');
+        $this->artisan('salla:remind-occasions')->assertSuccessful();
+        Mail::assertSent(OccasionReminderMail::class, 2);
+    }
 }

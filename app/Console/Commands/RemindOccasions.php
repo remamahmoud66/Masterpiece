@@ -29,7 +29,9 @@ class RemindOccasions extends Command
                 $daysLeft = $occasion->daysLeft();
 
                 $due = $daysLeft <= $occasion->remind_days && $daysLeft >= 0;
-                $already = $occasion->last_reminded_on && $occasion->last_reminded_on->year === $next->year;
+                // Already told about this one: a reminder went out since the last time the date came. (Comparing the years
+                // alone emailed again every day for a January date reminded in December.)
+                $already = $occasion->last_reminded_on?->gt($next->copy()->subYear()) ?? false;
                 if (! $due || $already || ! $occasion->user?->isActive()) {
                     continue;
                 }
