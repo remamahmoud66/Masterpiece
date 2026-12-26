@@ -384,6 +384,8 @@ body.admin .idea-desc { margin: 0; font-size: 13px; }
 body.admin .idea-foot { display: flex; justify-content: space-between; align-items: center; }
 body.admin .kpis.kpis-3 { grid-template-columns: repeat(3, 1fr); margin-bottom: 16px; }
 body.admin .a-card.kpi.kpi-tall { padding-bottom: 22px; }
+/* Three tiles side by side on a phone: the icon sits above the words, so a long one ("All subscribers") is not cut */
+@media (max-width: 560px) { body.admin .kpis-3 .a-card.kpi { padding-inline: 10px; } body.admin .kpis-3 .kpi .label { flex-direction: column; align-items: flex-start; gap: 4px; font-size: 12px; } }
 body.admin .a-card.narrow-card { max-width: 640px; }
 body.admin .security-lead { margin-top: 6px; }
 /* the order drawer */

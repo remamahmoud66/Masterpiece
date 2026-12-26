@@ -135,11 +135,10 @@ html[data-theme="dark"] .voice-offer-btn { color: var(--ink); border-bottom-colo
 html[data-theme="dark"] .voice-offer-btn:hover { color: var(--accent); border-bottom-color: var(--accent); }
 
 /* ---------- Softer tones (QA row 169): the last pure whites. Small plates that sit on a photo take the soft ivory with
-   dark ink, instead of a glaring white; the sign-in picture's ground is mocha, not black. ---------- */
+   dark ink, instead of a glaring white. ---------- */
 html[data-theme="dark"] :is(.gallery .rm-peek, .gallery .arrow) { background: #ebe2d6; color: #38302a; }
 html[data-theme="dark"] .bespoke-paper { color: var(--ink); }
 html[data-theme="dark"] .bespoke-paper > span { background: #ebe2d6; }
-html[data-theme="dark"] .auth-art { background-color: var(--cream); }
 html[data-theme="dark"] .bespoke-btn span { color: inherit; }
 /* The favourite heart sits on its own light disc: ivory on ivory hid it, so it is dark there, and deep rose once chosen */
 html[data-theme="dark"] .heart { background: rgba(239, 230, 218, .92); color: #38302a; }

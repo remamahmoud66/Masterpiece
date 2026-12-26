@@ -39,7 +39,7 @@ export default function AuthLayout() {
   return (
     <div className="auth">
       <aside className="auth-art" aria-hidden="true">
-        <Link to="/" className="brand light" tabIndex={-1}>
+        <Link to="/" className="brand" tabIndex={-1}>
           <Logo />
           <span className="wordmark">{isArabic ? 'سلة' : 'Salla'}</span>
         </Link>

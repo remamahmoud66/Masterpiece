@@ -217,6 +217,7 @@ body { background: #fff; }
 .nav.nav-over:not(.scrolled) .wordmark,
 .nav.nav-over:not(.scrolled) .nav-text,
 .nav.nav-over:not(.scrolled) .lang-switch,
+.nav.nav-over:not(.scrolled) .theme-switch,
 .nav.nav-over:not(.scrolled) .nav-toggle { color: #fff; }
 .nav.nav-over:not(.scrolled) .nav-toggle { background: transparent; border-color: rgba(255, 255, 255, .5); }
 .nav.nav-over:not(.scrolled) .nav-links a::after { background: #fff; }
@@ -379,7 +380,6 @@ html[lang="ar"] .item .item-row .btn, html[lang="ar"] .rm-card .item-row .btn { 
 }
 .nav.nav-over:not(.scrolled) .logo-bow { color: #fff; }
 .footer .brand .logo-bow { color: #e7c7b9; }
-.brand.light .logo-bow { color: #fff; }
 /* The bow is the mark now: no second ornament under the name */
 
 /* Nav links never reach the centred mark, at any desktop width: spacing eases off in steps,
@@ -615,15 +615,17 @@ html, body { background: var(--paper); }
 
 /* ==========================================================================
    THE VEIL, Hermès-quiet (Dec 2026)
-   first page of a visit: the bow ties itself and lifts sooner (≈1.5s)
-   every page after:      a translucent veil — the new page shows through, blurred — with a small bow (≈.8s)
-   on leaving a page:     the same translucent veil closes softly before the next page opens (js/app.js)
+   first page of a visit: the bow ties itself with the name, then lifts
+   a refresh:             the small bow on the same solid paper: nothing half-loaded shows under it
+   moving between pages:  a translucent veil, the new page shows through, blurred, with a small bow (Layout.jsx)
+   It never lifts before React has drawn the page (#root is still empty): it would open on a blank screen.
    ========================================================================== */
-.maison-veil { animation: veil-lift .6s 1.5s var(--ease) forwards; }
-.maison-veil.veil-pass {
+.maison-veil { animation: veil-lift .6s 1.3s var(--ease) forwards; }
+.maison-veil.veil-pass:not(#maison-veil) {
     background: rgba(247, 247, 245, .58); -webkit-backdrop-filter: blur(12px) saturate(1.05); backdrop-filter: blur(12px) saturate(1.05);
 }
 .maison-veil.veil-pass { animation: veil-lift .42s .42s var(--ease) forwards; }
+body:has(> #root:empty) > .maison-veil { animation-play-state: paused; }
 .maison-veil.veil-pass .name { display: none; }
 .maison-veil.veil-pass .veil-bow { width: 46px; }
 .maison-veil.veil-pass .veil-bow path { animation-duration: .32s; }
