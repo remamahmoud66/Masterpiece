@@ -7,7 +7,7 @@ class BasketRequest extends CatalogueRequest
     public function rules(): array
     {
         return [
-            'basket_type_id' => 'required|exists:basket_types,id',
+            'basket_type_id' => 'bail|required|integer|exists:basket_types,id',
             'name' => 'required|string|max:120',
             'name_ar' => 'required|string|max:120',
             'description' => 'nullable|string|max:1000',

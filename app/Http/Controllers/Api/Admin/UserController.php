@@ -11,6 +11,8 @@ class UserController extends Controller
 {
     public function index(Request $request)
     {
+        $request->validate(['search' => 'nullable|string|max:120', 'role' => 'nullable|in:customer,admin']);
+
         $query = User::withCount(['orders' => fn ($q) => $q->where('status', '!=', 'cancelled')])
             ->withSum(['orders as spent' => fn ($q) => $q->where('status', '!=', 'cancelled')], 'total')
             ->withMax('orders as last_order', 'created_at');

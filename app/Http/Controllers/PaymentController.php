@@ -41,10 +41,10 @@ class PaymentController extends Controller
     {
         $this->authorizeOrder($request, $order);
 
-        $sessionId = (string) $request->query('session_id');
+        $sessionId = $request->query('session_id');
 
         // Check with Stripe itself, and that the session belongs to THIS order.
-        if ($sessionId !== '' && $sessionId === $order->stripe_session_id && $this->stripe->isPaid($sessionId)) {
+        if ($sessionId && $sessionId === $order->stripe_session_id && $this->stripe->isPaid($sessionId)) {
             $this->stripe->markPaid($order);   // also sends the "we have your order" e-mail (once)
 
             return redirect()->route('shop.success', $order);
@@ -57,7 +57,7 @@ class PaymentController extends Controller
     {
         $this->authorizeOrder($request, $order);
 
-        if ($order->payment_status !== 'paid') {
+        if ($order->payment_method === 'card' && $order->payment_status !== 'paid') {   // a cash order has no card payment to fail
             $order->update(['payment_status' => 'failed']);
         }
 

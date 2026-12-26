@@ -245,6 +245,17 @@ class CardPaymentTest extends TestCase
         $this->assertNull($order->fresh()->refunded_at);
     }
 
+    // the "payment cancelled" address opened by hand (or an old tab) after switching to cash
+    public function test_a_cash_order_is_never_marked_as_a_failed_card_payment(): void
+    {
+        $order = $this->customer()->orders()->where('payment_method', 'cash')->firstOrFail();
+        $order->update(['payment_status' => 'unpaid']);
+
+        $this->actingAs($this->customer())->get(route('payment.cancel', $order))->assertRedirect();
+
+        $this->assertSame('unpaid', $order->fresh()->payment_status);
+    }
+
     // ---------- C) ready-made gifts and deleted products ----------
 
     // a ready-made package is its own piece: a shop product with the same name can be deleted, the package still sells

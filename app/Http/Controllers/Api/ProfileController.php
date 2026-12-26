@@ -59,7 +59,7 @@ class ProfileController extends Controller
         $user = $request->user();
 
         $request->validate([
-            'current_password' => $user->google_id ? 'nullable' : 'required',
+            'current_password' => ($user->google_id ? 'nullable' : 'required') . '|string',
             'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
         ]);
 

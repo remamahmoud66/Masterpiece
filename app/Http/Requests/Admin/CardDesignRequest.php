@@ -11,7 +11,7 @@ class CardDesignRequest extends CatalogueRequest
     public function rules(): array
     {
         return [
-            'card_category_id' => 'required|exists:card_categories,id',
+            'card_category_id' => 'bail|required|integer|exists:card_categories,id',
             'name' => 'required|string|max:120',
             'name_ar' => 'required|string|max:120',
             'price' => 'required|numeric|min:0|max:99',

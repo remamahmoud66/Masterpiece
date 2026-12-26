@@ -9,8 +9,8 @@ class ProductRequest extends CatalogueRequest
     public function rules(): array
     {
         return [
-            'category_id' => 'required|exists:categories,id',
-            'name' => ['required', 'string', 'max:120', Rule::unique('products', 'name')->ignore($this->route('product')?->id)],
+            'category_id' => 'bail|required|integer|exists:categories,id',
+            'name' => ['bail', 'required', 'string', 'max:120', Rule::unique('products', 'name')->ignore($this->route('product')?->id)],
             'name_ar' => 'required|string|max:120',
             'description' => 'nullable|string|max:1000',
             'description_ar' => 'nullable|string|max:1000',

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\TranslationsController;
+use App\Http\Middleware\CleanText;
 use App\Http\Middleware\EnsureActiveUser;
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\SecurityHeaders;
@@ -43,6 +44,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // security headers on every response (pages, API, files served by Laravel)
         $middleware->append(SecurityHeaders::class);
+
+        // what people type is always real text
+        $middleware->append(CleanText::class);
 
         // which proxies to believe about https and the visitor address: a setting (TRUSTED_PROXIES), see the class
         $middleware->replace(TrustProxies::class, App\Http\Middleware\TrustProxies::class);

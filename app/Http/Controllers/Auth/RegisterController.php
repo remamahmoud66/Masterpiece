@@ -30,9 +30,8 @@ class RegisterController extends Controller
         // Any page remembered from before (e.g. /favorites they tried to open as a guest) is dropped, so after
         // that login they land on the home page; a ?back= the sign-up was opened with (checkout) is kept for it.
         $request->session()->forget('url.intended');
-        $back = (string) $request->input('back', '');
-        $onThisSite = str_starts_with($back, '/') && ! str_starts_with($back, '//') && ! str_contains($back, '\\');
-        $login = route('login') . ($onThisSite ? '?back=' . rawurlencode($back) : '');
+        $back = LoginController::backPath($request);
+        $login = route('login') . ($back ? '?back=' . rawurlencode($back) : '');
 
         return $this->goTo($request, redirect()->to($login)->with('success', __('Your account is ready, :name. Log in to continue.', ['name' => $user->name])));
     }

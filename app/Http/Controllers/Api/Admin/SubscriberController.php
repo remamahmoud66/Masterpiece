@@ -11,6 +11,8 @@ class SubscriberController extends Controller
 {
     public function index(Request $request)
     {
+        $request->validate(['search' => 'nullable|string|max:120']);
+
         $query = NewsletterSubscriber::with('user')->latest();
 
         if ($request->filled('search')) {

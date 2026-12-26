@@ -16,10 +16,13 @@ class BasketController extends Controller
 
     public function index(Request $request)
     {
+        $request->validate(['search' => 'nullable|string|max:120']);
+
         $query = Basket::with('images', 'type')->withCount(['orders as sold' => fn ($q) => $q->where('status', '!=', 'cancelled')]);
 
         if ($request->filled('search')) {
-            $query->where('name', 'like', Search::contains($request->input('search')));
+            $term = Search::contains($request->input('search'));
+            $query->where(fn ($q) => $q->where('name', 'like', $term)->orWhere('name_ar', 'like', $term));
         }
         if ($request->filled('basket_type_id')) {
             $query->where('basket_type_id', $request->integer('basket_type_id'));

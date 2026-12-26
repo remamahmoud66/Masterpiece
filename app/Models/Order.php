@@ -153,7 +153,12 @@ class Order extends Model
 
     public function fullAddress(): string
     {
-        return collect([$this->city, $this->area, $this->street, __('Bldg') . ' ' . $this->building,
-            $this->floor ? __('Floor') . ' ' . $this->floor : null])->filter()->implode(__(', '));
+        return collect([
+            $this->city ? __($this->city) : null,   // stored in English (config/salla.php), read in the visitor's language
+            $this->area,
+            $this->street,
+            $this->building ? __('Bldg') . ' ' . $this->building : null,
+            $this->floor ? __('Floor') . ' ' . $this->floor : null,
+        ])->filter()->implode(__(', '));
     }
 }

@@ -138,4 +138,12 @@ class AccountSafetyTest extends TestCase
 
         $this->assertEqualsWithDelta((float) $paid - (float) $order->total, (float) $unpaid, 0.01);
     }
+
+    public function test_signing_out_keeps_the_language(): void
+    {
+        $customer = User::where('email', 'customer@salla.jo')->firstOrFail();
+
+        $this->actingAs($customer)->withSession(['locale' => 'ar'])->post('/logout')->assertSessionHas('locale', 'ar');
+        $this->assertGuest();
+    }
 }

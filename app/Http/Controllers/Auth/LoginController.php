@@ -23,15 +23,21 @@ class LoginController extends Controller
     /**
      * React pages send a guest to log in with ?back=/checkout (in the address, or with the form),
      * so they come back to it after signing in.
-     * Only a path on this site is accepted ("/x", never "//other.com"), so it cannot send anyone away.
      */
     public static function rememberBack(Request $request): void
     {
-        $back = (string) $request->input('back', '');
-        $onThisSite = str_starts_with($back, '/') && ! str_starts_with($back, '//') && ! str_contains($back, '\\');
-        if ($onThisSite) {
+        if ($back = self::backPath($request)) {
             $request->session()->put('url.intended', url($back));
         }
+    }
+
+    /** The page to come back to, or null. Only a path on this site is accepted ("/x", never "//other.com"), so it cannot send anyone away. */
+    public static function backPath(Request $request): ?string
+    {
+        $back = $request->input('back');
+        $onThisSite = is_string($back) && str_starts_with($back, '/') && ! str_starts_with($back, '//') && ! str_contains($back, '\\');
+
+        return $onThisSite ? $back : null;
     }
 
     public function login(Request $request)
@@ -83,9 +89,12 @@ class LoginController extends Controller
 
     public function logout(Request $request)
     {
+        $locale = $request->session()->get('locale');
+
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+        $request->session()->put(array_filter(['locale' => $locale]));   // the site stays in the language they were reading
 
         return redirect()->route('home');
     }

@@ -26,11 +26,6 @@ class Basket extends Model
         return $this->belongsTo(BasketType::class, 'basket_type_id');
     }
 
-    public function readyMadeBaskets()
-    {
-        return $this->hasMany(ReadyMadeBasket::class);
-    }
-
     public function orders()
     {
         return $this->hasMany(Order::class);

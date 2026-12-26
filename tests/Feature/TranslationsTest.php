@@ -55,9 +55,10 @@ class TranslationsTest extends TestCase
     public function test_arabic_addresses_and_dates_use_arabic_punctuation(): void
     {
         app()->setLocale('ar');
-        $order = new Order(['city' => 'عمّان', 'area' => 'الصويفية', 'street' => 'شارع المدينة', 'building' => '34']);
+        $order = new Order(['city' => 'Amman', 'area' => 'الصويفية', 'street' => 'شارع المدينة', 'building' => '34']);
 
         $this->assertSame('عمّان، الصويفية، شارع المدينة، عمارة 34', $order->fullAddress());
+        $this->assertSame('', (new Order)->fullAddress());   // the recipient has not chosen yet: nothing, not a lonely "Bldg"
         $this->assertSame('الجمعة، 4 ديسمبر', Carbon::parse('2026-12-04')->translatedFormat(__('D, j M')));
 
         app()->setLocale('en');

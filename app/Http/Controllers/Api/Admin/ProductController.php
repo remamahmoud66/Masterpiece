@@ -16,6 +16,8 @@ class ProductController extends Controller
 
     public function index(Request $request)
     {
+        $request->validate(['search' => 'nullable|string|max:120']);
+
         $query = Product::with('images', 'category')->withSum(['orderItems as sold' => function ($q) {
             $q->whereHas('order', fn ($o) => $o->where('status', '!=', 'cancelled'));
         }], 'quantity');

@@ -34,8 +34,8 @@ class FirstData
     // /products and /products?category=coffee (the category is kept in the address)
     private static function products(Request $request, PageController $pages, CatalogController $catalog): array
     {
-        $category = (string) $request->query('category', '');
-        if ($category !== '' && ! preg_match('/^[a-z0-9-]{1,40}$/', $category)) {
+        $category = $request->query('category') ?? '';
+        if ($category !== '' && ! (is_string($category) && preg_match('/^[a-z0-9-]{1,40}$/', $category))) {
             return [];   // an odd address: let the page ask the API as usual
         }
         $query = $category === '' ? [] : ['category' => $category];
