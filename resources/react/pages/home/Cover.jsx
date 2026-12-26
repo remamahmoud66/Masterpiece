@@ -11,9 +11,10 @@ import { t } from '../../lib/api.js';
  * fades in and follows the film: it pauses when the film pauses.
  * Film: supplied by the owner (an iPhone HEVC .mov), re-encoded to H.264 so every browser plays it:
  * public/videos/hero-1080.mp4 (desktop) and hero-720.mp4 (phones), with a still of its first frame as the poster.
+ * The film loads once `start` is true (the opening bow has lifted); until then the still is in its place.
  * With reduced motion the still is shown and nothing plays.
  */
-export default function Cover() {
+export default function Cover({ start: ready }) {
   const videoRef = useRef(null);
   const musicRef = useRef(null);
   const heldRef = useRef(false); // paused on purpose (the button, or reduced motion)
@@ -22,7 +23,7 @@ export default function Cover() {
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
+    if (!video || !ready) return;
     video.muted = true; // React does not write the muted attribute; autoplay needs it
     const onPlay = () => setPlaying(true);
     const onPause = () => setPlaying(false);
@@ -40,7 +41,7 @@ export default function Cover() {
       video.removeEventListener('pause', onPause);
       document.removeEventListener('visibilitychange', start);
     };
-  }, []);
+  }, [ready]);
 
   // the music follows the film: it plays only while the film plays and the sound is on (it loops on its own)
   useEffect(() => {
@@ -108,7 +109,7 @@ export default function Cover() {
         muted
         loop
         playsInline
-        preload="auto"
+        preload={ready ? 'auto' : 'none'}
         aria-hidden="true"
       />
       <audio ref={musicRef} src="/audio/hero-music.m4a" loop preload="none" />

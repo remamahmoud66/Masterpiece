@@ -7,6 +7,7 @@ import { api, t } from '../lib/api.js';
 import usePageStyle from '../lib/usePageStyle.js';
 import useBodyClass from '../lib/useBodyClass.js';
 import useReveal from '../lib/useReveal.js';
+import useAfterVeil from '../lib/useAfterVeil.js';
 
 // The home page: the owner's film with two buttons, the ready-made shelf, "build your own" (the basket that lights
 // what each category puts in it) and, last, the atelier (the card that writes itself).
@@ -21,15 +22,21 @@ export default function Home() {
       .catch(() => setData({ ready_made: [], categories: [] }));
   }, []);
 
-  useReveal(data);
+  const lifted = useAfterVeil(); // the opening bow has gone
+
+  useReveal(lifted && data);
 
   return (
     <>
       <title>{t('Gift baskets you build yourself') + ' · ' + t('Salla')}</title>
-      <Cover />
-      <ReadyShelf sets={data?.ready_made ?? []} />
-      <BuildYourOwn categories={data?.categories ?? []} />
-      <Atelier />
+      <Cover start={lifted} />
+      {lifted && (
+        <>
+          <ReadyShelf sets={data?.ready_made ?? []} />
+          <BuildYourOwn categories={data?.categories ?? []} />
+          <Atelier />
+        </>
+      )}
     </>
   );
 }

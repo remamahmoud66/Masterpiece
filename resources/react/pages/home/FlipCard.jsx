@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import Money from '../../components/Money.jsx';
 import { api, t } from '../../lib/api.js';
 import { useCart } from '../../context/CartContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
+
+const MOST_LINES = 6;
 
 /**
  * One ready-made gift on the shelf. The front: photo, occasion, name, price.
@@ -15,7 +17,30 @@ export default function FlipCard({ set, flipped, onFlip, onClick, copy = false }
   const { setCart } = useCart();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
+  const listRef = useRef(null);
+  const [lines, setLines] = useState(MOST_LINES);
   const skip = copy ? -1 : undefined; // the copy is hidden from screen readers and the Tab key
+
+  // The back is as tall as the front, so a small screen has room for fewer lines. Count the lines that fit, so the
+  // last one ("+ 6 more") is always whole (QA row 179: it was cut in half).
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const count = () => {
+      const style = getComputedStyle(list);
+      const gap = parseFloat(style.rowGap) || 0;
+      const line = list.firstElementChild?.offsetHeight;
+      if (!line) return;
+      const room = list.clientHeight - parseFloat(style.paddingTop);
+      setLines(Math.max(1, Math.min(MOST_LINES, Math.floor((room + gap) / (line + gap)))));
+    };
+    count();
+    const observer = new ResizeObserver(count);
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, []);
+
+  const shown = set.items.length <= lines ? set.items : set.items.slice(0, lines - 1);
+  const more = set.items.length - shown.length;
 
   // "Order as is": the ready-made basket is copied into the gift, then on to the card step
   async function order() {
@@ -63,14 +88,14 @@ export default function FlipCard({ set, flipped, onFlip, onClick, copy = false }
         <div className="flip-face flip-back">
           <span className="flip-occ">{t('Inside the basket')}</span>
           <h3 className="flip-name">{set.name}</h3>
-          <ul className="flip-list">
-            {set.items.slice(0, 5).map((item, i) => (
+          <ul className="flip-list" ref={listRef}>
+            {shown.map((item, i) => (
               <li key={i}>
                 <span>{item.name}</span>
                 {item.quantity > 1 && <b>× {item.quantity}</b>}
               </li>
             ))}
-            {set.items.length > 5 && <li className="more">{t('+ :n more', { n: set.items.length - 5 })}</li>}
+            {more > 0 && <li className="more">{t('+ :n more', { n: more })}</li>}
           </ul>
           <div className="flip-sum">
             <span>
