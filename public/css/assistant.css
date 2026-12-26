@@ -90,3 +90,4 @@ html[dir="rtl"] .assistant-fab .fab-bubble { transform: scaleX(-1); }
 html[dir="rtl"] .assistant-fab .fab-bow { transform: rotate(-14deg); }
 @media (max-width: 640px) { .assistant-fab, .assistant-fab .fab-bubble { width: 54px; height: 50px; } .assistant-fab .fab-bow { width: 22px; } }
 @media (prefers-reduced-motion: reduce) { .assistant-fab .fab-dot { animation: none; opacity: 1; } }
+@keyframes note-in { from { opacity: 0; transform: translateY(14px); } }

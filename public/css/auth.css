@@ -32,7 +32,6 @@
 .otp { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; direction: ltr; }
 .otp input { width: 100%; min-width: 0; padding: 0; height: 58px; text-align: center; font-size: 24px; font-weight: 700; border: 1px solid var(--line); border-radius: 2px; }
 .otp input:focus { outline: none; border-color: var(--ink); }
-.alert-box { background: var(--accent-soft); color: var(--accent-deep); border-radius: 2px; padding: 12px 14px; font-size: 13.5px; }
 
 @media (max-width: 900px) {
     .auth { grid-template-columns: 1fr; }

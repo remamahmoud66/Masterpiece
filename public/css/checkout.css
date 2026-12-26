@@ -60,9 +60,6 @@ html[lang="ar"] .map-bar .link { letter-spacing: 0; font-size: 13px; }
 html[lang="ar"] .date-chips button { letter-spacing: 0; text-transform: none; font-size: 12px; }
 .other-day { display: flex; align-items: center; gap: 16px; margin-top: 16px; font-size: 13px; color: var(--muted); }
 .other-day .input { max-width: 190px; height: 38px; }
-
-.s-thumbs { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 0; }
-.s-thumbs img { width: 40px; height: 40px; border-radius: 2px; object-fit: cover; }
 .checkout .s-real { width: min(100%, 190px); }
 
 @media (max-width: 1100px) { .checkout { grid-template-columns: 1fr 320px; gap: 36px; } .ck-step { grid-template-columns: 1fr; gap: 18px; } }

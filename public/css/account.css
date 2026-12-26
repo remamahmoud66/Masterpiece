@@ -13,14 +13,6 @@
 
 /* Order details */
 .order-page { display: grid; grid-template-columns: 1fr 360px; gap: 30px; align-items: start; }
-.timeline { display: flex; justify-content: space-between; position: relative; margin: 10px 0 6px; }
-.timeline::before { content: ""; position: absolute; top: 15px; inset-inline: 30px; height: 2px; background: var(--line); }
-.timeline .bar { position: absolute; top: 15px; inset-inline-start: 30px; height: 2px; background: var(--accent); transition: width 1s var(--ease); }
-.timeline div { position: relative; display: grid; justify-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); text-align: center; width: 90px; }
-.timeline i { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--paper); border: 2px solid var(--line); font-size: 14px; z-index: 1; }
-.timeline .done i { background: var(--accent); border-color: var(--accent); color: #fff; }
-.timeline .done { color: var(--ink); font-weight: 600; }
-.timeline .now i { box-shadow: 0 0 0 6px var(--accent-soft); }
 .line-items { list-style: none; margin: 0; padding: 0; }
 .line-items li { display: flex; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .line-items li:last-child { border: 0; }
@@ -69,9 +61,6 @@
 .o-waiting-head p { margin: 4px 0 0; font-size: 13.5px; }
 .o-share { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
 .o-share .input { flex: 1 1 220px; min-width: 0; font-size: 13px; }
-.o-photo h3 { margin: 0; }
-.o-photo p { margin: 4px 0 12px; font-size: 13px; }
-.o-photo img { display: block; width: 100%; max-height: 460px; object-fit: cover; }
 .o-voice { display: flex; align-items: center; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); flex-wrap: wrap; }
 .o-voice .bi { color: var(--accent); }
 .o-voice audio { flex: 1 1 220px; height: 36px; }
@@ -123,7 +112,7 @@ html[lang="ar"] .qr-box .link { letter-spacing: 0; font-size: 12.5px !important;
 html[dir="rtl"] .account-head .bi-arrow-left { display: inline-block; transform: scaleX(-1); }
 
 /* ==========================================================================
-   My occasions (/occasions). These rules lived in an inline <style> of the old
+   My occasions (/occasions). These rules lived in an inline \3c style> of the old
    Blade view and were lost in the React move (design critique F01); restored
    here unchanged: the list of dates beside a sticky form, stacked on phones.
    ========================================================================== */

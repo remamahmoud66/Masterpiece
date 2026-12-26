@@ -156,7 +156,7 @@ html[dir="rtl"] .drawer-box { animation-name: slide-in-rtl; }
 .idea .tags span { font-size: 12px; padding: 3px 9px; border: 1px solid var(--line); }
 
 @media (max-width: 1200px) { .kpis, .mini-stats { grid-template-columns: repeat(2, 1fr); } .grid-dash, .grid-dash-3 { grid-template-columns: 1fr; } }
-@media (max-width: 860px) { .admin-shell { grid-template-columns: 1fr; } .side { position: static; height: auto; border-inline-end: 0; border-bottom: 1px solid var(--line); } .content, .topbar { padding-inline: 16px; } .form-grid-a { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .admin-shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } .side { position: static; height: auto; border-inline-end: 0; border-bottom: 1px solid var(--line); } .content, .topbar { padding-inline: 16px; } .form-grid-a { grid-template-columns: 1fr; } }
 
 /* Order drawer: waiting recipient, reply, packed photo */
 .badge-wait { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; background: #fbefe8; color: var(--accent-deep, #8f3c22); font-size: 12px; font-weight: 500; white-space: nowrap; }
