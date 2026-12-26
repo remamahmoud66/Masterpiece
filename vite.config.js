@@ -14,6 +14,9 @@ export default defineConfig({
         react(),
     ],
     server: {
+        // a plain address: the page's security policy (SecurityHeaders.php) cannot name the default one, [::1],
+        // so the browser refused the live-update connection
+        host: '127.0.0.1',
         watch: { ignored: ['**/storage/framework/views/**'] },
     },
 });
