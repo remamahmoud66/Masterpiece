@@ -856,3 +856,14 @@ small { font-size: max(11px, .83em); }                       /* "JOD" after a pr
 @media (max-width: 600px) {
     .item .item-meta { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 0; white-space: normal; text-overflow: clip; letter-spacing: .14em; line-height: 1.6; }
 }
+
+/* The name in the middle of the menu bar, one step larger (QA row 169) */
+@media (min-width: 1001px) {
+    .nav .brand .logo-bow { width: 27px; }
+    html[lang="en"] .nav .wordmark { font-size: 25px; }
+    html[lang="ar"] .nav .wordmark { font-size: 33px; }
+}
+@media (min-width: 360px) and (max-width: 1000px) {
+    html[lang="en"] .nav .wordmark { font-size: 24px; letter-spacing: .28em; margin-inline-end: -.28em; }
+    html[lang="ar"] .nav .wordmark { font-size: 32px; }
+}

@@ -642,8 +642,9 @@ html[lang="ar"] .flip-order, html[lang="ar"] .flip-more { letter-spacing: 0; fon
 .cover.film { background: #2b211c; }
 .film-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; display: block; z-index: 0; }
 /* A light haze at the top for the menu, a warm shade at the bottom so the white links read clearly */
-.film-shade { position: absolute; inset: 0; z-index: 1; pointer-events: none;
-    background: linear-gradient(180deg, rgba(255, 250, 244, .42) 0%, rgba(255, 250, 244, 0) 14%, rgba(30, 18, 14, 0) 58%, rgba(30, 18, 14, .6) 100%); }
+.film-shade, html[dir="rtl"] .film-shade { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    /* an even veil over the whole film, deeper behind the menu and the links */
+    background: linear-gradient(180deg, rgba(30, 18, 14, .5) 0%, rgba(30, 18, 14, .2) 20%, rgba(30, 18, 14, .2) 55%, rgba(30, 18, 14, .66) 100%); }
 .film-actions { position: absolute; z-index: 2; inset-inline: 0; bottom: clamp(40px, 9vh, 84px); display: flex; justify-content: center; flex-wrap: wrap; gap: 18px 56px; padding-inline: 24px; }
 .film-actions > * { animation: cover-rise 1.2s var(--ease) both; }
 .film-actions > :nth-child(2) { animation-delay: .12s; }

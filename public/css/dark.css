@@ -2,7 +2,7 @@
    SALLA · DARK — an option, never the default (the house is light porcelain).
    The visitor turns it on with the moon in the menu bar (Navbar.jsx); the choice is kept in this browser
    (localStorage "salla.theme") and applied before the first paint (spa.blade.php).
-   Loaded last, so it only has to restate what changes. Espresso ground, warm ivory ink, Petra rose a shade lighter
+   Loaded last, so it only has to restate what changes. Mocha ground (never black), soft ivory ink (never pure white), Petra rose a shade lighter
    so it keeps its contrast on the dark ground. Photos are left as they are.
    ========================================================================== */
 
@@ -13,34 +13,34 @@
 
 html[data-theme="dark"] {
     color-scheme: dark;
-    --paper: #161413;
-    --cream: #211e1c;
-    --sand: #2a2623;
-    --line: #33302c;
-    --line-strong: #4b4641;
-    --ink: #f1ede8;
-    --ink-2: #d5cfc8;
-    --muted: #a69e96;
-    --accent: #d8846b;
-    --accent-deep: #e69a82;
-    --accent-soft: #3a2620;
-    --success: #86b896;
-    --danger: #e4816f;
-    --shadow: 0 18px 40px -24px rgba(0, 0, 0, .7);
-    --shadow-lg: 0 30px 70px -30px rgba(0, 0, 0, .8);
+    --paper: #38302a;
+    --cream: #433932;
+    --sand: #4d423a;
+    --line: #594d44;
+    --line-strong: #85766a;
+    --ink: #efe6da;
+    --ink-2: #dbd0c2;
+    --muted: #cbbfb1;
+    --accent: #ebb09a;
+    --accent-deep: #f2c2b0;
+    --accent-soft: #573f36;
+    --success: #afd4b9;
+    --danger: #f5b3a5;
+    --shadow: 0 18px 40px -24px rgba(18, 12, 8, .55);
+    --shadow-lg: 0 30px 70px -30px rgba(18, 12, 8, .6);
 }
 html[data-theme="dark"], html[data-theme="dark"] body { background: var(--paper); color: var(--ink); }
 
 /* The menu bar, panels and boxes that were drawn in white */
-html[data-theme="dark"] .nav, html[data-theme="dark"] .nav.scrolled { background: rgba(22, 20, 19, .94); color: var(--ink); }
-html[data-theme="dark"] .shop > .filters { background: rgba(22, 20, 19, .97); }
+html[data-theme="dark"] .nav, html[data-theme="dark"] .nav.scrolled { background: rgba(56, 48, 42, .94); color: var(--ink); }
+html[data-theme="dark"] .shop > .filters { background: rgba(56, 48, 42, .97); }
 html[data-theme="dark"] .summary, html[data-theme="dark"] .footer { background: var(--paper); }
 html[data-theme="dark"] .gallery .tag, html[data-theme="dark"] .flip-photo .tag { background: var(--paper); color: var(--ink); }
 html[data-theme="dark"] .flip-face { background: var(--cream); }
-html[data-theme="dark"] .flip-back { background: var(--cream); box-shadow: inset 0 0 0 1px rgba(216, 132, 107, .3), inset 0 0 0 7px var(--cream), inset 0 0 0 8px rgba(216, 132, 107, .16); }
+html[data-theme="dark"] .flip-back { background: var(--cream); box-shadow: inset 0 0 0 1px rgba(235, 176, 154, .3), inset 0 0 0 7px var(--cream), inset 0 0 0 8px rgba(235, 176, 154, .16); }
 html[data-theme="dark"] .input, html[data-theme="dark"] .select, html[data-theme="dark"] .textarea { background-color: transparent; color: var(--ink); }
 html[data-theme="dark"] .select option { background: var(--cream); color: var(--ink); }
-html[data-theme="dark"] .input::placeholder, html[data-theme="dark"] .textarea::placeholder { color: #8a837c; }
+html[data-theme="dark"] .input::placeholder, html[data-theme="dark"] .textarea::placeholder { color: #bfb3a5; }
 
 /* Buttons: the dark ones become light, so they still stand out */
 html[data-theme="dark"] .btn:not(.btn-ghost):not(.btn-accent) { background: var(--ink); color: var(--paper); border-color: var(--ink); }
@@ -52,18 +52,19 @@ html[data-theme="dark"] .guide-small .guide-options button.on, html[data-theme="
 html[data-theme="dark"] .assistant-fab .fab-bubble path { fill: #8a2b3d; }
 html[data-theme="dark"] .assistant-fab .fab-bow { color: #e3a9a0; }
 
-/* The cover film keeps its own light shading; its links and icons are white in both themes */
-html[data-theme="dark"] .film-shade { background: linear-gradient(180deg, rgba(22, 20, 19, .55) 0%, rgba(22, 20, 19, 0) 16%, rgba(22, 20, 19, 0) 58%, rgba(22, 20, 19, .7) 100%); }
+/* The cover film: the same veil as in light, one step deeper; the menu floats over it with no band of its own */
+html[data-theme="dark"] .film-shade { background: linear-gradient(180deg, rgba(30, 18, 14, .56) 0%, rgba(30, 18, 14, .28) 20%, rgba(30, 18, 14, .28) 55%, rgba(56, 48, 42, .78) 100%); }
+html[data-theme="dark"] .nav.nav-over:not(.scrolled) { background: transparent; }
 
-/* The gingham basket photo is printed on white: in dark it sits on a soft ivory plate instead of being multiplied */
-html[data-theme="dark"] .build-photo.gingham { background: #f4f1ec; border-radius: 20px; overflow: hidden; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .8); }
-html[data-theme="dark"] .build-photo.gingham img { mix-blend-mode: normal; }
-html[data-theme="dark"] .build-dim { fill: #f4f1ec; }   /* The rest of the basket fades into the plate, as it does into the page in light */
+/* The gingham basket photo is printed on white: in dark its white melts into a soft ivory plate */
+html[data-theme="dark"] .build-photo.gingham { background: #ebe2d6; border-radius: 20px; overflow: hidden; box-shadow: 0 30px 60px -30px rgba(18, 12, 8, .6); }
+html[data-theme="dark"] .build-photo.gingham img { mix-blend-mode: multiply; }
+html[data-theme="dark"] .build-dim { fill: #ebe2d6; }   /* The rest of the basket fades into the plate, as it does into the page in light */
 
 /* Product photos were multiplied into the light ground (their white backdrops melt into it); on a dark ground that
-   would turn them black, so in dark they sit as they are on a soft ivory card */
-html[data-theme="dark"] .gallery { background: #e9e5df; }
-html[data-theme="dark"] .gallery img { mix-blend-mode: normal; }
+   would turn them black, so in dark they melt into a soft ivory card instead */
+html[data-theme="dark"] .gallery { background: #e4dace; }
+html[data-theme="dark"] .gallery img { mix-blend-mode: multiply; }
 html[data-theme="dark"] .gallery::after { display: none; }
 
 /* Cards page: the "we'll draw it" banner, its button and the grid's ground */
@@ -79,7 +80,7 @@ html[data-theme="dark"] .badge { background: var(--cream); color: var(--ink-2); 
 
 /* "Build your own": the + sits in a white circle, so it stays dark ink there (it took the light ink and vanished);
    opened, the circle turns light ink and the × turns dark */
-html[data-theme="dark"] .hotspot-btn .plus { color: #1c1b1a; border-color: #f1ede8; }
+html[data-theme="dark"] .hotspot-btn .plus { color: #1c1b1a; border-color: #ebe2d6; }
 html[data-theme="dark"] .hotspot.open .plus { color: #1c1b1a; }
 html[data-theme="dark"] .hotspot-btn:hover .plus { color: #fff; }
 /* Small phones: the moon joined the bar, so its items sit a little closer and nothing runs off the edge */
@@ -102,7 +103,7 @@ html[data-theme="dark"] .receipt:not(.success .receipt) { background: var(--crea
 html[data-theme="dark"] .date-chips button { background: transparent; color: var(--muted); border-color: var(--line); }
 html[data-theme="dark"] .date-chips button b { color: var(--ink); }
 html[data-theme="dark"] .date-chips button:hover { background: var(--cream); }
-html[data-theme="dark"] .date-chips button.on { background: var(--ink); color: rgba(22, 20, 19, .7); border-color: var(--ink); }
+html[data-theme="dark"] .date-chips button.on { background: var(--ink); color: rgba(56, 48, 42, .7); border-color: var(--ink); }
 html[data-theme="dark"] .date-chips button.on b { color: var(--paper); }
 html[data-theme="dark"] .gr-card h2 i { background: var(--ink); color: var(--paper); }
 html[data-theme="dark"] :is(.past-card:hover, .past-card.on) { background: var(--cream); }
@@ -117,20 +118,20 @@ html[data-theme="dark"] :is(.qr-box, .qr-moment .qr-tag, .film-qr, .feature-qr, 
 html[data-theme="dark"] :is(.bubble.me, .avatar, .toast, .s-more, .gift-pill, .skip-link, .btn-ghost:hover, .wheel-controls .icon-btn:hover,
     .shelf-pause:hover, .item .item-row .btn:hover, .rm-card .item-row .btn:hover, .wheel-card .item-row .btn:hover, .hotspot.open .plus,
     .rm-filter button.on, .guide-small .guide-options button.on) { color: var(--paper); }
-html[data-theme="dark"] .rm-filter button.on small { color: rgba(22, 20, 19, .7); }
+html[data-theme="dark"] .rm-filter button.on small { color: rgba(56, 48, 42, .7); }
 html[data-theme="dark"] ::selection { background: var(--accent); color: #1a1210; }
 
 /* ---------- Clear in the dark (QA row 156): the turning cards on the home page and the filters on every page write
-   in white, not the grey --muted (grey on the espresso ground was too faint to read comfortably).
+   in the full ivory ink, not the grey --muted (too faint to read comfortably).
    The chosen filter keeps its rose line, so "which one is on" never depends on colour alone. ---------- */
-html[data-theme="dark"] :is(.flip-occ, .flip-price, .flip-hint, .flip-list li, .flip-list li.more, .flip-sum, .flip-more, .flip-name) { color: #fff; }
-html[data-theme="dark"] .flip-hint .bi { color: #fff; }
+html[data-theme="dark"] :is(.flip-occ, .flip-price, .flip-hint, .flip-list li, .flip-list li.more, .flip-sum, .flip-more, .flip-name) { color: var(--ink); }
+html[data-theme="dark"] .flip-hint .bi { color: var(--ink); }
 html[data-theme="dark"] :is(.filters h2, .filters .hint, .filter-list button, .filter-pick > span, .filter-search .bi,
-    .rm-filter button, .rm-filter button small, .tabs button, .tabs a, .chips button) { color: #fff; }
+    .rm-filter button, .rm-filter button small, .tabs button, .tabs a, .chips button) { color: var(--ink); }
 html[data-theme="dark"] :is(.filter-list button:hover, .tabs button:hover, .tabs a:hover) { opacity: .85; }
-html[data-theme="dark"] .filter-list button.active { color: #fff; border-bottom-color: var(--accent); }
-html[data-theme="dark"] :is(.filters .select, .filter-search .input) { color: #fff; border-bottom-color: rgba(255, 255, 255, .45); }
-html[data-theme="dark"] .filter-search .input::placeholder { color: rgba(255, 255, 255, .7); }
+html[data-theme="dark"] .filter-list button.active { color: var(--ink); border-bottom-color: var(--accent); }
+html[data-theme="dark"] :is(.filters .select, .filter-search .input) { color: var(--ink); border-bottom-color: var(--line-strong); }
+html[data-theme="dark"] .filter-search .input::placeholder { color: var(--muted); }
 html[data-theme="dark"] .rm-filter button.on, html[data-theme="dark"] .rm-filter button.on small { color: var(--paper); }
 
 /* ---------- (QA row 158) Two more boxes painted a fixed light grey: the voice offer under the card ("Add your voice" and
@@ -138,5 +139,17 @@ html[data-theme="dark"] .rm-filter button.on, html[data-theme="dark"] .rm-filter
    in dark they sit on the dark cream like the other panels. ---------- */
 html[data-theme="dark"] :is(.voice-offer, .s-confirm) { background: var(--cream); border-color: var(--line-strong); color: var(--ink); }
 html[data-theme="dark"] .voice-offer span { color: var(--ink-2); }
-html[data-theme="dark"] .voice-offer-btn { color: #fff; border-bottom-color: #fff; }
+html[data-theme="dark"] .voice-offer-btn { color: var(--ink); border-bottom-color: var(--ink); }
 html[data-theme="dark"] .voice-offer-btn:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ---------- Softer tones (QA row 169): the last pure whites. Small plates that sit on a photo take the soft ivory with
+   dark ink, instead of a glaring white; the sign-in picture's ground is mocha, not black. ---------- */
+html[data-theme="dark"] :is(.gallery .rm-peek, .gallery .arrow) { background: #ebe2d6; color: #38302a; }
+html[data-theme="dark"] .bespoke-paper { color: var(--ink); }
+html[data-theme="dark"] .bespoke-paper > span { background: #ebe2d6; }
+html[data-theme="dark"] .auth-art { background-color: var(--cream); }
+html[data-theme="dark"] .bespoke-btn span { color: inherit; }
+/* The favourite heart sits on its own light disc: ivory on ivory hid it, so it is dark there, and deep rose once chosen */
+html[data-theme="dark"] .heart { background: rgba(239, 230, 218, .92); color: #38302a; }
+html[data-theme="dark"] .heart.on { color: #9b4433; }
+html[data-theme="dark"] .bespoke-paper i { color: #9b4433; }
