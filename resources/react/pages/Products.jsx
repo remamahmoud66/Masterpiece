@@ -12,7 +12,7 @@ import { useToast } from '../context/ToastContext.jsx';
 
 // Step 2: fill the basket. Data: GET /api/products (category, search), action: PUT /api/cart/items/{id}
 export default function Products() {
-  const { cart, change } = useCart();
+  const { cart, addPieces } = useCart();
   const toast = useToast();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -74,14 +74,14 @@ export default function Products() {
 
   const quantityOf = (id) => cart?.items.find((i) => i.id === id)?.quantity ?? 0;
 
-  async function setQuantity(id, quantity) {
+  async function step(id, by) {
     if (!cart?.basket) {
       toast(t('Choose a basket first, then fill it.'), 'error');
       setTimeout(() => navigate('/baskets'), 1100);
       return;
     }
     try {
-      await change('PUT', '/api/cart/items/' + id, { quantity });
+      await addPieces(id, by);
     } catch (err) {
       toast.error(err);
     }
@@ -195,19 +195,11 @@ export default function Products() {
                       </span>
                       {qty ? (
                         <div className="qty">
-                          <button
-                            type="button"
-                            onClick={() => setQuantity(p.id, qty - 1)}
-                            aria-label={t('Less') + ' — ' + p.name}
-                          >
+                          <button type="button" onClick={() => step(p.id, -1)} aria-label={t('Less') + ' — ' + p.name}>
                             <i className="bi bi-dash"></i>
                           </button>
                           <output>{qty}</output>
-                          <button
-                            type="button"
-                            onClick={() => setQuantity(p.id, qty + 1)}
-                            aria-label={t('More') + ' — ' + p.name}
-                          >
+                          <button type="button" onClick={() => step(p.id, 1)} aria-label={t('More') + ' — ' + p.name}>
                             <i className="bi bi-plus"></i>
                           </button>
                         </div>
@@ -215,7 +207,7 @@ export default function Products() {
                         <button
                           type="button"
                           className="btn btn-sm"
-                          onClick={() => setQuantity(p.id, 1)}
+                          onClick={() => step(p.id, 1)}
                           aria-label={t('Add') + ' — ' + p.name}
                         >
                           <i className="bi bi-plus"></i> {t('Add')}

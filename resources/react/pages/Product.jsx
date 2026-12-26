@@ -38,7 +38,7 @@ function SmallCard({ product }) {
 export default function Product() {
   usePageStyle('product');
   const { slug } = useParams();
-  const { cart, setCart, change } = useCart();
+  const { cart, setCart, addPieces } = useCart();
   const toast = useToast();
   const [data, setData] = useState(null);
   const [missing, setMissing] = useState(false);
@@ -91,8 +91,7 @@ export default function Product() {
     }
     setBusy(true);
     try {
-      const line = current.items.find((i) => i.id === p.id);
-      await change('PUT', '/api/cart/items/' + p.id, { quantity: (line?.quantity ?? 0) + qty });
+      await addPieces(p.id, qty);
       toast(t('Added to your gift'));
       setAdded(true);
     } catch (err) {

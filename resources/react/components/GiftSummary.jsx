@@ -12,7 +12,7 @@ import { useToast } from '../context/ToastContext.jsx';
  * children: what a page adds under it (the card step: "Skip the card"; checkout: "Place order").
  */
 export default function GiftSummary({ next, nextLabel, showErrors = true, requireValid = false, style, children }) {
-  const { cart, change } = useCart();
+  const { cart, change, addPieces } = useCart();
   const toast = useToast();
   const [asking, setAsking] = useState(false); // "Remove the basket?" asked in place
   const keepRef = useRef(null);
@@ -39,6 +39,8 @@ export default function GiftSummary({ next, nextLabel, showErrors = true, requir
       toast.error(err);
     }
   }
+
+  const step = (item, by) => addPieces(item.id, by).catch((err) => toast.error(err));
 
   if (!cart) return <div className="summary" style={style}></div>;
 
@@ -68,11 +70,6 @@ export default function GiftSummary({ next, nextLabel, showErrors = true, requir
   const percent = Math.min(100, Math.round((cart.count / b.max_items) * 100));
   const over = cart.count > b.max_items;
   const blocked = requireValid && cart.errors.length > 0;
-
-  function setQuantity(item, to) {
-    if (to > 0) run('PUT', '/api/cart/items/' + item.id, { quantity: to });
-    else run('DELETE', '/api/cart/items/' + item.id);
-  }
 
   return (
     <div className="summary" style={style}>
@@ -138,19 +135,11 @@ export default function GiftSummary({ next, nextLabel, showErrors = true, requir
               <div>
                 {item.name}
                 <span className="s-qty">
-                  <button
-                    type="button"
-                    onClick={() => setQuantity(item, item.quantity - 1)}
-                    aria-label={t('Less') + ' — ' + item.name}
-                  >
+                  <button type="button" onClick={() => step(item, -1)} aria-label={t('Less') + ' — ' + item.name}>
                     <i className="bi bi-dash"></i>
                   </button>
                   <output>{item.quantity}</output>
-                  <button
-                    type="button"
-                    onClick={() => setQuantity(item, item.quantity + 1)}
-                    aria-label={t('More') + ' — ' + item.name}
-                  >
+                  <button type="button" onClick={() => step(item, 1)} aria-label={t('More') + ' — ' + item.name}>
                     <i className="bi bi-plus"></i>
                   </button>
                 </span>
