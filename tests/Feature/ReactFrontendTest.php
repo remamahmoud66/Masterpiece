@@ -4,7 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\Order;
 use App\Models\User;
+use App\Providers\AppServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Vite;
 use Tests\TestCase;
 
 /**
@@ -22,6 +25,17 @@ class ReactFrontendTest extends TestCase
             ->assertSee('<div id="root"></div>', false)
             ->assertSee('window.SALLA.user = null', false)
             ->assertSee('/build/assets/', false);   // the built React app
+    }
+
+    public function test_a_phone_gets_the_built_files_while_npm_run_dev_is_running(): void
+    {
+        foreach (['http://localhost' => false, 'http://172.20.10.2:8000' => true] as $address => $phone) {
+            $this->app->instance('request', Request::create($address . '/card/demo'));
+            Vite::useHotFile(public_path('hot'));
+            (new AppServiceProvider($this->app))->boot();
+
+            $this->assertSame($phone, Vite::hotFile() !== public_path('hot'), $address);
+        }
     }
 
     public function test_the_shell_knows_who_is_signed_in_without_their_password(): void
