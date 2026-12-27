@@ -2,7 +2,15 @@ import { test, expect } from '@playwright/test';
 
 // The opening bow (maison.css "maison-veil"): nothing shows under it, and the page behind it wakes up after it lifts.
 const veilColor = (page) => page.locator('#maison-veil').evaluate((el) => getComputedStyle(el).backgroundColor);
-const filmPlays = (page) => page.waitForFunction(() => document.querySelector('.film-video')?.currentTime > 0);
+// Once the bow has lifted the film is asked for, and it plays. The browser on GitHub cannot play MP4 at all, so there
+// only the first half is checked.
+async function filmPlays(page) {
+  await expect(page.locator('.film-video')).toHaveAttribute('preload', 'auto');
+  const canPlay = await page.evaluate(() =>
+    document.createElement('video').canPlayType('video/mp4; codecs="avc1.42E01E"'),
+  );
+  if (canPlay) await page.waitForFunction(() => document.querySelector('.film-video')?.currentTime > 0);
+}
 
 test('the opening is solid on the first visit and on a refresh, then the film and the sections appear', async ({
   page,
@@ -33,22 +41,18 @@ test('coming back to the home page inside the shop, and with reduced motion, eve
 });
 
 test('the moon is white over the film and dark on the solid bar; the sign-in page has one ground', async ({ page }) => {
-  const color = (selector, what) =>
-    page
-      .locator(selector)
-      .first()
-      .evaluate((el, name) => getComputedStyle(el)[name], what);
-
+  // toHaveCSS waits: a page's own stylesheet can arrive a moment after the page is drawn
+  const white = 'rgb(255, 255, 255)';
   await page.goto('/');
-  expect(await color('.theme-switch', 'color')).toBe('rgb(255, 255, 255)');
+  await expect(page.locator('.theme-switch').first()).toHaveCSS('color', white);
   await page.goto('/products');
-  expect(await color('.theme-switch', 'color')).not.toBe('rgb(255, 255, 255)');
+  await expect(page.locator('.theme-switch').first()).not.toHaveCSS('color', white);
 
   for (const theme of ['light', 'dark']) {
     await page.evaluate((value) => localStorage.setItem('salla.theme', value), theme);
     await page.goto('/login');
-    await expect(page.locator('.auth-art')).toBeVisible();
-    expect(await color('.auth-art', 'backgroundColor')).toBe(await color('body', 'backgroundColor'));
-    expect(await color('.auth-art .logo-bow', 'color')).not.toBe(await color('body', 'backgroundColor'));
+    const ground = await page.locator('body').evaluate((el) => getComputedStyle(el).backgroundColor);
+    await expect(page.locator('.auth-art')).toHaveCSS('background-color', ground);
+    await expect(page.locator('.auth-art .logo-bow')).not.toHaveCSS('color', ground);
   }
 });

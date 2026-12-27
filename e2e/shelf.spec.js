@@ -11,6 +11,7 @@ const sizes = [
 
 for (const lang of ['en', 'ar']) {
   test(`the back of a card is never cut, and "+ n more" counts right (${lang})`, async ({ page }) => {
+    test.slow(); // four sizes, one after the other, on a small machine
     await page.route('**/api/home*', async (route) => {
       const response = await route.fetch();
       const data = await response.json();
