@@ -1,7 +1,8 @@
 /* The gift assistant: the house bow in the corner of every page, and its chat panel. */
-/* ---------- AI assistant (floating basket, left side) ---------- */
+/* ---------- AI assistant: on the left in both languages (left, not inset-inline-start). The film's pause and sound
+   buttons and "Your gift" are on the right (QA row 186) ---------- */
 .assistant-fab {
-    position: fixed; z-index: 60; bottom: 24px; inset-inline-start: 24px; width: 56px; height: 56px; border-radius: 50%;
+    position: fixed; z-index: 60; bottom: 24px; left: 24px; width: 56px; height: 56px; border-radius: 50%;
     border: 0; background: var(--ink); color: #fff; display: grid; place-items: center; box-shadow: var(--shadow-lg);
     transition: transform .3s var(--ease);
 }
@@ -20,10 +21,10 @@
     animation: note-in .6s 2.5s both;
     white-space: nowrap;
     bottom: 34px;
-    inset-inline-start: 100px;
+    left: 100px;
 }
 .assistant {
-    position: fixed; z-index: 70; bottom: 92px; inset-inline-start: 24px; width: min(380px, calc(100vw - 40px)); height: min(560px, calc(100vh - 130px));
+    position: fixed; z-index: 70; bottom: 92px; left: 24px; width: min(380px, calc(100vw - 40px)); height: min(560px, calc(100vh - 130px));
     background: var(--paper); box-shadow: var(--shadow-lg); border: 1px solid var(--line);
     display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; animation: rise .35s var(--ease);
 }
@@ -65,7 +66,7 @@
 .assistant-fab { width: 64px; height: 64px; border-radius: 50%; background: rgba(247, 247, 245, .82); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
     box-shadow: 0 8px 22px -12px rgba(40, 38, 36, .35), inset 0 0 0 1px rgba(28, 27, 26, .06); filter: none; }
 .assistant-fab .fab-bow { width: 46px; }
-@media (max-width: 640px) { .assistant-fab { width: 56px; height: 56px; bottom: 16px; inset-inline-start: 16px; } .assistant-fab .fab-bow { width: 40px; } }
+@media (max-width: 640px) { .assistant-fab { width: 56px; height: 56px; bottom: 16px; left: 16px; } .assistant-fab .fab-bow { width: 40px; } }
 
 /* Phones: the bow steps aside while scrolling down (Assistant.jsx "tucked"), so it never covers a product name */
 @media (max-width: 760px) {
@@ -84,10 +85,8 @@
 .assistant-fab .fab-dot:nth-of-type(2) { animation-delay: .18s; }
 .assistant-fab .fab-dot:nth-of-type(3) { animation-delay: .36s; }
 @keyframes fab-typing { 0%, 60%, 100% { opacity: .45; } 30% { opacity: 1; } }
-.assistant-fab .fab-bow { position: absolute; top: -9px; inset-inline-end: -8px; width: 26px; height: auto; color: #6b1f2e; animation: none; transform: rotate(14deg); }
+.assistant-fab .fab-bow { position: absolute; top: -9px; right: -8px; width: 26px; height: auto; color: #6b1f2e; animation: none; transform: rotate(14deg); }
 .assistant-fab .fab-bow .fab-loops { fill: var(--paper); }
-html[dir="rtl"] .assistant-fab .fab-bubble { transform: scaleX(-1); }
-html[dir="rtl"] .assistant-fab .fab-bow { transform: rotate(-14deg); }
 @media (max-width: 640px) { .assistant-fab, .assistant-fab .fab-bubble { width: 54px; height: 50px; } .assistant-fab .fab-bow { width: 22px; } }
 @media (prefers-reduced-motion: reduce) { .assistant-fab .fab-dot { animation: none; opacity: 1; } }
 @keyframes note-in { from { opacity: 0; transform: translateY(14px); } }

@@ -75,3 +75,46 @@ test('the open menu is readable over the home cover, in light and dark', async (
     await expect(link).toBeHidden();
   }
 });
+
+test('nothing in the corners covers the film buttons, with a gift started, in English and Arabic', async ({ page }) => {
+  test.slow(); // eight pages, one after the other
+  await page.goto('/ready-made');
+  // a ready-made gift in the bag, so "Your gift" is on the screen too
+  await page.evaluate(async () => {
+    const headers = {
+      Accept: 'application/json',
+      'X-XSRF-TOKEN': decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]+)/)[1]),
+    };
+    const { ready_made: sets } = await (await fetch('/api/home', { headers })).json();
+    await fetch('/api/cart/ready-made/' + sets.find((set) => set.available).id, { method: 'POST', headers });
+  });
+
+  for (const [width, height] of [
+    [412, 839],
+    [320, 568],
+    [768, 1024],
+    [1440, 820],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const lang of ['en', 'ar']) {
+      await page.goto('/?lang=' + lang);
+      await expect(page.locator('.gift-pill')).toBeVisible();
+      await expect(page.locator('#maison-veil')).toBeHidden();
+      await page.waitForTimeout(1500); // the links rise into place
+      const boxes = {};
+      for (const name of ['.assistant-fab', '.assistant-tip', '.gift-pill', '.film-controls'])
+        boxes[name] = await page.locator(name).boundingBox();
+      boxes.link1 = await page.locator('.film-link').nth(0).boundingBox();
+      boxes.link2 = await page.locator('.film-link').nth(1).boundingBox();
+      expect(boxes['.assistant-fab'].x, 'the assistant is on the left').toBeLessThan(width / 2 - 60);
+
+      const names = Object.keys(boxes).filter((name) => boxes[name]); // the hint is not drawn on small screens
+      for (const a of names)
+        for (const b of names.slice(names.indexOf(a) + 1)) {
+          const [p, q] = [boxes[a], boxes[b]];
+          const apart = p.x + p.width <= q.x || q.x + q.width <= p.x || p.y + p.height <= q.y || q.y + q.height <= p.y;
+          expect.soft(apart, `${a} over ${b} (${lang}, ${width}px)`).toBe(true);
+        }
+    }
+  }
+});

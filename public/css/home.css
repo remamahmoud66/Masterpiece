@@ -66,7 +66,7 @@ html[dir="rtl"] .section-side .text-link .bi { display: inline-block; transform:
     .section-head { flex-direction: column; align-items: flex-start; gap: 8px; }
 }
 @media (max-width: 560px) {
-    .assistant-fab { width: 52px; height: 48px; bottom: 16px; inset-inline-start: 16px; }
+    .assistant-fab { width: 52px; height: 48px; bottom: 16px; left: 16px; }
     .assistant-fab .fab-bubble { width: 52px; height: 48px; } .assistant-fab .fab-bow { width: 20px; } /* Room for the assistant button */
     .assistant-tip { display: none; }
     .build-col, .build-col.right { grid-template-columns: 1fr; }
@@ -336,11 +336,14 @@ html[lang="ar"] .film-link { letter-spacing: 0; text-transform: none; font-size:
 .film-controls button { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; padding: 0; color: rgba(255, 255, 255, .9); font-size: 19px; cursor: pointer; transition: color .25s var(--ease), opacity .25s var(--ease); }
 .film-controls button:hover { color: #fff; }
 .film-controls button:focus-visible { outline: 1px solid #fff; outline-offset: -6px; }
+/* With a gift started, "Your gift" sits in that corner: the two buttons go above it */
+body:has(.gift-pill) .film-controls { bottom: 86px; }
 @media (max-width: 760px) {
     .cover.film { min-height: 100svh; }
     .film-video { object-position: 58% 50%; }
     .film-actions { flex-direction: column; align-items: center; gap: 6px; bottom: 76px; }
     .film-controls { bottom: 12px; inset-inline-end: 10px; }
+    body:has(.gift-pill) .film-controls { bottom: 180px; }   /* above the two links */
 }
 @media (prefers-reduced-motion: reduce) { .film-actions > * { animation: none; } .film-link { transition: none; } }
 

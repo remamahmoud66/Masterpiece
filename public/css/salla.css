@@ -430,7 +430,7 @@ html[lang="ar"] .tabs button { letter-spacing: 0; font-size: 14px; }
 }
 
 /* ---------- Floating gift button + side drawer ---------- */
-.gift-pill { position: fixed; z-index: 65; bottom: 24px; inset-inline-end: 24px; display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 20px; border: 0; background: var(--ink); color: #fff; box-shadow: var(--shadow-lg); font-size: 13px; font-weight: 500; }
+.gift-pill { position: fixed; z-index: 65; bottom: 24px; right: 24px; display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 20px; border: 0; background: var(--ink); color: #fff; box-shadow: var(--shadow-lg); font-size: 13px; font-weight: 500; }
 .gift-pill .bi { font-size: 18px; }
 .gift-pill b { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--accent); display: grid; place-items: center; font-size: 12px; }
 .gift-pill em { font-style: normal; opacity: .75; }
