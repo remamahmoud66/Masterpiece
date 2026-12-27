@@ -29,6 +29,13 @@ describe('renderCard', () => {
     expect(ids(one).some((id) => ids(two).includes(id))).toBe(false);
   });
 
+  it('writes the title and the message each in its own direction', () => {
+    const box = document.createElement('div');
+    box.innerHTML = renderCard({ ...design, headline: 'عيد ميلاد سعيد' }, 'Same time next year?', '');
+    const lines = [...box.querySelectorAll('text')].map((line) => line.getAttribute('direction'));
+    expect(lines).toEqual(['rtl', 'ltr']);
+  });
+
   it('keeps the place of a drawing off the element that moves, where the animation would drop it', () => {
     const motifs =
       'plane car graduation baby rings music home football cake balloons hearts flowers lanterns stars confetti leaves coffee sun gift waves';

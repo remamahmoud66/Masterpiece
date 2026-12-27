@@ -1147,7 +1147,10 @@ export function renderCard(design, message, sender) {
   const uid = 'c' + Math.random().toString(36).slice(2, 8);
   const msg = lines(message || design.message, design.font === 'script' ? 34 : 40);
   const headline = (window.SALLA && window.SALLA.locale === 'ar' && design.headline_ar) || design.headline || '';
-  const rtl = /[؀-ۿ]/.test((message || '') + headline);
+  const arabic = /[؀-ۿ]/;
+  const rtl = arabic.test((message || '') + headline);
+  // each line follows its own language, not the page's: an English message on the Arabic site keeps its full stop at the end
+  const direction = (text) => ' direction="' + (arabic.test(text) ? 'rtl' : 'ltr') + '"';
 
   let svg =
     '<svg class="sc" viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' +
@@ -1258,7 +1261,7 @@ export function renderCard(design, message, sender) {
     '<g class="sc-in" style="animation-delay:.2s"><text x="400" y="' +
     top +
     '" text-anchor="middle"' +
-    (rtl ? ' direction="rtl"' : '') +
+    direction(headline) +
     ' font-family="' +
     font +
     '" font-size="' +
@@ -1291,7 +1294,7 @@ export function renderCard(design, message, sender) {
           '<text x="400" y="' +
           (top + 66 + i * lineHeight) +
           '" text-anchor="middle"' +
-          (rtl ? ' direction="rtl"' : '') +
+          direction(message || design.message || '') +
           ' font-family="' +
           font +
           '" font-size="' +

@@ -131,7 +131,7 @@ function CardPreview({ card }) {
       <img src={card.image} alt="" />
       {drawing}
       <div className="message">
-        {card.message}
+        <bdi>{card.message}</bdi>
         {card.sender_name && (
           <>
             <br />
@@ -175,7 +175,9 @@ function CardSection({ card }) {
           <i className="bi bi-heart-fill"></i>
           <div>
             <b>{t(':name replied', { name: card.reply.name })}</b> <span className="muted">· {card.reply.at}</span>
-            <p>“{card.reply.message}”</p>
+            <p>
+              <bdi>“{card.reply.message}”</bdi>
+            </p>
           </div>
         </div>
       ) : (

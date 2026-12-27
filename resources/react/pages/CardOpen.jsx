@@ -97,7 +97,9 @@ function Reply({ card }) {
         <i className="bi bi-heart-fill"></i>
         <div>
           <b>{t('You already said thank you')}</b>
-          <p>“{card.reply}”</p>
+          <p>
+            <bdi>“{card.reply}”</bdi>
+          </p>
         </div>
       </div>
     );
@@ -269,7 +271,7 @@ export default function CardOpen() {
               <>
                 <img src={card.image} alt="" />
                 <div className="message" style={{ color: card.ink }}>
-                  {card.message}
+                  <bdi>{card.message}</bdi>
                   {card.sender_name && <span className="from">— {card.sender_name}</span>}
                 </div>
               </>

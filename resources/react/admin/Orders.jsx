@@ -265,7 +265,9 @@ function Drawer({ id, onClose, onMove, onChanged }) {
                     <div>
                       <b>{o.card.reply.name || o.delivery.recipient}</b> {t('replied')} ·{' '}
                       <span className="muted">{o.card.reply.at}</span>
-                      <p>“{o.card.reply.message}”</p>
+                      <p>
+                        <bdi>“{o.card.reply.message}”</bdi>
+                      </p>
                     </div>
                   </div>
                 )}
