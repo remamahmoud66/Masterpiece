@@ -47,7 +47,8 @@ function dark(c) {
 // ---------- animation styles (scoped to .sc) ----------
 const STYLE =
   '<style>' +
-  '.sc *{transform-box:fill-box}' +
+  // only what moves turns around its own box: on every element, it also shifted the placed (rotated, scaled) groups
+  '.sc [class^="sc-"]{transform-box:fill-box}' +
   '.sc-float{animation:scFloat 4.5s ease-in-out infinite}' +
   '.sc-sway{transform-origin:50% 100%;animation:scSway 5s ease-in-out infinite}' +
   '.sc-swing{transform-origin:50% 0%;animation:scSwing 3.6s ease-in-out infinite}' +
@@ -91,15 +92,16 @@ function d(delay) {
   return ' style="animation-delay:' + delay + 's"';
 }
 const heartPath = 'M0 14 C-28 -6 -18 -34 0 -18 C18 -34 28 -6 0 14Z';
+// The place is on the outer group: the animation sets its own transform and would drop one on the star itself.
 function star4(x, y, r, color, delay) {
   return (
-    '<path class="sc-twinkle"' +
-    d(delay) +
-    ' transform="translate(' +
+    '<g transform="translate(' +
     x +
     ' ' +
     y +
-    ')" d="M0 ' +
+    ')"><path class="sc-twinkle"' +
+    d(delay) +
+    ' d="M0 ' +
     -r +
     ' Q' +
     r * 0.18 +
@@ -127,7 +129,7 @@ function star4(x, y, r, color, delay) {
     -r +
     'Z" fill="' +
     color +
-    '"/>'
+    '"/></g>'
   );
 }
 
@@ -461,7 +463,7 @@ const ART = {
       '<path d="M-150 -60 c40 30 80 -30 120 0 s80 -30 120 0 s80 -30 110 0" stroke="' +
       c.accent +
       '" stroke-width="3" fill="none" stroke-linecap="round" class="sc-float"/>' +
-      star4(0, -20, 30, mix(c.accent, '#f2c14e', 0.5), 0)
+      star4(0, -100, 26, mix(c.accent, '#f2c14e', 0.5), 0)
     );
   },
   leaves: function (c) {

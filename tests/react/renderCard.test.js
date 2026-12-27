@@ -28,4 +28,16 @@ describe('renderCard', () => {
     const ids = (svg) => [...svg.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
     expect(ids(one).some((id) => ids(two).includes(id))).toBe(false);
   });
+
+  it('keeps the place of a drawing off the element that moves, where the animation would drop it', () => {
+    const motifs =
+      'plane car graduation baby rings music home football cake balloons hearts flowers lanterns stars confetti leaves coffee sun gift waves';
+    for (const motif of motifs.split(' ')) {
+      const box = document.createElement('div');
+      box.innerHTML = renderCard({ ...design, motif }, 'Hi', '');
+      const lost = [...box.querySelectorAll('[class^="sc-"][transform]')].map((e) => e.getAttribute('class'));
+      expect(lost, motif).toEqual([]);
+    }
+    expect(renderCard(design, 'Hi', '')).not.toContain('.sc *{transform-box');
+  });
 });
