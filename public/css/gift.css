@@ -31,4 +31,6 @@ html[lang="ar"] .gr-card h2 { letter-spacing: 0; font-size: 15px; }
 
 /* ---------- Recipient page ---------- */
 .change-line { margin-top: 16px; }
+.change-line .link { border: 0; background: none; padding: 10px 6px; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink); cursor: pointer; }
+.change-line .link:hover { color: var(--accent); }
 .field.date-field { max-width: 240px; }

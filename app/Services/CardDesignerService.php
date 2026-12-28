@@ -113,7 +113,7 @@ class CardDesignerService
         // A custom drawing only wins when the customer asked to SEE a specific thing (the AI's "subject");
         // for an occasion alone ("عيد ميلاد سعيد") our finished illustration is the better card.
         $custom = ($design['motif'] ?? '') === 'custom' && ! empty($design['subject'])
-            && ! ($named && str_contains(strtolower($design['subject']), rtrim($named, 's')));   // "a birthday cake" is our cake
+            && ! ($named && $this->showsOnly($design['subject'], $named));   // "a birthday cake" is our cake
         if ($named !== null && ! $custom) {
             $design['drawing'] = null;
             $design['motif'] = $named;
@@ -127,6 +127,24 @@ class CardDesignerService
         }
 
         return $design;
+    }
+
+    /**
+     * Is this subject nothing more than our own drawing? "a red heart" is; "a cat holding a heart" is not:
+     * there the heart is a detail, and the cat must stay on the card.
+     */
+    private function showsOnly(string $subject, string $motif): bool
+    {
+        // what comes after these words is a detail of the main subject ("a cake | with candles")
+        $main = preg_split('/\b(?:with|holding|hugging|carrying|wearing|riding|eating|playing|sitting|sleeping|in|on|under|near|beside)\b/i', $subject)[0];
+
+        foreach (preg_split('/\s*(?:,|&|\band\b)\s*/i', $main, -1, PREG_SPLIT_NO_EMPTY) as $part) {
+            if (! str_contains(strtolower($part), rtrim($motif, 's'))) {
+                return false;
+            }
+        }
+
+        return trim($main) !== '';
     }
 
     private function askAi(string $description, ?string $message): ?array
@@ -167,7 +185,8 @@ class CardDesignerService
             . 'STEP 2 — motif: our ready drawings are ' . json_encode(self::MOTIF_HINTS, JSON_UNESCAPED_UNICODE) . ".\n"
             . 'They are finished illustrations, so PREFER one whenever the main subject or occasion is one of them (birthday = cake, Ramadan = lanterns, love = hearts). '
             . 'Use one of those keys ONLY if that drawing shows the same subject. If the subject is anything else (an animal, a toy, an object, a person, a place…), '
-            . "set motif to \"custom\" and draw it yourself in \"drawing\". Never replace the subject with a different symbol (a bear is NOT a heart).\n"
+            . 'set motif to "custom" and draw it yourself in "drawing". Never replace the subject with a different symbol (a bear is NOT a heart). '
+            . "When one of our drawings is only a detail (a cat holding a heart), the subject is the whole scene: use \"custom\" and draw all of it, the cat and the heart.\n"
             . 'STEP 3 — drawing (only when motif is "custom"): SVG shape elements only (g, circle, ellipse, rect, path, polygon, line), NO <svg> wrapper, '
             . 'no text, no gradients, no style attributes. Centre the drawing on 0,0 and keep every point inside -120..120. '
             . 'A charming, detailed flat illustration of the subject that FILLS the -120..120 box (it should be about 220 units tall or wide), '

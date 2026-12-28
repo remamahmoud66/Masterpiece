@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Basket;
 use App\Services\CardDesignerService;
+use App\Services\GeminiService;
 use App\Support\SvgDrawing;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -54,6 +55,25 @@ class CardDesignerTest extends TestCase
         // Arabic words still match with their prefixes and endings
         $this->assertSame('plane', $designer->design('بالطيارة', null)['motif']);
         $this->assertSame('flowers', $designer->design('الورود', null)['motif']);
+    }
+
+    public function test_a_scene_keeps_its_subject_when_it_only_holds_something_we_draw(): void
+    {
+        $drawing = '<g><circle cx="0" cy="0" r="60" fill="#888888"/><circle cx="-20" cy="-10" r="6" fill="#111111"/><circle cx="20" cy="-10" r="6" fill="#111111"/></g>';
+        $ask = function (string $description, string $subject) use ($drawing) {
+            $gemini = $this->mock(GeminiService::class);
+            $gemini->shouldReceive('isEnabled')->andReturn(true);
+            $gemini->shouldReceive('json')->andReturn(['subject' => $subject, 'motif' => 'custom', 'drawing' => $drawing, 'headline' => 'Hi']);
+
+            return app(CardDesignerService::class)->design($description, null)['motif'];
+        };
+
+        $this->assertSame('custom', $ask('a cat holding a heart', 'a cat holding a heart'));
+        $this->assertSame('custom', $ask('قطة ماسكة قلب', 'a cat holding a red heart'));
+        $this->assertSame('custom', $ask('a heart and a cat', 'a heart and a cat'));
+        // our own finished drawing still wins when it is the whole subject
+        $this->assertSame('hearts', $ask('a big red heart', 'a big red heart'));
+        $this->assertSame('cake', $ask('a birthday cake with candles', 'a birthday cake with candles'));
     }
 
     public function test_a_saved_ai_card_never_stores_an_unsafe_drawing(): void

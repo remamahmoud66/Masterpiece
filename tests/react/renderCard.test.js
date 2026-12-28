@@ -36,6 +36,12 @@ describe('renderCard', () => {
     expect(lines).toEqual(['rtl', 'ltr']);
   });
 
+  it('lifts the tall bouquet above the title when it stands alone, and leaves the corner branches as they are', () => {
+    const lifted = 'translate(0 -18) scale(.84)';
+    expect(renderCard({ ...design, layout: 'classic' }, 'Hi', '')).toContain(lifted);
+    expect(renderCard({ ...design, layout: 'corner' }, 'Hi', '')).not.toContain(lifted);
+  });
+
   it('keeps the place of a drawing off the element that moves, where the animation would drop it', () => {
     const motifs =
       'plane car graduation baby rings music home football cake balloons hearts flowers lanterns stars confetti leaves coffee sun gift waves';

@@ -1091,6 +1091,12 @@ const LAYOUT = {
   corner: { art: null, text: 270 },
 };
 
+// Tall drawings, placed so they end above the title when they stand alone (the corner layout does not need it).
+const LIFT = {
+  flowers: 'translate(0 -18) scale(.84)',
+  sun: 'translate(0 -8)',
+};
+
 function lines(text, max) {
   const words = String(text || '')
     .split(/\s+/)
@@ -1241,7 +1247,7 @@ export function renderCard(design, message, sender) {
       ') scale(' +
       layout.art[2] +
       ')">' +
-      ART[motif](c, uid) +
+      (LIFT[motif] ? '<g transform="' + LIFT[motif] + '">' + ART[motif](c, uid) + '</g>' : ART[motif](c, uid)) +
       '</g>';
   } else {
     // corner layout: the illustration in two opposite corners
