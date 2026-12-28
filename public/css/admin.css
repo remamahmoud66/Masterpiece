@@ -378,6 +378,14 @@ body.admin .icon-btn.icon-static { pointer-events: none; }
 /* dashboard, insights, subscribers, security */
 body.admin .chart-box.chart-compact { height: 240px; }
 body.admin .table-wrap.table-plain { border: 0; }
+/* The restock table sits in a narrow card: long product names wrap, so the last column (how many to order) is never cut */
+body.admin .t-fit th, body.admin .t-fit td { padding-inline: 6px; }
+body.admin .t-fit th { letter-spacing: .06em; }
+html[lang="ar"] body.admin .t-fit th { letter-spacing: 0; }
+body.admin .t-fit th:first-child, body.admin .t-fit td:first-child { padding-inline-start: 0; }
+body.admin .t-fit th:last-child, body.admin .t-fit td:last-child { padding-inline-end: 0; }
+body.admin .t-fit td:first-child { white-space: normal; }
+@media (max-width: 360px) { body.admin .t-fit th { white-space: normal; letter-spacing: 0; } body.admin .t-fit th, body.admin .t-fit td { padding-inline: 4px; } }
 body.admin .grid-2.prep-grid { margin-top: 18px; }
 body.admin .a-card h3.prep-title, html[lang="ar"] body.admin .a-card h3.prep-title { font-size: 13.5px; }
 body.admin .idea-desc { margin: 0; font-size: 13px; }

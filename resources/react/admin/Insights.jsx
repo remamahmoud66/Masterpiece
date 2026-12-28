@@ -153,7 +153,7 @@ export default function Insights() {
             {t('Restock first')} <small>{t('14-day cover')}</small>
           </h3>
           <div className="table-wrap table-plain">
-            <table className="t">
+            <table className="t t-fit">
               <thead>
                 <tr>
                   <th>{t('Product')}</th>
