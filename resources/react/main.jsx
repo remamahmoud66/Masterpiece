@@ -6,6 +6,9 @@ import App from './App.jsx';
 import { ToastProvider } from './context/ToastContext.jsx';
 import { CartProvider } from './context/CartContext.jsx';
 import { FavoritesProvider } from './context/FavoritesContext.jsx';
+import { keepNumbersOnScroll } from './lib/numberWheel.js';
+
+keepNumbersOnScroll();
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

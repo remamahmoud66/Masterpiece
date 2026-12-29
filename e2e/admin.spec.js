@@ -39,6 +39,29 @@ test.describe('as the admin', () => {
     expect(problems).toEqual([]);
   });
 
+  test('scrolling over a number that was just typed scrolls the form, it does not change the number', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 600 });
+    await page.goto('/admin/products');
+    await page.getByRole('button', { name: /New product/ }).click();
+    const form = page.getByRole('dialog', { name: 'New product' });
+    for (const [name, value] of [
+      ['Price (JOD)', '6.5'],
+      ['Stock', '10'],
+    ]) {
+      const field = form.getByRole('spinbutton', { name });
+      await field.fill(value);
+      await field.hover();
+      const before = (await field.boundingBox()).y;
+      await page.mouse.wheel(0, 120);
+      await expect.poll(async () => (await field.boundingBox()).y).toBeLessThan(before);
+      await expect(field).toHaveValue(value);
+      await page.mouse.wheel(0, -400);
+      await expect(field).toHaveValue(value);
+    }
+  });
+
   test('the admin adds a product, it shows in the shop, then removes it', async ({ page }) => {
     const problems = watchForErrors(page);
     const name = `Test Honey Jar ${Date.now()}`;
