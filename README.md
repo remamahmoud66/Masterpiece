@@ -2,6 +2,12 @@
 
 Graduation project (Orange Coding Academy). A Laravel 12 platform where customers build a gift basket from scratch — basket → products → hand-written QR greeting card → delivery anywhere in Jordan — plus an admin dashboard with real analytics and AI insights. English + Arabic (RTL).
 
+## Watch it
+
+[![Play the tour of Salla](documentation/salla-tour.jpg)](https://github.com/remamahmoud66/Masterpiece/releases/tag/v1.0)
+
+A five-minute tour of the whole site: building a gift, the recipient's link, the card that speaks, and the dashboard (`salla-tour.mp4`, demo data).
+
 ## Run it
 
 Needs PHP 8.2+, Composer, Node 20+ and MySQL/MariaDB (XAMPP is fine). Create an empty database named `salla` first.
