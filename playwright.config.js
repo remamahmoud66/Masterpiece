@@ -26,7 +26,8 @@ export default defineConfig({
     { name: 'phone', use: { ...devices['Pixel 7'] }, testMatch: /responsive\.spec\.js/, dependencies: ['sign-in'] },
   ],
   webServer: {
-    command: `php -S 127.0.0.1:${PORT} ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php`,
+    // JIT off: GitHub's PHP turns it on, and the test server stopped in the middle of the run there
+    command: `php -d opcache.jit_buffer_size=0 -S 127.0.0.1:${PORT} ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php`,
     cwd: 'public',
     url: `${BASE_URL}/up`,
     env,
